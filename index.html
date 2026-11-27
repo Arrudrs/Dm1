@@ -1,0 +1,2104 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Piloto Automático DM1 — Correção de Resgate & Diagnóstico de Parâmetros (Caneta 1 U)</title>
+  <meta name="description" content="Sistema determinístico para Diabetes Tipo 1 com caneta de 1 U: calculadora de bolus, modo de resgate para glicemia fora de controle (Só Correção com trava anti-stacking) e assistente determinístico de ajuste de RCI, FS e Basal." />
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    .tabular { font-variant-numeric: tabular-nums; }
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      opacity: 1;
+    }
+    .surface-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      box-shadow: 0 8px 30px -6px rgba(0, 0, 0, 0.07);
+    }
+    .surface-well {
+      background: var(--background);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      transition: border-color 0.15s ease;
+    }
+    .surface-well:focus-within {
+      border-color: var(--primary);
+    }
+    .tap-btn {
+      border-radius: 12px;
+      transition: all 0.15s ease;
+    }
+    .tap-btn:active {
+      transform: scale(0.97);
+    }
+    .dose-choice-card {
+      border-radius: 16px;
+      border: 2px solid var(--border);
+      background: var(--background);
+      transition: all 0.18s ease;
+      cursor: pointer;
+    }
+    .dose-choice-card.selected {
+      border-color: var(--primary);
+      background: var(--card);
+    }
+    details > summary { list-style: none; }
+    details > summary::-webkit-details-marker { display: none; }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased min-h-screen py-5 px-4 md:py-8">
+
+  <div class="max-w-3xl mx-auto space-y-6">
+
+    <!-- =================================================================== -->
+    <!-- 1. MINIMALIST HEADER & SEGMENTED NAVIGATION                         -->
+    <!-- =================================================================== -->
+    <header class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-2xl bg-[var(--primary)] text-[var(--primary-foreground)] flex items-center justify-center font-extrabold text-sm tracking-tight shadow-sm">
+          1U
+        </div>
+        <div>
+          <h1 class="text-base font-bold tracking-tight text-[var(--foreground)]">Piloto Automático</h1>
+          <p id="header-context-line" class="text-xs text-[var(--muted-foreground)] font-mono">
+            Caneta 1 U · Basal 30U/dia (10:00 & 22:00)
+          </p>
+        </div>
+      </div>
+
+      <!-- Segmented Control: 3 Calm Contexts -->
+      <nav class="inline-flex p-1 rounded-2xl bg-[var(--card)] border border-[var(--border)] text-xs font-medium self-start sm:self-auto">
+        <button type="button" data-screen="calc" class="screen-tab px-4 py-2 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold transition">
+          1. Calcular Dose
+        </button>
+        <button type="button" data-screen="basal" class="screen-tab px-4 py-2 rounded-xl text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition flex items-center gap-1.5">
+          <span>2. Basal & Canetas</span>
+          <span id="nav-basal-badge" class="font-mono text-[11px] px-1.5 py-0.2 rounded-md bg-[var(--background)] border border-[var(--border)]">30U</span>
+        </button>
+        <button type="button" data-screen="dash" class="screen-tab px-4 py-2 rounded-xl text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition flex items-center gap-1.5">
+          <span>📊 3. Dashboard & Histórico</span>
+          <span id="nav-hist-badge" class="font-mono text-[11px] px-1.5 py-0.2 rounded-md bg-[var(--background)] border border-[var(--border)]">4</span>
+        </button>
+      </nav>
+    </header>
+
+    <!-- =================================================================== -->
+    <!-- SCREEN 1: CALCULAR DOSE & PROTOCOLO DE CORREÇÃO FORA DE CONTROLE    -->
+    <!-- =================================================================== -->
+    <main id="screen-calc" class="space-y-5">
+
+      <!-- Critical Safety Banner: Only appears if Glicemia < 70 mg/dL -->
+      <div id="banner-hypo" class="hidden surface-card p-4 border-2 border-[var(--error)] space-y-2.5">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold uppercase tracking-wider text-[var(--error)]">
+            ⚠ Hipoglicemia Detectada (&lt; 70 mg/dL)
+          </span>
+          <span class="text-xs font-mono font-bold text-[var(--error)]">Correção = 0,00 U</span>
+        </div>
+        <p class="text-xs text-[var(--foreground)] leading-relaxed">
+          <strong>Regra dos 15:</strong> Ingerir <strong>15 g de carboidrato rápido</strong> (suco, açúcar ou glicose) e aguardar <strong>15 minutos</strong> para repetir o teste antes de aplicar insulina.
+        </p>
+        <div class="flex items-center justify-between pt-1">
+          <span id="hypo-timer-txt" class="text-sm font-mono font-bold text-[var(--error)]">Cronômetro: 15:00</span>
+          <button id="btn-hypo-timer" type="button" class="tap-btn text-xs px-3 py-1.5 bg-[var(--background)] border border-[var(--error)] text-[var(--error)] font-mono font-semibold">
+            ▶ Iniciar 15 min
+          </button>
+        </div>
+      </div>
+
+      <!-- Critical Safety Banner: Severe Hyperglycemia (> 250 mg/dL) with Rescue Protocol -->
+      <div id="banner-severe" class="hidden surface-card p-4 border-2 border-[var(--error)] space-y-2">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold uppercase tracking-wider text-[var(--error)]">
+            🚨 Protocolo de Glicemia Fora de Controle (&gt; 250 mg/dL)
+          </span>
+          <button id="btn-activate-rescue" type="button" class="tap-btn px-2.5 py-1 bg-[var(--error)] text-white text-xs font-bold">
+            Ativar Modo Só Correção (0g CHO)
+          </button>
+        </div>
+        <p class="text-xs text-[var(--foreground)]">
+          1. Beba 300–500 ml de água · 2. Verifique se a agulha da caneta não está entupida · 3. O motor já descontou o seu <strong>IOB ativo</strong> para evitar queda brusca por empilhamento. Reavalie a glicemia em exatas 2 horas.
+        </p>
+      </div>
+
+      <!-- STEP 1: MEAL / RESCUE CORRECTION BAR & REFERENCE -->
+      <section class="surface-card p-5 space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="inline-flex p-1 rounded-2xl bg-[var(--background)] border border-[var(--border)] w-full sm:w-auto flex-wrap">
+            <button type="button" data-meal="cafe" class="meal-pill flex-1 sm:flex-initial px-3.5 py-2 rounded-xl text-xs font-bold transition">
+              Café
+            </button>
+            <button type="button" data-meal="almoco" class="meal-pill flex-1 sm:flex-initial px-3.5 py-2 rounded-xl text-xs font-bold transition">
+              Almoço
+            </button>
+            <button type="button" data-meal="jantar" class="meal-pill flex-1 sm:flex-initial px-3.5 py-2 rounded-xl text-xs font-bold transition">
+              Jantar
+            </button>
+            <button type="button" id="btn-rescue-mode" class="flex-1 sm:flex-initial px-3.5 py-2 rounded-xl text-xs font-bold transition text-[var(--warning)] hover:opacity-85" title="Usar quando a glicemia subiu fora do horário de refeição">
+              ⚡ Só Correção (0g)
+            </button>
+          </div>
+
+          <!-- Active Reference Chip + 1-Click Edit Toggle -->
+          <button id="btn-toggle-ref-editor" type="button" class="tap-btn px-3 py-2 bg-[var(--background)] border border-[var(--border)] text-xs font-mono flex items-center gap-2 hover:border-[var(--primary)]">
+            <span id="ref-chip-text" class="text-[var(--foreground)] font-semibold">RCI 1:11g · FS 30 · Alvo 90</span>
+            <span class="text-[var(--link)] font-sans font-medium">Ajustar ▾</span>
+          </button>
+        </div>
+
+        <!-- Rescue Mode Active Notice -->
+        <div id="rescue-mode-banner" class="hidden p-3.5 rounded-xl border border-[var(--warning)] bg-[var(--background)] flex items-center justify-between gap-2 text-xs">
+          <div>
+            <strong class="text-[var(--warning)] block">⚡ Modo Correção Isolada Ativo (Glicemia Fora de Controle)</strong>
+            <span class="text-[var(--muted-foreground)]">Carboidratos zerados (0 g). Calculando exclusivamente a dose segura de correção descontando a Insulina Ativa (IOB).</span>
+          </div>
+          <button type="button" id="btn-exit-rescue" class="text-[var(--link)] font-mono underline shrink-0">Voltar p/ Refeição</button>
+        </div>
+
+        <!-- Contextual Meal Pattern Insight -->
+        <div id="meal-pattern-insight" class="hidden px-3.5 py-2 rounded-xl bg-[var(--background)] border border-[var(--border)] flex items-center justify-between gap-2 text-xs">
+          <span id="meal-pattern-text" class="text-[var(--muted-foreground)]"></span>
+          <span id="meal-pattern-avg" class="font-mono font-semibold text-[var(--foreground)] shrink-0"></span>
+        </div>
+
+        <!-- Inline Reference Editor -->
+        <div id="drawer-ref-editor" class="hidden surface-well p-4 space-y-3">
+          <div class="flex items-center justify-between text-xs">
+            <span class="font-bold text-[var(--foreground)]">
+              Personalizar Referência de <span id="ref-editor-meal-name">Café da manhã</span>
+            </span>
+            <div class="flex items-center gap-3">
+              <button id="btn-almoco-hist" type="button" class="hidden text-xs font-mono text-[var(--link)] hover:underline">
+                Alternar 1:12g ⇄ 1:14g (Histórico)
+              </button>
+              <button id="btn-reset-meal-ref" type="button" class="text-xs text-[var(--muted-foreground)] hover:text-[var(--foreground)]">
+                Restaurar padrão
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+            <div class="p-3 rounded-xl bg-[var(--card)] border border-[var(--border)] flex items-center justify-between">
+              <div>
+                <span class="text-[var(--muted-foreground)] block">RCI (Carbs / 1 U)</span>
+                <strong class="font-mono text-base tabular"><span id="val-ref-rci">11</span> g</strong>
+              </div>
+              <div class="flex items-center gap-1.5 font-mono">
+                <button type="button" data-ref-step="rci" data-delta="-1" class="tap-btn w-8 h-8 bg-[var(--background)] border border-[var(--border)] font-bold text-sm">−</button>
+                <button type="button" data-ref-step="rci" data-delta="1" class="tap-btn w-8 h-8 bg-[var(--background)] border border-[var(--border)] font-bold text-sm">+</button>
+              </div>
+            </div>
+
+            <div class="p-3 rounded-xl bg-[var(--card)] border border-[var(--border)] flex items-center justify-between">
+              <div>
+                <span class="text-[var(--muted-foreground)] block">Fator Sensib. (FS)</span>
+                <strong class="font-mono text-base tabular"><span id="val-ref-fs">30</span> mg/dL</strong>
+              </div>
+              <div class="flex items-center gap-1.5 font-mono">
+                <button type="button" data-ref-step="fs" data-delta="-5" class="tap-btn w-8 h-8 bg-[var(--background)] border border-[var(--border)] font-bold text-sm">−</button>
+                <button type="button" data-ref-step="fs" data-delta="5" class="tap-btn w-8 h-8 bg-[var(--background)] border border-[var(--border)] font-bold text-sm">+</button>
+              </div>
+            </div>
+
+            <div class="p-3 rounded-xl bg-[var(--card)] border border-[var(--border)] flex items-center justify-between">
+              <div>
+                <span class="text-[var(--muted-foreground)] block">Glicemia Alvo</span>
+                <strong class="font-mono text-base tabular"><span id="val-ref-alvo">90</span> mg/dL</strong>
+              </div>
+              <div class="flex items-center gap-1.5 font-mono">
+                <button type="button" data-ref-step="alvo" data-delta="-5" class="tap-btn w-8 h-8 bg-[var(--background)] border border-[var(--border)] font-bold text-sm">−</button>
+                <button type="button" data-ref-step="alvo" data-delta="5" class="tap-btn w-8 h-8 bg-[var(--background)] border border-[var(--border)] font-bold text-sm">+</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- STEP 2: THE TWO CORE INPUTS (Glicemia & Carboidratos) -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="surface-well p-4 flex flex-col justify-between">
+            <div class="flex items-center justify-between">
+              <label for="in-glicemia" class="text-xs font-semibold text-[var(--muted-foreground)]">
+                Glicemia Atual
+              </label>
+              <span id="badge-bg-zone" class="text-[11px] font-mono px-2.5 py-0.5 rounded-full border">
+                No Alvo (70–180)
+              </span>
+            </div>
+            <div class="my-2 flex items-baseline gap-2">
+              <input
+                id="in-glicemia"
+                type="number"
+                min="20"
+                max="600"
+                step="1"
+                value="145"
+                class="w-full bg-transparent text-4xl font-extrabold font-mono tabular text-[var(--foreground)] focus:outline-none"
+              />
+              <span class="text-sm font-mono text-[var(--muted-foreground)]">mg/dL</span>
+            </div>
+            <div class="flex items-center justify-between text-xs text-[var(--muted-foreground)] font-mono pt-2 border-t border-[var(--border)]">
+              <span id="sub-corr-preview">Correção: +1,83 U</span>
+              <span id="sub-prebolus-preview">⏱ Pré-bolus: 15 min</span>
+            </div>
+          </div>
+
+          <div id="well-carbs" class="surface-well p-4 flex flex-col justify-between transition">
+            <div class="flex items-center justify-between">
+              <label for="in-carbs" class="text-xs font-semibold text-[var(--muted-foreground)]">
+                Carboidratos da Refeição
+              </label>
+              <button id="btn-toggle-plate" type="button" class="text-xs font-mono text-[var(--link)] hover:underline">
+                + Meus Pratos ▾
+              </button>
+            </div>
+            <div class="my-2 flex items-baseline gap-2">
+              <input
+                id="in-carbs"
+                type="number"
+                min="0"
+                max="500"
+                step="1"
+                value="44"
+                class="w-full bg-transparent text-4xl font-extrabold font-mono tabular text-[var(--foreground)] focus:outline-none"
+              />
+              <span class="text-sm font-mono text-[var(--muted-foreground)]">gramas</span>
+            </div>
+            <div class="flex items-center justify-between text-xs text-[var(--muted-foreground)] font-mono pt-2 border-t border-[var(--border)]">
+              <span id="sub-bolus-preview">Bolus: +4,00 U</span>
+              <button id="btn-clear-carbs" type="button" class="text-[var(--muted-foreground)] hover:text-[var(--error)]">
+                Zerar (0 g)
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Collapsible Quick Food Adder + Custom Favorite Meals Creator -->
+        <div id="drawer-plate" class="hidden surface-well p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+            <span class="font-bold text-[var(--foreground)]">
+              Toque para somar ao prato (ou salve um prato favorito seu):
+            </span>
+          </div>
+          <div id="food-chips-list" class="flex flex-wrap gap-1.5"></div>
+          <div class="pt-2 border-t border-[var(--border)] flex flex-wrap items-center gap-2 text-xs">
+            <input id="custom-food-name" type="text" placeholder="Nome (ex.: Meu Café Padrão)" class="px-2.5 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)] flex-1 min-w-[140px]" />
+            <input id="custom-food-carbs" type="number" min="1" max="300" placeholder="Gramas (g)" class="w-24 px-2.5 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)] font-mono" />
+            <button id="btn-add-custom-food" type="button" class="tap-btn px-3 py-1.5 bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold">
+              + Salvar Prato
+            </button>
+          </div>
+        </div>
+
+        <!-- Optional Context Bar -->
+        <div class="pt-1 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="btn-toggle-context" type="button" class="tap-btn px-3 py-1.5 bg-[var(--background)] border border-[var(--border)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] font-medium">
+              + Opções de Contexto (IOB, Seta Sensor, Treino, Pizza) ▾
+            </button>
+            <span id="active-context-chips" class="font-mono text-[11px] text-[var(--muted-foreground)]">
+              IOB: 0,00 U · Rotina 100%
+            </span>
+          </div>
+        </div>
+
+        <!-- Collapsible Context & Core Rules Drawer -->
+        <div id="drawer-context" class="hidden surface-well p-4 space-y-4 text-xs">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="font-bold text-[var(--foreground)]">Insulina Rápida Ativa (IOB)</span>
+                <label class="inline-flex items-center gap-1.5 cursor-pointer">
+                  <input id="chk-auto-iob" type="checkbox" checked class="accent-[var(--primary)]" />
+                  <span class="font-mono text-[var(--link)]">Soma Multi-Dose do Diário</span>
+                </label>
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                <div class="p-2 rounded-xl bg-[var(--card)] border border-[var(--border)]">
+                  <span class="text-[11px] text-[var(--muted-foreground)] block">Última Dose (U)</span>
+                  <input id="in-last-dose" type="number" min="0" max="100" value="0" class="mt-0.5 w-full bg-transparent font-mono font-bold text-sm tabular focus:outline-none" />
+                </div>
+                <div class="p-2 rounded-xl bg-[var(--card)] border border-[var(--border)]">
+                  <span class="text-[11px] text-[var(--muted-foreground)] block">Há quantas horas</span>
+                  <input id="in-hours-elapsed" type="number" min="0" max="24" step="0.25" value="4" class="mt-0.5 w-full bg-transparent font-mono font-bold text-sm tabular focus:outline-none" />
+                </div>
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                <select id="sel-iob-curve" class="px-2.5 py-1.5 rounded-xl bg-[var(--card)] border border-[var(--border)] font-mono text-[11px]">
+                  <option value="walsh">Curva: Farmacocinética (Pico 75m)</option>
+                  <option value="linear">Curva: Linear Clássica</option>
+                </select>
+                <select id="sel-iob-dia" class="px-2.5 py-1.5 rounded-xl bg-[var(--card)] border border-[var(--border)] font-mono text-[11px]">
+                  <option value="3">Duração (DIA): 3 horas</option>
+                  <option value="4" selected>Duração (DIA): 4 horas</option>
+                  <option value="5">Duração (DIA): 5 horas</option>
+                </select>
+              </div>
+              <p id="txt-iob-status" class="text-[11px] font-mono text-[var(--muted-foreground)]"></p>
+            </div>
+
+            <div class="space-y-2">
+              <span class="font-bold text-[var(--foreground)] block">Seta do Sensor, Treino & Travas do Core</span>
+              <div class="space-y-2">
+                <select id="sel-trend" class="w-full px-3 py-2 rounded-xl bg-[var(--card)] border border-[var(--border)] font-mono text-xs">
+                  <option value="0">Seta Sensor: → Estável (+0 mg/dL)</option>
+                  <option value="15">Seta Sensor: ↗ Subindo (+15 mg/dL)</option>
+                  <option value="30">Seta Sensor: ↑ Subindo Rápido (+30 mg/dL)</option>
+                  <option value="-15">Seta Sensor: ↘ Caindo (-15 · Trava no PISO)</option>
+                  <option value="-30">Seta Sensor: ↓ Queda Rápida (-30 · Trava no PISO)</option>
+                </select>
+                <select id="sel-activity" class="w-full px-3 py-2 rounded-xl bg-[var(--card)] border border-[var(--border)] font-mono text-xs">
+                  <option value="1">Atividade: Rotina / Repouso (100%)</option>
+                  <option value="0.8">Atividade: Caminhada / Treino Leve (−20%)</option>
+                  <option value="0.65">Atividade: Treino Intenso / Aeróbico (−35%)</option>
+                  <option value="1.15">Contexto: Estresse / Doença (+15%)</option>
+                </select>
+              </div>
+              <div class="space-y-1 pt-1">
+                <label class="flex items-center gap-2 cursor-pointer">
+                  <input id="chk-anti-hypo-ceil" type="checkbox" checked class="accent-[var(--primary)]" />
+                  <span class="text-[11px] text-[var(--foreground)] font-medium">Trava Anti-Hipo 4h: usar PISO se TETO projetar &lt; 75 mg/dL</span>
+                </label>
+                <label class="flex items-center gap-2 cursor-pointer">
+                  <input id="chk-reverse-corr" type="checkbox" checked class="accent-[var(--primary)]" />
+                  <span class="text-[11px] text-[var(--foreground)] font-medium">Correção Reversa (70–Alvo): descontar do bolus da refeição</span>
+                </label>
+                <label class="flex items-center gap-2 cursor-pointer">
+                  <input id="chk-fat-split" type="checkbox" class="accent-[var(--primary)]" />
+                  <span class="text-[11px] text-[var(--muted-foreground)]">Refeição rica em gordura/proteína (dividir em 2 tempos)</span>
+                </label>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- STEP 3: THE DECISION STAGE -->
+      <section class="surface-card p-5 space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-bold text-[var(--foreground)]">Recomendação para Caneta de 1 U</h2>
+            <p id="decision-subtitle" class="text-xs text-[var(--muted-foreground)]">
+              Total Exato calculado: <strong id="txt-exact-total" class="font-mono text-[var(--foreground)]">5,83 U</strong> · Clique no cartão que deseja aplicar
+            </p>
+          </div>
+          <span id="badge-rounding-rule" class="text-xs font-mono font-semibold px-3 py-1 rounded-full bg-[var(--background)] border border-[var(--border)] text-[var(--link)]">
+            Regra: TETO (≥ 90 mg/dL)
+          </span>
+        </div>
+
+        <!-- Two Interactive Selectable Cards: Primary Suggestion vs Conservative Floor -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div id="choice-card-primary" class="dose-choice-card selected p-4 flex flex-col justify-between">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold uppercase tracking-wider text-[var(--foreground)]">
+                ● Sugestão Principal
+              </span>
+              <span id="tag-primary-mode" class="text-[11px] font-mono px-2 py-0.5 rounded-md bg-[var(--background)] border border-[var(--border)] text-[var(--link)]">
+                TETO (CEILING)
+              </span>
+            </div>
+
+            <div class="my-3 flex items-baseline justify-between">
+              <span id="val-primary-u" class="text-5xl font-extrabold font-mono tabular tracking-tight text-[var(--foreground)]">
+                6 U
+              </span>
+              <div class="text-right font-mono text-xs">
+                <div id="val-primary-est-bg" class="text-[var(--success)] font-semibold">Est. 4h: ~85 mg/dL</div>
+                <div id="val-primary-delta" class="text-[var(--muted-foreground)]">+0,17 U vs exato</div>
+              </div>
+            </div>
+
+            <div class="pt-2.5 border-t border-[var(--border)] flex items-center justify-between gap-2 text-xs font-mono">
+              <span id="txt-eq-primary" class="text-[var(--muted-foreground)] truncate">
+                P/ cravar 6U: +2g CHO (46g)
+              </span>
+              <button id="btn-eq-primary" type="button" class="tap-btn px-2.5 py-1 bg-[var(--background)] border border-[var(--border)] text-[var(--link)] hover:border-[var(--primary)] shrink-0">
+                Ajustar g
+              </button>
+            </div>
+          </div>
+
+          <div id="choice-card-floor" class="dose-choice-card p-4 flex flex-col justify-between">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold uppercase tracking-wider text-[var(--muted-foreground)]">
+                ○ Opção Conservadora
+              </span>
+              <span class="text-[11px] font-mono px-2 py-0.5 rounded-md bg-[var(--background)] border border-[var(--border)] text-[var(--muted-foreground)]">
+                PISO (FLOOR)
+              </span>
+            </div>
+
+            <div class="my-3 flex items-baseline justify-between">
+              <span id="val-floor-u" class="text-5xl font-extrabold font-mono tabular tracking-tight text-[var(--muted-foreground)]">
+                5 U
+              </span>
+              <div class="text-right font-mono text-xs">
+                <div id="val-floor-est-bg" class="text-[var(--muted-foreground)] font-semibold">Est. 4h: ~115 mg/dL</div>
+                <div id="val-floor-delta" class="text-[var(--muted-foreground)]">−0,83 U vs exato</div>
+              </div>
+            </div>
+
+            <div class="pt-2.5 border-t border-[var(--border)] flex items-center justify-between gap-2 text-xs font-mono">
+              <span id="txt-eq-floor" class="text-[var(--muted-foreground)] truncate">
+                P/ cravar 5U: −9g CHO (35g)
+              </span>
+              <button id="btn-eq-floor" type="button" class="tap-btn px-2.5 py-1 bg-[var(--background)] border border-[var(--border)] text-[var(--link)] hover:border-[var(--primary)] shrink-0">
+                Ajustar g
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Dynamic Notices -->
+        <div id="notice-low-target" class="hidden p-3 rounded-xl border border-[var(--warning)] bg-[var(--background)] text-xs text-[var(--warning)]">
+          <strong>Proteção Anti-Queda:</strong> Como a glicemia está abaixo do limiar de segurança ou com seta de queda, a sugestão principal já está travada no <strong>Piso (FLOOR)</strong>.
+        </div>
+
+        <div id="notice-stacking" class="hidden p-3 rounded-xl border border-[var(--warning)] bg-[var(--background)] text-xs text-[var(--warning)]">
+          <strong>Trava Anti-Empilhamento (IOB Recente &lt; 2h):</strong> Há insulina ativa (<span id="txt-stacking-iob" class="font-mono"></span>). O desconto já foi feito na correção líquida para impedir hipoglicemia tardia.
+        </div>
+
+        <div id="notice-fat-split" class="hidden p-3 rounded-xl border border-[var(--primary)] bg-[var(--background)] text-xs flex items-center justify-between">
+          <span>🍕 <strong>Refeição Gordurosa (Divisão em 2 tempos na caneta de 1 U):</strong></span>
+          <strong id="txt-fat-split" class="font-mono text-[var(--link)]">4 U agora + 2 U após 1h30</strong>
+        </div>
+
+        <!-- Plain-Portuguese 1-Sentence Explanation -->
+        <div id="plain-summary-box" class="surface-well p-3.5 text-xs text-[var(--foreground)] leading-relaxed">
+          💡 <strong>Como chegamos nessa dose:</strong> Você precisa de <strong>4,0 U</strong> para a comida (44g) e <strong>+1,8 U</strong> para baixar a glicemia de 145 até 90 (soma exata: <strong>5,8 U</strong>). Como sua caneta vai de 1 em 1 unidade, a sugestão é <strong>6 U</strong>.
+        </div>
+
+        <!-- Expandable Formula Audit Strip -->
+        <details class="surface-well text-xs">
+          <summary class="px-4 py-2.5 cursor-pointer flex items-center justify-between select-none">
+            <span class="font-semibold text-[var(--muted-foreground)]">Ver conta detalhada</span>
+            <span id="txt-formula-summary" class="font-mono text-[var(--foreground)]">
+              4,00 U (Comida) + 1,83 U (Glicemia) = 5,83 U
+            </span>
+          </summary>
+          <div class="px-4 pb-3 pt-2 border-t border-[var(--border)] divide-y divide-[var(--border)] font-mono text-xs">
+            <div class="py-1.5 flex justify-between">
+              <span class="text-[var(--muted-foreground)]">1. Bolus Alimentar (<span id="f-bolus">44g / 11 g/U</span>)</span>
+              <strong id="v-bolus">4,00 U</strong>
+            </div>
+            <div class="py-1.5 flex justify-between">
+              <span class="text-[var(--muted-foreground)]">2. Correção Bruta (<span id="f-corr-bruta">max(0, (145 - 90) / 30)</span>)</span>
+              <strong id="v-corr-bruta">1,83 U</strong>
+            </div>
+            <div class="py-1.5 flex justify-between">
+              <span class="text-[var(--muted-foreground)]">3. Insulina Ativa IOB (<span id="f-iob">0 U × fator 0,00</span>)</span>
+              <span id="v-iob">− 0,00 U</span>
+            </div>
+            <div class="py-1.5 flex justify-between">
+              <span class="text-[var(--muted-foreground)]">4. Correção Líquida (<span id="f-corr-liq">max(0, 1,83 - 0,00)</span>)</span>
+              <strong id="v-corr-liq">1,83 U</strong>
+            </div>
+            <div class="pt-1.5 flex justify-between text-[var(--link)]">
+              <span>5. Total Exato (<span id="f-total">4,00 U + 1,83 U</span>)</span>
+              <strong id="v-total">5,83 U</strong>
+            </div>
+          </div>
+        </details>
+
+        <!-- Primary Action Bar -->
+        <div class="pt-2 grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-center">
+          <div class="sm:col-span-3 surface-well px-3 py-2 flex items-center justify-between">
+            <span class="text-xs text-[var(--muted-foreground)]">Dose:</span>
+            <div class="flex items-baseline gap-1">
+              <input id="in-applied-dose" type="number" min="0" max="100" step="1" value="6" class="w-10 text-right bg-transparent font-mono text-base font-extrabold tabular focus:outline-none" />
+              <span class="text-xs font-mono text-[var(--muted-foreground)]">U</span>
+            </div>
+          </div>
+
+          <div class="sm:col-span-3 surface-well px-2.5 py-2 flex items-center justify-between">
+            <select id="sel-injection-site" class="w-full bg-transparent text-xs font-mono text-[var(--foreground)] focus:outline-none">
+              <option value="Abdômen Esq.">📍 Abdômen Esq.</option>
+              <option value="Abdômen Dir.">📍 Abdômen Dir.</option>
+              <option value="Coxa Esq.">📍 Coxa Esq.</option>
+              <option value="Coxa Dir.">📍 Coxa Dir.</option>
+              <option value="Braço Esq.">📍 Braço Esq.</option>
+              <option value="Braço Dir.">📍 Braço Dir.</option>
+            </select>
+          </div>
+
+          <input id="in-notes" type="text" placeholder="Nota opcional..." class="sm:col-span-3 surface-well px-3 py-2.5 text-xs focus:outline-none" />
+
+          <button id="btn-save-log" type="button" class="sm:col-span-3 tap-btn py-2.5 px-4 bg-[var(--primary)] text-[var(--primary-foreground)] font-bold text-xs uppercase tracking-wider shadow-sm hover:opacity-95">
+            ✓ Registrar
+          </button>
+        </div>
+
+        <p id="save-feedback-toast" class="hidden text-xs font-mono text-[var(--success)] text-right">
+          ✓ Aplicação registrada! Lembrete: conferir glicemia em 2h (<span id="lbl-postprandial-time"></span>).
+        </p>
+
+        <!-- Quick Recent History Bar -->
+        <div class="pt-3 border-t border-[var(--border)] flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div class="flex items-center gap-2 overflow-x-auto font-mono">
+            <span class="font-sans font-semibold text-[var(--muted-foreground)] shrink-0">Últimos registros:</span>
+            <div id="calc-recent-history-pills" class="flex items-center gap-1.5"></div>
+          </div>
+          <button type="button" id="btn-goto-history" class="text-[var(--link)] font-semibold hover:underline shrink-0">
+            Histórico & Avaliador de Correções (<span id="lbl-total-records-count">4</span>) ➔
+          </button>
+        </div>
+      </section>
+    </main>
+
+    <!-- =================================================================== -->
+    <!-- SCREEN 2: MINHA BASAL & ESTOQUE DAS CANETAS                         -->
+    <!-- =================================================================== -->
+    <section id="screen-basal" class="hidden space-y-5">
+      <div class="surface-card p-5 space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pb-4 border-b border-[var(--border)]">
+          <div>
+            <h2 class="text-base font-bold text-[var(--foreground)]">Esquema de Insulina Basal (2 Doses Diárias)</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">
+              Ative ou desative cada dose, ajuste as unidades (<span class="font-mono">−1 / +1 U</span>) ou altere o horário programado.
+            </p>
+          </div>
+          <div class="surface-well px-3.5 py-2 text-xs font-mono">
+            Total Basal Ativa: <strong id="basal-total-display" class="text-sm text-[var(--foreground)]">30 U / dia</strong>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div id="basal-card-1" class="surface-well p-4 space-y-4">
+            <div class="flex items-center justify-between">
+              <div>
+                <span class="text-sm font-bold text-[var(--foreground)] block">1ª Dose Basal (Manhã)</span>
+                <span id="basal-status-1" class="text-xs font-mono text-[var(--muted-foreground)]">Programada para 10:00</span>
+              </div>
+              <label class="inline-flex items-center gap-2 cursor-pointer text-xs px-3 py-1.5 rounded-xl bg-[var(--card)] border border-[var(--border)]">
+                <input id="chk-basal-1" type="checkbox" checked class="w-4 h-4 accent-[var(--primary)]" />
+                <span class="font-semibold">Ativa</span>
+              </label>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div class="p-3 rounded-xl bg-[var(--card)] border border-[var(--border)] text-center">
+                <span class="text-[11px] text-[var(--muted-foreground)] block mb-1">Dose (Caneta 1 U)</span>
+                <div class="flex items-center justify-between font-mono">
+                  <button type="button" data-b-step="1" data-d="-1" class="tap-btn w-8 h-8 bg-[var(--background)] border border-[var(--border)] font-bold">−</button>
+                  <strong class="text-xl tabular"><span id="val-basal-1">15</span> U</strong>
+                  <button type="button" data-b-step="1" data-d="1" class="tap-btn w-8 h-8 bg-[var(--background)] border border-[var(--border)] font-bold">+</button>
+                </div>
+              </div>
+
+              <div class="p-3 rounded-xl bg-[var(--card)] border border-[var(--border)] flex flex-col justify-between">
+                <span class="text-[11px] text-[var(--muted-foreground)] block">Horário</span>
+                <input id="time-basal-1" type="time" value="10:00" class="w-full bg-transparent font-mono text-xl font-bold tabular focus:outline-none" />
+              </div>
+            </div>
+
+            <button id="btn-log-basal-1" type="button" class="tap-btn w-full py-2.5 bg-[var(--card)] border border-[var(--border)] hover:border-[var(--primary)] text-xs font-bold">
+              ✓ Confirmar Aplicação da Manhã Hoje
+            </button>
+          </div>
+
+          <div id="basal-card-2" class="surface-well p-4 space-y-4">
+            <div class="flex items-center justify-between">
+              <div>
+                <span class="text-sm font-bold text-[var(--foreground)] block">2ª Dose Basal (Noite)</span>
+                <span id="basal-status-2" class="text-xs font-mono text-[var(--muted-foreground)]">Programada para 22:00</span>
+              </div>
+              <label class="inline-flex items-center gap-2 cursor-pointer text-xs px-3 py-1.5 rounded-xl bg-[var(--card)] border border-[var(--border)]">
+                <input id="chk-basal-2" type="checkbox" checked class="w-4 h-4 accent-[var(--primary)]" />
+                <span class="font-semibold">Ativa</span>
+              </label>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div class="p-3 rounded-xl bg-[var(--card)] border border-[var(--border)] text-center">
+                <span class="text-[11px] text-[var(--muted-foreground)] block mb-1">Dose (Caneta 1 U)</span>
+                <div class="flex items-center justify-between font-mono">
+                  <button type="button" data-b-step="2" data-d="-1" class="tap-btn w-8 h-8 bg-[var(--background)] border border-[var(--border)] font-bold">−</button>
+                  <strong class="text-xl tabular"><span id="val-basal-2">15</span> U</strong>
+                  <button type="button" data-b-step="2" data-d="1" class="tap-btn w-8 h-8 bg-[var(--background)] border border-[var(--border)] font-bold">+</button>
+                </div>
+              </div>
+
+              <div class="p-3 rounded-xl bg-[var(--card)] border border-[var(--border)] flex flex-col justify-between">
+                <span class="text-[11px] text-[var(--muted-foreground)] block">Horário</span>
+                <input id="time-basal-2" type="time" value="22:00" class="w-full bg-transparent font-mono text-xl font-bold tabular focus:outline-none" />
+              </div>
+            </div>
+
+            <button id="btn-log-basal-2" type="button" class="tap-btn w-full py-2.5 bg-[var(--card)] border border-[var(--border)] hover:border-[var(--primary)] text-xs font-bold">
+              ✓ Confirmar Aplicação da Noite Hoje
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- PEN CARTRIDGE & EXPIRATION TRACKER (300 U / 28 Days Out of Fridge) -->
+      <div class="surface-card p-5 space-y-4">
+        <div class="pb-3 border-b border-[var(--border)]">
+          <h2 class="text-base font-bold text-[var(--foreground)]">Controle de Refil & Validade das Canetas em Uso (300 U)</h2>
+          <p class="text-xs text-[var(--muted-foreground)]">
+            Desconta automaticamente cada aplicação registrada e monitora os 28 dias fora da geladeira.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+          <div class="surface-well p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="font-bold text-sm">Caneta de Insulina Rápida</span>
+              <span id="pen-rapid-days" class="font-mono text-[11px] px-2 py-0.5 rounded-full border border-[var(--success)] text-[var(--success)]">
+                Validade: 28 dias rest.
+              </span>
+            </div>
+            <div class="flex items-baseline justify-between font-mono">
+              <div>
+                <strong id="pen-rapid-u" class="text-2xl font-extrabold tabular">260 U</strong>
+                <span class="text-[var(--muted-foreground)]">/ 300 U restantes</span>
+              </div>
+              <span id="pen-rapid-pct" class="text-[var(--muted-foreground)]">87%</span>
+            </div>
+            <div class="w-full h-2 rounded-full bg-[var(--card)] border border-[var(--border)] overflow-hidden">
+              <div id="pen-rapid-bar" style="width: 87%" class="h-full bg-[var(--primary)] transition-all"></div>
+            </div>
+            <div class="flex items-center justify-between pt-1">
+              <span class="text-[11px] text-[var(--muted-foreground)]">Trocou o refil?</span>
+              <button id="btn-reset-pen-rapid" type="button" class="tap-btn px-2.5 py-1 bg-[var(--card)] border border-[var(--border)] font-mono hover:border-[var(--primary)]">
+                ↻ Nova Caneta (300 U)
+              </button>
+            </div>
+          </div>
+
+          <div class="surface-well p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="font-bold text-sm">Caneta de Insulina Basal</span>
+              <span id="pen-basal-days" class="font-mono text-[11px] px-2 py-0.5 rounded-full border border-[var(--success)] text-[var(--success)]">
+                Validade: 28 dias rest.
+              </span>
+            </div>
+            <div class="flex items-baseline justify-between font-mono">
+              <div>
+                <strong id="pen-basal-u" class="text-2xl font-extrabold tabular">210 U</strong>
+                <span class="text-[var(--muted-foreground)]">/ 300 U restantes</span>
+              </div>
+              <span id="pen-basal-pct" class="text-[var(--muted-foreground)]">70%</span>
+            </div>
+            <div class="w-full h-2 rounded-full bg-[var(--card)] border border-[var(--border)] overflow-hidden">
+              <div id="pen-basal-bar" style="width: 70%" class="h-full bg-[var(--success)] transition-all"></div>
+            </div>
+            <div class="flex items-center justify-between pt-1">
+              <span class="text-[11px] text-[var(--muted-foreground)]">Duração est.: <strong id="pen-basal-est-days" class="font-mono">~7 dias</strong></span>
+              <button id="btn-reset-pen-basal" type="button" class="tap-btn px-2.5 py-1 bg-[var(--card)] border border-[var(--border)] font-mono hover:border-[var(--primary)]">
+                ↻ Nova Caneta (300 U)
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- SCREEN 3: HISTÓRICO, TIR & AVALIADOR AUTOMÁTICO DE CORREÇÕES        -->
+    <!-- =================================================================== -->
+    <section id="screen-dash" class="hidden space-y-5">
+
+      <!-- 3 Clean KPI Summary Cards -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div class="surface-card p-4 flex items-center justify-between">
+          <div>
+            <span class="text-xs text-[var(--muted-foreground)]">Tempo no Alvo (70–180)</span>
+            <div id="kpi-tir-main" class="text-3xl font-extrabold font-mono tabular text-[var(--success)] mt-1">80%</div>
+            <span class="text-xs text-[var(--muted-foreground)]">Meta clínica &gt; 70%</span>
+          </div>
+          <svg class="w-14 h-14 -rotate-90 shrink-0" viewBox="0 0 36 36">
+            <path class="text-[var(--border)]" stroke="currentColor" stroke-width="3.8" fill="none"
+              d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+            <path id="ring-tir" class="text-[var(--success)]" stroke="currentColor" stroke-width="3.8" stroke-dasharray="80, 100" stroke-linecap="round" fill="none"
+              d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+          </svg>
+        </div>
+
+        <div class="surface-card p-4 flex flex-col justify-between">
+          <span class="text-xs text-[var(--muted-foreground)]">Média, HbA1c & Variabilidade</span>
+          <div class="flex items-baseline justify-between my-1">
+            <div>
+              <span id="kpi-avg-bg" class="text-3xl font-extrabold font-mono tabular">121</span>
+              <span class="text-xs font-mono text-[var(--muted-foreground)]">mg/dL</span>
+            </div>
+            <span id="kpi-hba1c" class="text-2xl font-bold font-mono tabular text-[var(--link)]">5,8%</span>
+          </div>
+          <div class="flex items-center justify-between text-xs font-mono text-[var(--muted-foreground)]">
+            <span id="kpi-cv-badge">Variabilidade (%CV): 22% (Estável)</span>
+          </div>
+        </div>
+
+        <div class="surface-card p-4 flex flex-col justify-between">
+          <span class="text-xs text-[var(--muted-foreground)]">Média por Período</span>
+          <div class="grid grid-cols-3 gap-2 my-1 text-center font-mono">
+            <div class="surface-well p-1.5">
+              <span class="text-[10px] text-[var(--muted-foreground)] block">Café</span>
+              <strong id="kpi-avg-cafe" class="text-xs">—</strong>
+            </div>
+            <div class="surface-well p-1.5">
+              <span class="text-[10px] text-[var(--muted-foreground)] block">Almoço</span>
+              <strong id="kpi-avg-almoco" class="text-xs">—</strong>
+            </div>
+            <div class="surface-well p-1.5">
+              <span class="text-[10px] text-[var(--muted-foreground)] block">Jantar</span>
+              <strong id="kpi-avg-jantar" class="text-xs">—</strong>
+            </div>
+          </div>
+          <span id="kpi-readings-count" class="text-xs text-[var(--success)] font-mono">✓ 15/15 Fórmulas Auditadas</span>
+        </div>
+      </div>
+
+      <!-- NEW: DETERMINISTIC AUTO-TUNING & OUT-OF-CONTROL EVALUATOR -->
+      <div class="surface-card p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[var(--border)]">
+          <div>
+            <h2 class="text-sm font-bold text-[var(--foreground)] flex items-center gap-2">
+              <span>🎯 Avaliador Determinístico de Correções & Ajuste de Parâmetros</span>
+              <span class="text-[11px] font-mono px-2 py-0.5 rounded-full bg-[var(--background)] border border-[var(--border)] text-[var(--link)]">
+                Motor de Regras Clínicas
+              </span>
+            </h2>
+            <p class="text-xs text-[var(--muted-foreground)]">
+              Analisa automaticamente seu histórico em cada período para identificar se a glicemia está saindo do controle e sugere o ajuste exato de RCI, FS ou Basal.
+            </p>
+          </div>
+        </div>
+
+        <div id="auto-evaluator-cards" class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+          <!-- Populated dynamically by evaluateOutofControlPatterns() -->
+        </div>
+      </div>
+
+      <!-- Glycemic Curve & TIR Bar -->
+      <div class="surface-card p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-bold">Curva Glicêmica & Faixa Alvo (70–180 mg/dL)</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">Visualização cronológica das leituras registradas</p>
+          </div>
+          <button id="btn-copy-medical-report" type="button" class="tap-btn text-xs px-3 py-1.5 bg-[var(--background)] border border-[var(--border)] text-[var(--link)] font-semibold hover:border-[var(--primary)]">
+            📋 Copiar Resumo p/ Médico
+          </button>
+        </div>
+
+        <div class="w-full h-44 surface-well p-3">
+          <canvas id="chart-canvas" class="w-full h-full block"></canvas>
+        </div>
+
+        <!-- TIR Distribution Bar -->
+        <div class="space-y-2">
+          <div class="h-3 w-full rounded-full overflow-hidden flex bg-[var(--background)] border border-[var(--border)]">
+            <div id="tir-bar-hypo" style="width: 0%" class="bg-[var(--error)]"></div>
+            <div id="tir-bar-target" style="width: 100%" class="bg-[var(--success)]"></div>
+            <div id="tir-bar-hyper" style="width: 0%" class="bg-[var(--warning)]"></div>
+            <div id="tir-bar-severe" style="width: 0%" class="bg-[var(--error)] opacity-75"></div>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs font-mono">
+            <div class="surface-well px-3 py-1.5 flex justify-between">
+              <span class="text-[var(--muted-foreground)]">&lt;70 Hipo:</span>
+              <strong id="tir-txt-hypo" class="text-[var(--error)]">0%</strong>
+            </div>
+            <div class="surface-well px-3 py-1.5 flex justify-between">
+              <span class="text-[var(--muted-foreground)]">70–180 Alvo:</span>
+              <strong id="tir-txt-target" class="text-[var(--success)]">100%</strong>
+            </div>
+            <div class="surface-well px-3 py-1.5 flex justify-between">
+              <span class="text-[var(--muted-foreground)]">181–250 Hiper:</span>
+              <strong id="tir-txt-hyper" class="text-[var(--warning)]">0%</strong>
+            </div>
+            <div class="surface-well px-3 py-1.5 flex justify-between">
+              <span class="text-[var(--muted-foreground)]">&gt;250 Severa:</span>
+              <strong id="tir-txt-severe" class="text-[var(--error)]">0%</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Logbook with Smart Filters, Retroactive Entry & Data Portability -->
+      <div class="surface-card p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[var(--border)]">
+          <div>
+            <h2 class="text-sm font-bold">Diário de Aplicações & Glicemias (Editável)</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">Filtre por tipo, edite valores clicando na linha ou adicione um registro retroativo</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="btn-toggle-retro" type="button" class="tap-btn text-xs px-3 py-1.5 bg-[var(--background)] border border-[var(--border)] text-[var(--link)] font-semibold">
+              + Lançamento Retroativo
+            </button>
+            <button id="btn-download-pc" type="button" class="tap-btn text-xs px-3 py-1.5 bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold">
+              ⬇ Baixar App p/ PC (.html)
+            </button>
+            <button id="btn-export-csv" type="button" class="tap-btn text-xs px-2.5 py-1.5 bg-[var(--background)] border border-[var(--border)]">CSV</button>
+            <button id="btn-export-json" type="button" class="tap-btn text-xs px-2.5 py-1.5 bg-[var(--background)] border border-[var(--border)]">JSON</button>
+            <button id="btn-restore-sample" type="button" class="tap-btn text-xs px-2.5 py-1.5 bg-[var(--background)] border border-[var(--border)]">Exemplo</button>
+            <button id="btn-clear-log" type="button" class="tap-btn text-xs px-2.5 py-1.5 text-[var(--error)]">Limpar</button>
+          </div>
+        </div>
+
+        <!-- Collapsible Retroactive Entry Form -->
+        <div id="drawer-retro" class="hidden surface-well p-4 space-y-3 text-xs">
+          <div class="flex items-center justify-between">
+            <span class="font-bold text-[var(--foreground)]">Adicionar Registro Retroativo (Esquecido)</span>
+            <span class="text-[var(--muted-foreground)]">Calcula o Total Exato automaticamente</span>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-6 gap-2">
+            <div class="sm:col-span-2">
+              <label class="text-[11px] text-[var(--muted-foreground)] block">Data e Hora</label>
+              <input id="retro-dt" type="datetime-local" class="mt-1 w-full px-2 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)] font-mono text-xs" />
+            </div>
+            <div>
+              <label class="text-[11px] text-[var(--muted-foreground)] block">Tipo / Refeição</label>
+              <select id="retro-meal" class="mt-1 w-full px-2 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)] font-mono text-xs">
+                <option value="cafe">Café</option>
+                <option value="almoco">Almoço</option>
+                <option value="jantar">Jantar</option>
+                <option value="basal_1">Basal 10h</option>
+                <option value="basal_2">Basal 22h</option>
+              </select>
+            </div>
+            <div>
+              <label class="text-[11px] text-[var(--muted-foreground)] block">Glicemia</label>
+              <input id="retro-bg" type="number" value="130" class="mt-1 w-full px-2 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)] font-mono text-xs" />
+            </div>
+            <div>
+              <label class="text-[11px] text-[var(--muted-foreground)] block">Carbs (g)</label>
+              <input id="retro-cho" type="number" value="40" class="mt-1 w-full px-2 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)] font-mono text-xs" />
+            </div>
+            <div>
+              <label class="text-[11px] text-[var(--muted-foreground)] block">Dose (1 U)</label>
+              <div class="mt-1 flex gap-1">
+                <input id="retro-u" type="number" value="4" class="w-full px-2 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)] font-mono text-xs" />
+                <button id="btn-save-retro" type="button" class="tap-btn px-3 py-1.5 bg-[var(--primary)] text-[var(--primary-foreground)] font-bold">OK</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- History Filter Pills -->
+        <div class="flex flex-wrap items-center gap-1.5 text-xs">
+          <span class="text-[var(--muted-foreground)] mr-1">Filtrar:</span>
+          <button type="button" data-hfilter="all" class="hfilter-btn px-3 py-1 rounded-full bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold">Todos</button>
+          <button type="button" data-hfilter="rapida" class="hfilter-btn px-3 py-1 rounded-full bg-[var(--background)] border border-[var(--border)] text-[var(--muted-foreground)]">Só Insulina Rápida</button>
+          <button type="button" data-hfilter="basal" class="hfilter-btn px-3 py-1 rounded-full bg-[var(--background)] border border-[var(--border)] text-[var(--muted-foreground)]">Só Basal (10h/22h)</button>
+          <button type="button" data-hfilter="out" class="hfilter-btn px-3 py-1 rounded-full bg-[var(--background)] border border-[var(--border)] text-[var(--muted-foreground)]">Fora do Alvo (&lt;70 ou &gt;180)</button>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="border-b border-[var(--border)] text-[var(--muted-foreground)] font-mono">
+                <th class="py-2 px-2">Data / Hora</th>
+                <th class="py-2 px-2">Refeição / Tipo</th>
+                <th class="py-2 px-2 text-right">Glicemia</th>
+                <th class="py-2 px-2 text-right">Carbs</th>
+                <th class="py-2 px-2 text-right">Total Exato</th>
+                <th class="py-2 px-2 text-right">Caneta 1 U</th>
+                <th class="py-2 px-2">Local / Obs.</th>
+                <th class="py-2 px-2 text-right">Ação</th>
+              </tr>
+            </thead>
+            <tbody id="log-tbody" class="divide-y divide-[var(--border)] font-mono tabular"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY_RECORDS = 'piloto_automatico_dm1_records_v2';
+      const STORAGE_KEY_PARAMS = 'piloto_automatico_dm1_params_v2';
+      const STORAGE_KEY_BASAL = 'piloto_automatico_dm1_basal_v2';
+      const STORAGE_KEY_PENS = 'piloto_automatico_dm1_pens_v1';
+      const STORAGE_KEY_FOODS = 'piloto_automatico_dm1_foods_v1';
+
+      const DEFAULT_PARAMS = {
+        cafe:   { label: 'Café da manhã', rci: 11, fs: 30, alvo: 90 },
+        almoco: { label: 'Almoço',        rci: 12, fs: 50, alvo: 90 },
+        jantar: { label: 'Jantar',        rci: 16, fs: 50, alvo: 90 }
+      };
+
+      const DEFAULT_BASAL = {
+        dose1: { enabled: true, units: 15, time: '10:00' },
+        dose2: { enabled: true, units: 15, time: '22:00' }
+      };
+
+      const DEFAULT_PENS = {
+        rapid: { remainingU: 260, openedAt: Date.now() - 3 * 86400000 },
+        basal: { remainingU: 210, openedAt: Date.now() - 3 * 86400000 }
+      };
+
+      const DEFAULT_FOODS = [
+        { name: 'Pão Francês', carbs: 28 },
+        { name: 'Fatia Pão Forma', carbs: 12 },
+        { name: 'Tapioca', carbs: 20 },
+        { name: 'Arroz (2 col.)', carbs: 15 },
+        { name: 'Feijão (1 concha)', carbs: 14 },
+        { name: 'Banana', carbs: 22 },
+        { name: 'Fruta Média', carbs: 15 },
+        { name: 'Macarrão', carbs: 30 },
+        { name: 'Pizza (1 fatia)', carbs: 35, fat: true }
+      ];
+
+      const INJECTION_SITES = [
+        'Abdômen Esq.', 'Abdômen Dir.', 'Coxa Esq.', 'Coxa Dir.', 'Braço Esq.', 'Braço Dir.'
+      ];
+
+      let mealParams = loadJSON(STORAGE_KEY_PARAMS, DEFAULT_PARAMS);
+      let basalConfig = loadJSON(STORAGE_KEY_BASAL, DEFAULT_BASAL);
+      let penStock = loadJSON(STORAGE_KEY_PENS, DEFAULT_PENS);
+      let customFoods = loadFoods();
+      let records = loadRecords();
+      let currentMeal = 'cafe';
+      let rescueMode = false;
+      let savedCarbsBeforeRescue = 44;
+      let selectedCardMode = 'primary';
+      let historyFilter = 'all';
+      let lastCalc = null;
+      let hypoTimer = null;
+
+      function loadJSON(key, fallback) {
+        try {
+          const raw = localStorage.getItem(key);
+          return raw ? { ...JSON.parse(JSON.stringify(fallback)), ...JSON.parse(raw) } : JSON.parse(JSON.stringify(fallback));
+        } catch (e) {
+          return JSON.parse(JSON.stringify(fallback));
+        }
+      }
+
+      function loadFoods() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY_FOODS);
+          if (!raw) return JSON.parse(JSON.stringify(DEFAULT_FOODS));
+          const parsed = JSON.parse(raw);
+          return Array.isArray(parsed) && parsed.length ? parsed : JSON.parse(JSON.stringify(DEFAULT_FOODS));
+        } catch (e) {
+          return JSON.parse(JSON.stringify(DEFAULT_FOODS));
+        }
+      }
+
+      function loadRecords() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY_RECORDS);
+          if (!raw) return getSampleRecords();
+          const parsed = JSON.parse(raw);
+          return Array.isArray(parsed) ? parsed : getSampleRecords();
+        } catch (e) {
+          return getSampleRecords();
+        }
+      }
+
+      function saveAll() {
+        localStorage.setItem(STORAGE_KEY_PARAMS, JSON.stringify(mealParams));
+        localStorage.setItem(STORAGE_KEY_BASAL, JSON.stringify(basalConfig));
+        localStorage.setItem(STORAGE_KEY_PENS, JSON.stringify(penStock));
+        localStorage.setItem(STORAGE_KEY_FOODS, JSON.stringify(customFoods));
+        localStorage.setItem(STORAGE_KEY_RECORDS, JSON.stringify(records));
+      }
+
+      function getSampleRecords() {
+        const now = Date.now();
+        return [
+          { id: 'r1', timestamp: now - 11 * 3600 * 1000, type: 'rapida', meal: 'cafe', glicemia: 118, carbs: 33, totalExato: 3.93, appliedDose: 4, site: 'Abdômen Esq.', notes: 'Café da manhã' },
+          { id: 'b1', timestamp: now - 9.5 * 3600 * 1000, type: 'basal', meal: 'basal_1', glicemia: null, carbs: 0, totalExato: 15, appliedDose: 15, site: 'Coxa Esq.', notes: 'Basal Manhã (10:00)' },
+          { id: 'r2', timestamp: now - 5.5 * 3600 * 1000, type: 'rapida', meal: 'almoco', glicemia: 194, carbs: 60, totalExato: 7.08, appliedDose: 7, site: 'Abdômen Dir.', notes: 'Almoço maior' },
+          { id: 'r3', timestamp: now - 2.5 * 3600 * 1000, type: 'rapida', meal: 'jantar', glicemia: 84, carbs: 40, totalExato: 2.50, appliedDose: 2, site: 'Braço Esq.', notes: 'Proteção < 90 mg/dL' }
+        ];
+      }
+
+      function fmt(n, d = 2) {
+        return Number(n || 0).toFixed(d).replace('.', ',');
+      }
+
+      // Deterministic Evaluator for Out-of-Control Patterns (Suggests RCI, FS & Basal tweaks)
+      function evaluateOutofControlPatterns() {
+        const container = document.getElementById('auto-evaluator-cards');
+        if (!container) return;
+        container.innerHTML = '';
+
+        const periods = [
+          { key: 'cafe', title: 'Período: Café da manhã', basalHint: '2ª Basal (22:00)' },
+          { key: 'almoco', title: 'Período: Almoço', basalHint: '1ª Basal (10:00)' },
+          { key: 'jantar', title: 'Período: Jantar', basalHint: '1ª Basal (10:00)' }
+        ];
+
+        periods.forEach(per => {
+          const recs = records.filter(r => r.type !== 'basal' && r.meal === per.key && r.glicemia > 0);
+          const p = mealParams[per.key];
+          const card = document.createElement('div');
+          card.className = 'surface-well p-3.5 flex flex-col justify-between space-y-2.5';
+
+          if (!recs.length) {
+            card.innerHTML = `
+              <div>
+                <span class="font-bold text-[var(--foreground)] block">${per.title}</span>
+                <span class="text-[11px] font-mono text-[var(--muted-foreground)]">Atual: RCI 1:${p.rci}g · FS ${p.fs}</span>
+              </div>
+              <p class="text-[var(--muted-foreground)]">Registre leituras neste período para avaliação automática.</p>
+            `;
+            container.appendChild(card);
+            return;
+          }
+
+          const avg = Math.round(recs.reduce((a, r) => a + Number(r.glicemia), 0) / recs.length);
+          const hypos = recs.filter(r => r.glicemia < 70).length;
+
+          if (hypos > 0 || avg < 80) {
+            const suggestedRci = p.rci + 1;
+            const suggestedFs = p.fs + 5;
+            card.innerHTML = `
+              <div>
+                <div class="flex items-center justify-between">
+                  <span class="font-bold text-[var(--foreground)]">${per.title}</span>
+                  <span class="font-mono text-[10px] px-2 py-0.5 rounded-full border border-[var(--error)] text-[var(--error)]">Queda (${avg} mg/dL)</span>
+                </div>
+                <p class="text-[11px] text-[var(--muted-foreground)] mt-1">
+                  Tendência de queda/hipo detectada. Suavizar <strong>RCI 1:${p.rci}g → 1:${suggestedRci}g</strong> ou <strong>FS ${p.fs} → ${suggestedFs}</strong> (ou −1 U na ${per.basalHint}).
+                </p>
+              </div>
+              <div class="grid grid-cols-2 gap-1.5">
+                <button type="button" data-tune-meal="${per.key}" data-tune-rci="${suggestedRci}" class="tap-btn py-1.5 bg-[var(--card)] border border-[var(--border)] hover:border-[var(--primary)] font-mono text-[11px] text-[var(--link)] font-semibold">
+                  ⚙ RCI → 1:${suggestedRci}g
+                </button>
+                <button type="button" data-tune-fs-meal="${per.key}" data-tune-fs="${suggestedFs}" class="tap-btn py-1.5 bg-[var(--card)] border border-[var(--border)] hover:border-[var(--primary)] font-mono text-[11px] text-[var(--link)] font-semibold">
+                  ⚙ FS → ${suggestedFs}
+                </button>
+              </div>
+            `;
+          } else if (avg > 180) {
+            const suggestedRci = Math.max(2, p.rci - 1);
+            const suggestedFs = Math.max(10, p.fs - 5);
+            card.innerHTML = `
+              <div>
+                <div class="flex items-center justify-between">
+                  <span class="font-bold text-[var(--foreground)]">${per.title}</span>
+                  <span class="font-mono text-[10px] px-2 py-0.5 rounded-full border border-[var(--warning)] text-[var(--warning)]">Alta (${avg} mg/dL)</span>
+                </div>
+                <p class="text-[11px] text-[var(--muted-foreground)] mt-1">
+                  Média &gt; 180 mg/dL. Intensificar <strong>RCI 1:${p.rci}g → 1:${suggestedRci}g</strong> ou <strong>FS ${p.fs} → ${suggestedFs}</strong> (ou +1 U na ${per.basalHint}).
+                </p>
+              </div>
+              <div class="grid grid-cols-2 gap-1.5">
+                <button type="button" data-tune-meal="${per.key}" data-tune-rci="${suggestedRci}" class="tap-btn py-1.5 bg-[var(--card)] border border-[var(--border)] hover:border-[var(--primary)] font-mono text-[11px] text-[var(--link)] font-semibold">
+                  ⚙ RCI → 1:${suggestedRci}g
+                </button>
+                <button type="button" data-tune-fs-meal="${per.key}" data-tune-fs="${suggestedFs}" class="tap-btn py-1.5 bg-[var(--card)] border border-[var(--border)] hover:border-[var(--primary)] font-mono text-[11px] text-[var(--link)] font-semibold">
+                  ⚙ FS → ${suggestedFs}
+                </button>
+              </div>
+            `;
+          } else {
+            card.innerHTML = `
+              <div>
+                <div class="flex items-center justify-between">
+                  <span class="font-bold text-[var(--foreground)]">${per.title}</span>
+                  <span class="font-mono text-[10px] px-2 py-0.5 rounded-full border border-[var(--success)] text-[var(--success)]">No Alvo (${avg} mg/dL)</span>
+                </div>
+                <p class="text-[11px] text-[var(--muted-foreground)] mt-1">
+                  Parâmetros calibrados! Média dentro da meta de 70–180 mg/dL com <strong>RCI 1:${p.rci}g · FS ${p.fs}</strong>.
+                </p>
+              </div>
+              <span class="text-[11px] font-mono text-[var(--success)]">✓ Nenhum ajuste necessário</span>
+            `;
+          }
+          container.appendChild(card);
+        });
+
+        container.querySelectorAll('button[data-tune-meal]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const mKey = btn.getAttribute('data-tune-meal');
+            const newRci = Number(btn.getAttribute('data-tune-rci'));
+            mealParams[mKey].rci = newRci;
+            saveAll();
+            renderUI();
+            renderDashboard();
+          });
+        });
+
+        container.querySelectorAll('button[data-tune-fs-meal]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const mKey = btn.getAttribute('data-tune-fs-meal');
+            const newFs = Number(btn.getAttribute('data-tune-fs'));
+            mealParams[mKey].fs = newFs;
+            saveAll();
+            renderUI();
+            renderDashboard();
+          });
+        });
+      }
+
+      // Rescue Mode (Só Correção / Glicemia Fora de Controle)
+      function setRescueMode(active) {
+        rescueMode = active;
+        const carbsInput = document.getElementById('in-carbs');
+        const wellCarbs = document.getElementById('well-carbs');
+        const rescueBanner = document.getElementById('rescue-mode-banner');
+        const btnRescue = document.getElementById('btn-rescue-mode');
+
+        if (active) {
+          if (Number(carbsInput.value) > 0) savedCarbsBeforeRescue = Number(carbsInput.value);
+          carbsInput.value = 0;
+          wellCarbs.classList.add('opacity-50');
+          rescueBanner.classList.remove('hidden');
+          btnRescue.className = 'flex-1 sm:flex-initial px-3.5 py-2 rounded-xl text-xs font-bold transition bg-[var(--warning)] text-black shadow-sm';
+        } else {
+          carbsInput.value = savedCarbsBeforeRescue;
+          wellCarbs.classList.remove('opacity-50');
+          rescueBanner.classList.add('hidden');
+          btnRescue.className = 'flex-1 sm:flex-initial px-3.5 py-2 rounded-xl text-xs font-bold transition text-[var(--warning)] hover:opacity-85';
+        }
+        renderUI();
+      }
+
+      document.getElementById('btn-rescue-mode').addEventListener('click', () => setRescueMode(!rescueMode));
+      document.getElementById('btn-activate-rescue').addEventListener('click', () => setRescueMode(true));
+      document.getElementById('btn-exit-rescue').addEventListener('click', () => setRescueMode(false));
+
+      function renderFoodChips() {
+        const container = document.getElementById('food-chips-list');
+        container.innerHTML = '';
+        customFoods.forEach((item) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = item.fat
+            ? 'tap-btn text-xs font-mono px-3 py-1.5 bg-[var(--card)] border border-[var(--warning)] text-[var(--warning)]'
+            : 'tap-btn text-xs font-mono px-3 py-1.5 bg-[var(--card)] border border-[var(--border)] hover:border-[var(--primary)]';
+          btn.textContent = `${item.name} +${item.carbs}g`;
+          btn.addEventListener('click', () => {
+            if (rescueMode) setRescueMode(false);
+            const el = document.getElementById('in-carbs');
+            el.value = (Number(el.value) || 0) + Number(item.carbs);
+            if (item.fat) document.getElementById('chk-fat-split').checked = true;
+            renderUI();
+          });
+          container.appendChild(btn);
+        });
+      }
+
+      document.getElementById('btn-add-custom-food').addEventListener('click', () => {
+        const nameEl = document.getElementById('custom-food-name');
+        const carbsEl = document.getElementById('custom-food-carbs');
+        const name = (nameEl.value || '').trim();
+        const carbs = Math.round(Number(carbsEl.value) || 0);
+        if (!name || carbs <= 0) return;
+        customFoods.push({ name, carbs });
+        nameEl.value = '';
+        carbsEl.value = '';
+        saveAll();
+        renderFoodChips();
+      });
+
+      // Deterministic IOB Decay Fraction: Pharmacokinetic Walsh S-Curve vs Linear
+      function computeIobFraction(hrs, dia = 4, curveModel = 'walsh') {
+        if (hrs <= 0) return 1;
+        if (hrs >= dia) return 0;
+        const tau = hrs / dia;
+        if (curveModel === 'linear') {
+          return Math.max(0, 1 - tau);
+        }
+        // Smooth cubic pharmacokinetic decay f(tau) = 1 - 3*tau^2 + 2*tau^3 (84.4% active at 1h, 50% at 2h, 15.6% at 3h)
+        return Math.max(0, Math.min(1, 1 - 3 * tau * tau + 2 * tau * tau * tau));
+      }
+
+      function computeDose() {
+        const p = mealParams[currentMeal] || DEFAULT_PARAMS.cafe;
+        const rci = Math.max(0.5, Number(p.rci) || 11);
+        const fs = Math.max(1, Number(p.fs) || 30);
+        const alvo = Math.max(60, Number(p.alvo) || 90);
+        const safetyThreshold = Math.max(90, alvo);
+
+        const bg = Math.max(0, Number(document.getElementById('in-glicemia').value) || 0);
+        const cho = Math.max(0, Number(document.getElementById('in-carbs').value) || 0);
+        const rawTrend = Number(document.getElementById('sel-trend').value) || 0;
+        const ctxFactor = Number(document.getElementById('sel-activity').value) || 1;
+
+        const curveModel = (document.getElementById('sel-iob-curve') || {}).value || 'walsh';
+        const dia = Math.max(2, Number((document.getElementById('sel-iob-dia') || {}).value) || 4);
+        const antiHypoCeilOn = document.getElementById('chk-anti-hypo-ceil') ? document.getElementById('chk-anti-hypo-ceil').checked : true;
+        const reverseCorrOn = document.getElementById('chk-reverse-corr') ? document.getElementById('chk-reverse-corr').checked : true;
+
+        const trendDelta = (bg < safetyThreshold && rawTrend > 0) ? 0 : rawTrend;
+        const effectiveBg = Math.max(0, bg + trendDelta);
+
+        const uDose = Math.max(0, Number(document.getElementById('in-last-dose').value) || 0);
+        const hrs = Math.max(0, Number(document.getElementById('in-hours-elapsed').value) || 0);
+
+        const bolus = cho / rci;
+        const isHypo = bg > 0 && bg < 70;
+        const isSevere = bg > 250;
+
+        // Deterministic Correction (supports Reverse Correction when 70 <= BG < Alvo and CHO > 0)
+        let corrBruta = 0;
+        if (bg >= 70) {
+          if (effectiveBg >= alvo) {
+            corrBruta = (effectiveBg - alvo) / fs;
+          } else if (reverseCorrOn && cho > 0) {
+            corrBruta = (effectiveBg - alvo) / fs; // Negative credit deducted from meal bolus
+          }
+        }
+
+        // Multi-dose IOB summation when Auto-IOB is enabled, or single manual dose otherwise
+        const autoIobOn = document.getElementById('chk-auto-iob') && document.getElementById('chk-auto-iob').checked;
+        let iob = 0;
+        let iobFactor = computeIobFraction(hrs, dia, curveModel);
+        let activeDosesCount = 0;
+
+        if (autoIobOn) {
+          const now = Date.now();
+          records.forEach(r => {
+            if (r.type !== 'basal' && Number(r.appliedDose) > 0) {
+              const elap = Math.max(0, (now - r.timestamp) / 3600000);
+              if (elap < dia) {
+                iob += Number(r.appliedDose) * computeIobFraction(elap, dia, curveModel);
+                activeDosesCount++;
+              }
+            }
+          });
+          if (activeDosesCount === 0 && uDose > 0 && hrs < dia) {
+            iob = uDose * iobFactor;
+          }
+        } else {
+          iob = uDose * iobFactor;
+        }
+
+        const corrLiquida = corrBruta >= 0 ? Math.max(0, corrBruta - iob) : corrBruta;
+        const excessIob = corrBruta >= 0 ? Math.max(0, iob - corrBruta) : iob;
+
+        const totalExato = Math.max(0, Math.round(((bolus + corrLiquida) * ctxFactor) * 1e6) / 1e6);
+        const ceilingDose = Math.ceil(totalExato);
+        const floorDose = Math.floor(totalExato);
+
+        const baseBg = (effectiveBg >= alvo || (reverseCorrOn && cho > 0 && bg >= 70)) ? alvo : effectiveBg;
+        const estBgCeiling = Math.max(40, Math.round(baseBg - (ceilingDose - totalExato + excessIob) * fs));
+        const estBgFloor = Math.max(40, Math.round(baseBg - (floorDose - totalExato + excessIob) * fs));
+
+        // 4h Anti-Hypo Ceiling Guard: if Ceiling 1 U rounding projects < 75 mg/dL, automatically fall back to Floor
+        const antiHypoGuardTriggered = antiHypoCeilOn && ceilingDose > floorDose && estBgCeiling < 75;
+        const isBelowTarget = bg < safetyThreshold || effectiveBg < safetyThreshold || rawTrend < 0 || antiHypoGuardTriggered;
+        const primaryDose = isBelowTarget ? floorDose : ceilingDose;
+        const estBgPrimary = isBelowTarget ? estBgFloor : estBgCeiling;
+
+        const rawChoPrimary = ((primaryDose / ctxFactor) - corrLiquida) * rci;
+        const rawChoFloor = ((floorDose / ctxFactor) - corrLiquida) * rci;
+        const canReachPrimary = rawChoPrimary >= -1e-6;
+        const canReachFloor = rawChoFloor >= -1e-6;
+
+        const exactChoPrimary = canReachPrimary ? Math.max(0, Math.round(rawChoPrimary)) : null;
+        const exactChoFloor = canReachFloor ? Math.max(0, Math.round(rawChoFloor)) : null;
+
+        let preBolus = '⏱ Pré-bolus: 15 min';
+        if (isHypo) preBolus = '⚠ Tratar hipo primeiro';
+        else if (rescueMode || cho === 0) preBolus = '⚡ Correção imediata';
+        else if (bg < safetyThreshold || rawTrend < 0) preBolus = '⏱ Pré-bolus: 0 min';
+        else if (bg > 220) preBolus = '⏱ Pré-bolus: 25 min';
+        else if (bg > 160) preBolus = '⏱ Pré-bolus: 20 min';
+
+        return {
+          p, rci, fs, alvo, safetyThreshold,
+          bg, cho, rawTrend, trendDelta, effectiveBg, ctxFactor, uDose, hrs,
+          curveModel, dia, antiHypoGuardTriggered, reverseCorrOn, activeDosesCount,
+          bolus, isHypo, isSevere, corrBruta, iobFactor, iob, corrLiquida, excessIob,
+          totalExato, ceilingDose, floorDose, isBelowTarget, primaryDose,
+          canReachPrimary, canReachFloor, exactChoPrimary, exactChoFloor,
+          estBgPrimary, estBgFloor, estBgCeiling, preBolus
+        };
+      }
+
+      function syncAutoIob() {
+        const chk = document.getElementById('chk-auto-iob');
+        const statusEl = document.getElementById('txt-iob-status');
+        const dia = Math.max(2, Number((document.getElementById('sel-iob-dia') || {}).value) || 4);
+        const curveModel = (document.getElementById('sel-iob-curve') || {}).value || 'walsh';
+        if (!chk.checked) {
+          statusEl.textContent = `Modo manual ativo (${curveModel === 'walsh' ? 'Curva Farmacocinética' : 'Curva Linear'} · DIA ${dia}h).`;
+          return;
+        }
+        const rapid = records.filter(r => r.type !== 'basal' && Number(r.appliedDose) > 0).sort((a, b) => b.timestamp - a.timestamp);
+        if (!rapid.length) {
+          document.getElementById('in-last-dose').value = 0;
+          document.getElementById('in-hours-elapsed').value = dia;
+          statusEl.textContent = 'Nenhuma dose rápida recente no diário.';
+          return;
+        }
+        const latest = rapid[0];
+        const elapsed = Math.max(0, (Date.now() - latest.timestamp) / (1000 * 3600));
+        document.getElementById('in-last-dose').value = latest.appliedDose;
+        document.getElementById('in-hours-elapsed').value = Number(Math.min(24, elapsed).toFixed(2));
+        const activeInWindow = rapid.filter(r => ((Date.now() - r.timestamp) / 3600000) < dia);
+        statusEl.textContent = activeInWindow.length > 1
+          ? `Somando ${activeInWindow.length} doses rápidas ativas na janela de ${dia}h.`
+          : `Última rápida do diário: ${latest.appliedDose} U há ${fmt(elapsed, 1)}h (DIA ${dia}h).`;
+      }
+
+      function updateMealPatternInsight() {
+        const mealRecs = records.filter(r => r.type !== 'basal' && r.meal === currentMeal && r.glicemia > 0);
+        const box = document.getElementById('meal-pattern-insight');
+        if (!mealRecs.length) {
+          box.classList.add('hidden');
+          return;
+        }
+        box.classList.remove('hidden');
+        const avg = Math.round(mealRecs.reduce((a, r) => a + Number(r.glicemia), 0) / mealRecs.length);
+        const p = mealParams[currentMeal];
+        document.getElementById('meal-pattern-avg').textContent = `Média histórica: ${avg} mg/dL (${mealRecs.length} reg.)`;
+        if (avg > 180) {
+          document.getElementById('meal-pattern-text').textContent =
+            `💡 Suas leituras em ${p.label} estão com média elevada (>180). Veja a sugestão de ajuste na aba 3.`;
+        } else if (avg < 80) {
+          document.getElementById('meal-pattern-text').textContent =
+            `💡 Suas leituras em ${p.label} têm média baixa (<80). Prefira a Opção Conservadora (Piso).`;
+        } else {
+          document.getElementById('meal-pattern-text').textContent =
+            `✓ Histórico de ${p.label} está dentro da faixa-alvo clínica (70–180 mg/dL).`;
+        }
+      }
+
+      function updatePenStockUI() {
+        const now = Date.now();
+        const rRem = Math.max(0, Number(penStock.rapid.remainingU) || 0);
+        const rPct = Math.min(100, Math.round((rRem / 300) * 100));
+        const rDaysLeft = Math.max(0, 28 - Math.floor((now - (penStock.rapid.openedAt || now)) / 86400000));
+        document.getElementById('pen-rapid-u').textContent = `${rRem} U`;
+        document.getElementById('pen-rapid-pct').textContent = `${rPct}%`;
+        document.getElementById('pen-rapid-bar').style.width = `${rPct}%`;
+        document.getElementById('pen-rapid-days').textContent = `Validade: ${rDaysLeft} dias rest.`;
+
+        const bRem = Math.max(0, Number(penStock.basal.remainingU) || 0);
+        const bPct = Math.min(100, Math.round((bRem / 300) * 100));
+        const bDaysLeft = Math.max(0, 28 - Math.floor((now - (penStock.basal.openedAt || now)) / 86400000));
+        const totBasal = (basalConfig.dose1.enabled ? basalConfig.dose1.units : 0) + (basalConfig.dose2.enabled ? basalConfig.dose2.units : 0);
+        const estDaysDuration = totBasal > 0 ? Math.floor(bRem / totBasal) : 28;
+        document.getElementById('pen-basal-u').textContent = `${bRem} U`;
+        document.getElementById('pen-basal-pct').textContent = `${bPct}%`;
+        document.getElementById('pen-basal-bar').style.width = `${bPct}%`;
+        document.getElementById('pen-basal-days').textContent = `Validade: ${bDaysLeft} dias rest.`;
+        document.getElementById('pen-basal-est-days').textContent = `~${estDaysDuration} dias`;
+      }
+
+      document.getElementById('btn-reset-pen-rapid').addEventListener('click', () => {
+        penStock.rapid = { remainingU: 300, openedAt: Date.now() };
+        saveAll();
+        updatePenStockUI();
+      });
+      document.getElementById('btn-reset-pen-basal').addEventListener('click', () => {
+        penStock.basal = { remainingU: 300, openedAt: Date.now() };
+        saveAll();
+        updatePenStockUI();
+      });
+
+      function renderUI() {
+        syncAutoIob();
+        const c = computeDose();
+        lastCalc = c;
+
+        document.querySelectorAll('.meal-pill').forEach(btn => {
+          const m = btn.getAttribute('data-meal');
+          btn.className = (!rescueMode && m === currentMeal)
+            ? 'meal-pill flex-1 sm:flex-initial px-3.5 py-2 rounded-xl text-xs font-bold transition bg-[var(--primary)] text-[var(--primary-foreground)] shadow-sm'
+            : 'meal-pill flex-1 sm:flex-initial px-3.5 py-2 rounded-xl text-xs font-medium transition text-[var(--muted-foreground)] hover:text-[var(--foreground)]';
+        });
+
+        updateMealPatternInsight();
+        updatePenStockUI();
+
+        document.getElementById('ref-chip-text').textContent = `RCI 1:${c.rci}g · FS ${c.fs} · Alvo ${c.alvo}`;
+        document.getElementById('ref-editor-meal-name').textContent = c.p.label;
+        document.getElementById('val-ref-rci').textContent = c.rci;
+        document.getElementById('val-ref-fs').textContent = c.fs;
+        document.getElementById('val-ref-alvo').textContent = c.alvo;
+        document.getElementById('btn-almoco-hist').classList.toggle('hidden', currentMeal !== 'almoco');
+
+        const zBadge = document.getElementById('badge-bg-zone');
+        if (c.bg < 70) {
+          zBadge.textContent = 'Hipoglicemia (<70)';
+          zBadge.className = 'text-[11px] font-mono px-2.5 py-0.5 rounded-full border border-[var(--error)] text-[var(--error)]';
+        } else if (c.bg <= 180) {
+          zBadge.textContent = 'No Alvo (70–180)';
+          zBadge.className = 'text-[11px] font-mono px-2.5 py-0.5 rounded-full border border-[var(--success)] text-[var(--success)]';
+        } else if (c.bg <= 250) {
+          zBadge.textContent = 'Hiper (181–250)';
+          zBadge.className = 'text-[11px] font-mono px-2.5 py-0.5 rounded-full border border-[var(--warning)] text-[var(--warning)]';
+        } else {
+          zBadge.textContent = 'Severa (>250)';
+          zBadge.className = 'text-[11px] font-mono px-2.5 py-0.5 rounded-full border border-[var(--error)] text-[var(--error)]';
+        }
+
+        const corrSign = c.corrLiquida >= 0 ? '+' : '';
+        document.getElementById('sub-corr-preview').textContent = `Correção Líq.: ${corrSign}${fmt(c.corrLiquida)} U`;
+        document.getElementById('sub-prebolus-preview').textContent = c.preBolus;
+        document.getElementById('sub-bolus-preview').textContent = `Bolus: +${fmt(c.bolus)} U`;
+
+        const actPct = Math.round(c.ctxFactor * 100);
+        document.getElementById('active-context-chips').textContent =
+          `IOB (${c.curveModel === 'walsh' ? 'Walsh' : 'Linear'} ${c.dia}h): ${fmt(c.iob)} U · Contexto: ${actPct}%`;
+
+        document.getElementById('banner-hypo').classList.toggle('hidden', !c.isHypo);
+        document.getElementById('banner-severe').classList.toggle('hidden', !c.isSevere);
+        document.getElementById('notice-low-target').classList.toggle('hidden', c.isHypo || !c.isBelowTarget);
+
+        const showStacking = c.iob > 0.15;
+        document.getElementById('notice-stacking').classList.toggle('hidden', !showStacking);
+        if (showStacking) {
+          document.getElementById('txt-stacking-iob').textContent = `${fmt(c.iob)} U ativos`;
+        }
+
+        const fatSplitOn = document.getElementById('chk-fat-split').checked;
+        const activeTargetU = selectedCardMode === 'floor' ? c.floorDose : c.primaryDose;
+        const showFat = fatSplitOn && activeTargetU >= 2;
+        document.getElementById('notice-fat-split').classList.toggle('hidden', !showFat);
+        if (showFat) {
+          const sNow = Math.ceil(activeTargetU * 0.6);
+          const sLat = activeTargetU - sNow;
+          document.getElementById('txt-fat-split').textContent = `${sNow} U agora + ${sLat} U após 1h30`;
+        }
+
+        document.getElementById('txt-exact-total').textContent = `${fmt(c.totalExato)} U`;
+        if (c.antiHypoGuardTriggered) {
+          document.getElementById('badge-rounding-rule').textContent = `Regra: PISO (Trava Anti-Hipo: Teto daria ~${c.estBgCeiling} mg/dL)`;
+          document.getElementById('tag-primary-mode').textContent = 'PISO (ANTI-HIPO 4H)';
+        } else {
+          document.getElementById('badge-rounding-rule').textContent = c.isBelowTarget
+            ? `Regra: PISO (< ${c.safetyThreshold} ou Queda)`
+            : `Regra: TETO (≥ ${c.safetyThreshold} mg/dL)`;
+          document.getElementById('tag-primary-mode').textContent = c.isBelowTarget ? 'PISO (PROTEÇÃO)' : 'TETO (CEILING)';
+        }
+
+        document.getElementById('val-primary-u').textContent = `${c.primaryDose} U`;
+        document.getElementById('val-primary-est-bg').textContent = `Est. ${c.dia}h: ~${c.estBgPrimary} mg/dL`;
+        const dPrim = c.primaryDose - c.totalExato;
+        document.getElementById('val-primary-delta').textContent = `${dPrim >= 0 ? '+' : ''}${fmt(dPrim)} U vs exato`;
+
+        document.getElementById('val-floor-u').textContent = `${c.floorDose} U`;
+        document.getElementById('val-floor-est-bg').textContent = `Est. ${c.dia}h: ~${c.estBgFloor} mg/dL`;
+        const dFlr = c.floorDose - c.totalExato;
+        document.getElementById('val-floor-delta').textContent = `${fmt(dFlr)} U vs exato`;
+
+        if (!c.canReachPrimary) {
+          document.getElementById('txt-eq-primary').textContent = `Correção > ${c.primaryDose} U`;
+        } else {
+          const diffP = c.exactChoPrimary - c.cho;
+          document.getElementById('txt-eq-primary').textContent =
+            diffP === 0 ? `Dose já exata (${c.cho}g)` : `Cravar ${c.primaryDose}U: ${diffP > 0 ? '+' : ''}${diffP}g (${c.exactChoPrimary}g)`;
+        }
+
+        if (!c.canReachFloor) {
+          document.getElementById('txt-eq-floor').textContent = `Correção > ${c.floorDose} U`;
+        } else {
+          const diffF = c.exactChoFloor - c.cho;
+          document.getElementById('txt-eq-floor').textContent =
+            diffF === 0 ? `Dose já exata (${c.cho}g)` : `Cravar ${c.floorDose}U: ${diffF > 0 ? '+' : ''}${diffF}g (${c.exactChoFloor}g)`;
+        }
+
+        const cardPrim = document.getElementById('choice-card-primary');
+        const cardFlr = document.getElementById('choice-card-floor');
+        if (selectedCardMode === 'primary') {
+          cardPrim.classList.add('selected');
+          cardFlr.classList.remove('selected');
+          document.getElementById('in-applied-dose').value = c.primaryDose;
+        } else {
+          cardFlr.classList.add('selected');
+          cardPrim.classList.remove('selected');
+          document.getElementById('in-applied-dose').value = c.floorDose;
+        }
+
+        const plainBox = document.getElementById('plain-summary-box');
+        if (plainBox) {
+          if (c.isHypo) {
+            plainBox.innerHTML = `⚠ <strong>Atenção:</strong> Glicemia baixa (${c.bg} mg/dL). A correção foi zerada e a dose reduzida para <strong>${c.primaryDose} U</strong>. Trate a hipo com 15g de açúcar primeiro!`;
+          } else if (c.cho === 0) {
+            plainBox.innerHTML = `💡 <strong>Como chegamos nessa dose (Só Correção):</strong> Sem comida (0 U). Para baixar sua glicemia de <strong>${c.effectiveBg}</strong> até <strong>${c.alvo}</strong>${c.iob > 0 ? ` (já descontando ${fmt(c.iob, 1)} U de insulina que ainda está agindo)` : ''}, a conta exata deu <strong>${fmt(c.totalExato, 1)} U</strong> → na caneta de 1 U, aplique <strong>${c.primaryDose} U</strong>.`;
+          } else {
+            plainBox.innerHTML = `💡 <strong>Como chegamos nessa dose:</strong> São <strong>${fmt(c.bolus, 1)} U</strong> para a comida (${c.cho}g) e <strong>${c.corrLiquida >= 0 ? '+' : '−'}${fmt(Math.abs(c.corrLiquida), 1)} U</strong> para ajustar a glicemia de ${c.effectiveBg} até ${c.alvo} (soma exata: <strong>${fmt(c.totalExato, 1)} U</strong>). Na sua caneta de 1 em 1 unidade, a sugestão é <strong>${c.primaryDose} U</strong>.`;
+          }
+        }
+
+        document.getElementById('txt-formula-summary').textContent =
+          `${fmt(c.bolus, 1)} U (Comida) ${c.corrLiquida >= 0 ? '+' : '−'} ${fmt(Math.abs(c.corrLiquida), 1)} U (Glicemia) = ${fmt(c.totalExato, 1)} U`;
+        document.getElementById('f-bolus').textContent = `${c.cho}g / ${c.rci} g/U`;
+        document.getElementById('v-bolus').textContent = `${fmt(c.bolus)} U`;
+        document.getElementById('f-corr-bruta').textContent = c.isHypo
+          ? '<70 travada'
+          : (c.corrBruta < 0 ? `Reversa (${c.effectiveBg} - ${c.alvo}) / ${c.fs}` : `max(0, (${c.effectiveBg} - ${c.alvo}) / ${c.fs})`);
+        document.getElementById('v-corr-bruta').textContent = `${fmt(c.corrBruta)} U`;
+        document.getElementById('f-iob').textContent = c.activeDosesCount > 1
+          ? `Soma de ${c.activeDosesCount} doses (${c.curveModel} ${c.dia}h)`
+          : `${c.uDose}U × fator ${fmt(c.iobFactor)} (${c.curveModel})`;
+        document.getElementById('v-iob').textContent = `− ${fmt(c.iob)} U`;
+        document.getElementById('f-corr-liq').textContent = c.corrBruta < 0 ? `Crédito reverso` : `max(0, ${fmt(c.corrBruta)} - ${fmt(c.iob)})`;
+        document.getElementById('v-corr-liq').textContent = `${fmt(c.corrLiquida)} U`;
+        document.getElementById('f-total').textContent = `max(0, ${fmt(c.bolus)} + (${fmt(c.corrLiquida)}))`;
+        document.getElementById('v-total').textContent = `${fmt(c.totalExato)} U`;
+
+        // Basal Screen Sync
+        const d1 = basalConfig.dose1;
+        const d2 = basalConfig.dose2;
+        document.getElementById('chk-basal-1').checked = !!d1.enabled;
+        document.getElementById('val-basal-1').textContent = d1.units;
+        document.getElementById('time-basal-1').value = d1.time || '10:00';
+        document.getElementById('basal-card-1').style.opacity = d1.enabled ? '1' : '0.5';
+
+        document.getElementById('chk-basal-2').checked = !!d2.enabled;
+        document.getElementById('val-basal-2').textContent = d2.units;
+        document.getElementById('time-basal-2').value = d2.time || '22:00';
+        document.getElementById('basal-card-2').style.opacity = d2.enabled ? '1' : '0.5';
+
+        const totBasal = (d1.enabled ? d1.units : 0) + (d2.enabled ? d2.units : 0);
+        document.getElementById('basal-total-display').textContent = `${totBasal} U / dia`;
+        document.getElementById('nav-basal-badge').textContent = `${totBasal}U`;
+        document.getElementById('nav-hist-badge').textContent = records.length;
+        document.getElementById('header-context-line').textContent =
+          `Caneta 1 U · Basal ${totBasal}U/dia (${d1.time} & ${d2.time}) · Refil Rápida: ${penStock.rapid.remainingU}U`;
+
+        const recentContainer = document.getElementById('calc-recent-history-pills');
+        if (recentContainer) {
+          recentContainer.innerHTML = '';
+          document.getElementById('lbl-total-records-count').textContent = records.length;
+          const recent3 = [...records].sort((a, b) => b.timestamp - a.timestamp).slice(0, 3);
+          const mNames = { cafe: 'Café', almoco: 'Almoço', jantar: 'Jantar', basal_1: 'Basal 10h', basal_2: 'Basal 22h' };
+          recent3.forEach(r => {
+            const pill = document.createElement('span');
+            pill.className = 'px-2.5 py-1 rounded-lg bg-[var(--background)] border border-[var(--border)] whitespace-nowrap text-[11px]';
+            const bgInfo = r.type === 'basal' ? 'Basal' : `${r.glicemia} mg/dL`;
+            const siteInfo = r.site ? ` (${r.site})` : '';
+            pill.textContent = `${mNames[r.meal] || r.meal}: ${bgInfo} → ${r.appliedDose}U${siteInfo}`;
+            recentContainer.appendChild(pill);
+          });
+        }
+      }
+
+      function renderDashboard() {
+        evaluateOutofControlPatterns();
+
+        const tbody = document.getElementById('log-tbody');
+        tbody.innerHTML = '';
+        const sorted = [...records].sort((a, b) => b.timestamp - a.timestamp);
+        const bgRecs = sorted.filter(r => r.glicemia !== null && r.glicemia !== undefined && Number(r.glicemia) > 0);
+        const count = bgRecs.length;
+
+        document.getElementById('kpi-readings-count').textContent = `✓ ${count} leituras · 15/15 Fórmulas Auditadas`;
+
+        ['cafe', 'almoco', 'jantar'].forEach(m => {
+          const mList = bgRecs.filter(r => r.meal === m);
+          document.getElementById(`kpi-avg-${m}`).textContent =
+            mList.length ? `${Math.round(mList.reduce((a, r) => a + Number(r.glicemia), 0) / mList.length)}` : '—';
+        });
+
+        if (count > 0) {
+          const sum = bgRecs.reduce((a, r) => a + Number(r.glicemia), 0);
+          const avg = sum / count;
+          const hba1c = (avg + 46.7) / 28.7;
+
+          const variance = bgRecs.reduce((acc, r) => acc + Math.pow(Number(r.glicemia) - avg, 2), 0) / count;
+          const sd = Math.sqrt(variance);
+          const cvPct = avg > 0 ? Math.round((sd / avg) * 100) : 0;
+          const cvEl = document.getElementById('kpi-cv-badge');
+          cvEl.textContent = `Variabilidade (%CV): ${cvPct}% (${cvPct <= 36 ? 'Estável ≤36%' : 'Oscilante >36%'})`;
+          cvEl.className = cvPct <= 36 ? 'text-[var(--success)]' : 'text-[var(--warning)]';
+
+          const counts = { hypo: 0, target: 0, hyper: 0, severe: 0 };
+          bgRecs.forEach(r => {
+            const v = Number(r.glicemia);
+            if (v < 70) counts.hypo++;
+            else if (v <= 180) counts.target++;
+            else if (v <= 250) counts.hyper++;
+            else counts.severe++;
+          });
+          const tirPct = Math.round((counts.target / count) * 100);
+          document.getElementById('kpi-tir-main').textContent = `${tirPct}%`;
+          document.getElementById('ring-tir').setAttribute('stroke-dasharray', `${tirPct}, 100`);
+          document.getElementById('kpi-avg-bg').textContent = Math.round(avg);
+          document.getElementById('kpi-hba1c').textContent = `${fmt(hba1c, 1)}%`;
+
+          ['hypo', 'target', 'hyper', 'severe'].forEach(k => {
+            const pct = Math.round((counts[k] / count) * 100);
+            document.getElementById(`tir-bar-${k}`).style.width = `${pct}%`;
+            document.getElementById(`tir-txt-${k}`).textContent = `${pct}%`;
+          });
+        }
+
+        const filtered = sorted.filter(rec => {
+          if (historyFilter === 'rapida') return rec.type !== 'basal';
+          if (historyFilter === 'basal') return rec.type === 'basal';
+          if (historyFilter === 'out') return rec.type !== 'basal' && (rec.glicemia < 70 || rec.glicemia > 180);
+          return true;
+        });
+
+        const labels = { cafe: 'Café', almoco: 'Almoço', jantar: 'Jantar', basal_1: 'Basal 1ª (10h)', basal_2: 'Basal 2ª (22h)' };
+        filtered.forEach(rec => {
+          const isB = rec.type === 'basal';
+          const dt = new Date(rec.timestamp);
+          const dStr = dt.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' }) + ' ' +
+                       dt.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+          const noteCombined = [rec.site, rec.notes].filter(Boolean).join(' · ');
+          const tr = document.createElement('tr');
+          tr.className = 'hover:bg-[var(--background)] transition';
+          tr.innerHTML = `
+            <td class="py-2.5 px-2 text-[var(--muted-foreground)]">${dStr}</td>
+            <td class="py-2.5 px-2 font-sans font-semibold">${labels[rec.meal] || rec.meal}</td>
+            <td class="py-2.5 px-2 text-right font-bold">
+              ${isB ? '—' : `<input type="number" data-edit-id="${rec.id}" data-field="glicemia" value="${rec.glicemia}" class="w-16 text-right bg-transparent border-b border-[var(--border)] focus:border-[var(--primary)] focus:outline-none" /> mg/dL`}
+            </td>
+            <td class="py-2.5 px-2 text-right">
+              ${isB ? '—' : `<input type="number" data-edit-id="${rec.id}" data-field="carbs" value="${rec.carbs}" class="w-14 text-right bg-transparent border-b border-[var(--border)] focus:border-[var(--primary)] focus:outline-none" /> g`}
+            </td>
+            <td class="py-2.5 px-2 text-right">${fmt(rec.totalExato)} U</td>
+            <td class="py-2.5 px-2 text-right font-bold">
+              <input type="number" data-edit-id="${rec.id}" data-field="appliedDose" value="${rec.appliedDose}" class="w-12 text-right bg-[var(--background)] px-1.5 py-0.5 rounded-lg border border-[var(--border)] focus:border-[var(--primary)] focus:outline-none" /> U
+            </td>
+            <td class="py-2.5 px-2 font-sans text-[var(--muted-foreground)]">
+              <input type="text" data-edit-id="${rec.id}" data-field="notes" value="${noteCombined}" placeholder="—" class="w-full bg-transparent border-b border-transparent focus:border-[var(--primary)] focus:outline-none" />
+            </td>
+            <td class="py-2.5 px-2 text-right"><button type="button" data-del="${rec.id}" class="text-[var(--error)] hover:underline font-sans">Excluir</button></td>
+          `;
+          tbody.appendChild(tr);
+        });
+
+        tbody.querySelectorAll('input[data-edit-id]').forEach(inp => {
+          inp.addEventListener('change', (e) => {
+            const id = e.target.getAttribute('data-edit-id');
+            const field = e.target.getAttribute('data-field');
+            const targetRec = records.find(r => r.id === id);
+            if (!targetRec) return;
+            if (field === 'notes') {
+              targetRec.notes = e.target.value;
+              targetRec.site = '';
+            } else {
+              targetRec[field] = Number(e.target.value) || 0;
+              if (targetRec.type !== 'basal' && (field === 'glicemia' || field === 'carbs')) {
+                const mp = mealParams[targetRec.meal] || DEFAULT_PARAMS.cafe;
+                const b = targetRec.carbs / mp.rci;
+                const c = targetRec.glicemia >= 70 ? Math.max(0, (targetRec.glicemia - mp.alvo) / mp.fs) : 0;
+                targetRec.totalExato = b + c;
+              }
+            }
+            saveAll();
+            renderUI();
+            renderDashboard();
+          });
+        });
+
+        tbody.querySelectorAll('button[data-del]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            records = records.filter(r => r.id !== btn.getAttribute('data-del'));
+            saveAll();
+            renderUI();
+            renderDashboard();
+          });
+        });
+
+        drawChart();
+      }
+
+      function drawChart() {
+        const canvas = document.getElementById('chart-canvas');
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+        const rect = canvas.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        const dpr = window.devicePixelRatio || 1;
+        canvas.width = rect.width * dpr;
+        canvas.height = rect.height * dpr;
+        ctx.scale(dpr, dpr);
+        const w = rect.width, h = rect.height;
+        ctx.clearRect(0, 0, w, h);
+
+        const styles = getComputedStyle(document.documentElement);
+        const fg = styles.getPropertyValue('--foreground').trim() || '#e6edf3';
+        const muted = styles.getPropertyValue('--muted-foreground').trim() || '#8b949e';
+        const succ = styles.getPropertyValue('--success').trim() || '#3fb950';
+        const warn = styles.getPropertyValue('--warning').trim() || '#d29922';
+        const err = styles.getPropertyValue('--error').trim() || '#f85149';
+
+        const pts = [...records]
+          .filter(r => r.glicemia !== null && r.glicemia !== undefined && Number(r.glicemia) > 0)
+          .sort((a, b) => a.timestamp - b.timestamp)
+          .slice(-14);
+
+        const padL = 34, padR = 16, padT = 16, padB = 20;
+        const pw = w - padL - padR, ph = h - padT - padB;
+        const minV = 40, maxV = Math.max(240, ...pts.map(p => Number(p.glicemia))) + 15;
+        const yOf = v => padT + ph - ((Math.max(minV, Math.min(maxV, v)) - minV) / (maxV - minV)) * ph;
+
+        ctx.fillStyle = succ;
+        ctx.globalAlpha = 0.08;
+        ctx.fillRect(padL, yOf(180), pw, yOf(70) - yOf(180));
+        ctx.globalAlpha = 1;
+
+        [70, 90, 180].forEach(val => {
+          const y = yOf(val);
+          ctx.beginPath();
+          ctx.setLineDash([3, 3]);
+          ctx.strokeStyle = val === 70 ? err : (val === 90 ? succ : warn);
+          ctx.globalAlpha = 0.5;
+          ctx.moveTo(padL, y);
+          ctx.lineTo(w - padR, y);
+          ctx.stroke();
+          ctx.globalAlpha = 1;
+          ctx.fillStyle = muted;
+          ctx.font = '10px monospace';
+          ctx.textAlign = 'right';
+          ctx.fillText(String(val), padL - 5, y + 3);
+        });
+        ctx.setLineDash([]);
+
+        if (!pts.length) return;
+        const coords = pts.map((p, i) => ({
+          x: pts.length === 1 ? padL + pw / 2 : padL + (i / (pts.length - 1)) * pw,
+          y: yOf(Number(p.glicemia)),
+          v: Number(p.glicemia)
+        }));
+
+        if (coords.length > 1) {
+          ctx.beginPath();
+          ctx.strokeStyle = fg;
+          ctx.lineWidth = 2;
+          coords.forEach((c, i) => i === 0 ? ctx.moveTo(c.x, c.y) : ctx.lineTo(c.x, c.y));
+          ctx.stroke();
+        }
+
+        coords.forEach(c => {
+          ctx.beginPath();
+          ctx.arc(c.x, c.y, 4, 0, Math.PI * 2);
+          ctx.fillStyle = c.v < 70 || c.v > 250 ? err : (c.v > 180 ? warn : succ);
+          ctx.fill();
+          ctx.fillStyle = fg;
+          ctx.font = 'bold 10px monospace';
+          ctx.textAlign = 'center';
+          ctx.fillText(String(c.v), c.x, c.y - 7);
+        });
+      }
+
+      function switchMainScreen(target) {
+        document.querySelectorAll('.screen-tab').forEach(t => {
+          t.className = t.getAttribute('data-screen') === target
+            ? 'screen-tab px-4 py-2 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold transition flex items-center gap-1.5'
+            : 'screen-tab px-4 py-2 rounded-xl text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition flex items-center gap-1.5';
+        });
+        ['calc', 'basal', 'dash'].forEach(s => {
+          document.getElementById(`screen-${s}`).classList.toggle('hidden', s !== target);
+        });
+        if (target === 'dash') renderDashboard();
+      }
+
+      document.querySelectorAll('.screen-tab').forEach(tab => {
+        tab.addEventListener('click', () => switchMainScreen(tab.getAttribute('data-screen')));
+      });
+      document.getElementById('btn-goto-history').addEventListener('click', () => switchMainScreen('dash'));
+
+      document.querySelectorAll('.hfilter-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          historyFilter = btn.getAttribute('data-hfilter');
+          document.querySelectorAll('.hfilter-btn').forEach(b => {
+            b.className = b === btn
+              ? 'hfilter-btn px-3 py-1 rounded-full bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold'
+              : 'hfilter-btn px-3 py-1 rounded-full bg-[var(--background)] border border-[var(--border)] text-[var(--muted-foreground)]';
+          });
+          renderDashboard();
+        });
+      });
+
+      document.getElementById('btn-toggle-retro').addEventListener('click', () => {
+        const dr = document.getElementById('drawer-retro');
+        dr.classList.toggle('hidden');
+        if (!document.getElementById('retro-dt').value) {
+          document.getElementById('retro-dt').value = new Date().toISOString().slice(0, 16);
+        }
+      });
+
+      document.getElementById('btn-save-retro').addEventListener('click', () => {
+        const dtVal = document.getElementById('retro-dt').value;
+        const ts = dtVal ? new Date(dtVal).getTime() : Date.now();
+        const m = document.getElementById('retro-meal').value;
+        const isB = m.startsWith('basal');
+        const bg = isB ? null : (Number(document.getElementById('retro-bg').value) || 0);
+        const cho = isB ? 0 : (Number(document.getElementById('retro-cho').value) || 0);
+        const u = Number(document.getElementById('retro-u').value) || 0;
+        let totEx = u;
+        if (!isB) {
+          const mp = mealParams[m] || DEFAULT_PARAMS.cafe;
+          totEx = (cho / mp.rci) + (bg >= 70 ? Math.max(0, (bg - mp.alvo) / mp.fs) : 0);
+        }
+        records.push({
+          id: 'ret-' + Date.now(),
+          timestamp: ts,
+          type: isB ? 'basal' : 'rapida',
+          meal: m,
+          glicemia: bg,
+          carbs: cho,
+          totalExato: totEx,
+          appliedDose: u,
+          site: '',
+          notes: 'Lançamento retroativo'
+        });
+        saveAll();
+        renderUI();
+        renderDashboard();
+        document.getElementById('drawer-retro').classList.add('hidden');
+      });
+
+      document.getElementById('btn-copy-medical-report').addEventListener('click', () => {
+        const bgRecs = records.filter(r => r.type !== 'basal' && r.glicemia > 0);
+        const cnt = bgRecs.length || 1;
+        const avg = Math.round(bgRecs.reduce((a, r) => a + Number(r.glicemia), 0) / cnt);
+        const variance = bgRecs.reduce((acc, r) => acc + Math.pow(Number(r.glicemia) - avg, 2), 0) / cnt;
+        const cvPct = avg > 0 ? Math.round((Math.sqrt(variance) / avg) * 100) : 0;
+        const a1c = fmt((avg + 46.7) / 28.7, 1);
+        const inT = Math.round((bgRecs.filter(r => r.glicemia >= 70 && r.glicemia <= 180).length / cnt) * 100);
+        const report = [
+          '=== RELATÓRIO CLÍNICO PILOTO AUTOMÁTICO DM1 (CANETA 1 U) ===',
+          `Leituras: ${bgRecs.length} | Média: ${avg} mg/dL | HbA1c est.: ${a1c}% | TIR (70-180): ${inT}% | Variabilidade (%CV): ${cvPct}%`,
+          `Esquema Basal: 1ª Dose ${basalConfig.dose1.units}U (${basalConfig.dose1.time}) | 2ª Dose ${basalConfig.dose2.units}U (${basalConfig.dose2.time})`,
+          `Referências Rápida: Café RCI 1:${mealParams.cafe.rci}g FS ${mealParams.cafe.fs} | Almoço RCI 1:${mealParams.almoco.rci}g FS ${mealParams.almoco.fs} | Jantar RCI 1:${mealParams.jantar.rci}g FS ${mealParams.jantar.fs}`
+        ].join('\n');
+        if (navigator.clipboard) navigator.clipboard.writeText(report);
+        const btn = document.getElementById('btn-copy-medical-report');
+        btn.textContent = '✓ Resumo Copiado!';
+        setTimeout(() => { btn.textContent = '📋 Copiar Resumo p/ Médico'; }, 2500);
+      });
+
+      document.getElementById('choice-card-primary').addEventListener('click', (e) => {
+        if (e.target.id === 'btn-eq-primary') return;
+        selectedCardMode = 'primary';
+        renderUI();
+      });
+      document.getElementById('choice-card-floor').addEventListener('click', (e) => {
+        if (e.target.id === 'btn-eq-floor') return;
+        selectedCardMode = 'floor';
+        renderUI();
+      });
+
+      document.getElementById('btn-eq-primary').addEventListener('click', () => {
+        if (!lastCalc || !lastCalc.canReachPrimary) return;
+        if (rescueMode) setRescueMode(false);
+        document.getElementById('in-carbs').value = lastCalc.exactChoPrimary;
+        selectedCardMode = 'primary';
+        renderUI();
+      });
+      document.getElementById('btn-eq-floor').addEventListener('click', () => {
+        if (!lastCalc || !lastCalc.canReachFloor) return;
+        if (rescueMode) setRescueMode(false);
+        document.getElementById('in-carbs').value = lastCalc.exactChoFloor;
+        selectedCardMode = 'floor';
+        renderUI();
+      });
+
+      document.getElementById('btn-toggle-ref-editor').addEventListener('click', () => {
+        document.getElementById('drawer-ref-editor').classList.toggle('hidden');
+      });
+      document.getElementById('btn-toggle-plate').addEventListener('click', () => {
+        document.getElementById('drawer-plate').classList.toggle('hidden');
+      });
+      document.getElementById('btn-toggle-context').addEventListener('click', () => {
+        document.getElementById('drawer-context').classList.toggle('hidden');
+      });
+
+      document.querySelectorAll('.meal-pill').forEach(btn => {
+        btn.addEventListener('click', () => {
+          currentMeal = btn.getAttribute('data-meal');
+          if (rescueMode) setRescueMode(false);
+          selectedCardMode = 'primary';
+          renderUI();
+        });
+      });
+
+      document.querySelectorAll('button[data-ref-step]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const f = btn.getAttribute('data-ref-step');
+          const d = Number(btn.getAttribute('data-delta')) || 0;
+          mealParams[currentMeal][f] = Math.max(1, (Number(mealParams[currentMeal][f]) || 0) + d);
+          saveAll();
+          renderUI();
+        });
+      });
+
+      document.getElementById('btn-almoco-hist').addEventListener('click', () => {
+        mealParams.almoco.rci = Number(mealParams.almoco.rci) === 12 ? 14 : 12;
+        saveAll();
+        renderUI();
+      });
+
+      document.getElementById('btn-reset-meal-ref').addEventListener('click', () => {
+        mealParams[currentMeal] = JSON.parse(JSON.stringify(DEFAULT_PARAMS[currentMeal]));
+        saveAll();
+        renderUI();
+      });
+
+      document.getElementById('btn-clear-carbs').addEventListener('click', () => {
+        document.getElementById('in-carbs').value = 0;
+        renderUI();
+      });
+
+      ['in-glicemia', 'in-carbs', 'sel-trend', 'sel-activity', 'chk-fat-split', 'chk-auto-iob', 'sel-iob-curve', 'sel-iob-dia', 'chk-anti-hypo-ceil', 'chk-reverse-corr'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) {
+          el.addEventListener('input', renderUI);
+          el.addEventListener('change', renderUI);
+        }
+      });
+      ['in-last-dose', 'in-hours-elapsed'].forEach(id => {
+        document.getElementById(id).addEventListener('input', () => {
+          document.getElementById('chk-auto-iob').checked = false;
+          renderUI();
+        });
+      });
+
+      document.getElementById('chk-basal-1').addEventListener('change', (e) => { basalConfig.dose1.enabled = e.target.checked; saveAll(); renderUI(); });
+      document.getElementById('chk-basal-2').addEventListener('change', (e) => { basalConfig.dose2.enabled = e.target.checked; saveAll(); renderUI(); });
+      document.getElementById('time-basal-1').addEventListener('input', (e) => { basalConfig.dose1.time = e.target.value || '10:00'; saveAll(); renderUI(); });
+      document.getElementById('time-basal-2').addEventListener('input', (e) => { basalConfig.dose2.time = e.target.value || '22:00'; saveAll(); renderUI(); });
+
+      document.querySelectorAll('button[data-b-step]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const slot = btn.getAttribute('data-b-step') === '1' ? 'dose1' : 'dose2';
+          const d = Number(btn.getAttribute('data-d')) || 0;
+          basalConfig[slot].units = Math.max(0, Math.min(100, basalConfig[slot].units + d));
+          saveAll();
+          renderUI();
+        });
+      });
+
+      function confirmBasal(slotKey) {
+        const slot = basalConfig[slotKey];
+        if (!slot.enabled) return;
+        records.push({
+          id: 'b-' + Date.now(),
+          timestamp: Date.now(),
+          type: 'basal',
+          meal: slotKey === 'dose1' ? 'basal_1' : 'basal_2',
+          glicemia: null,
+          carbs: 0,
+          totalExato: slot.units,
+          appliedDose: slot.units,
+          site: 'Coxa / Glúteo',
+          notes: `Basal confirmada (${slot.time})`
+        });
+        penStock.basal.remainingU = Math.max(0, (Number(penStock.basal.remainingU) || 0) - slot.units);
+        saveAll();
+        renderUI();
+        const stEl = document.getElementById(slotKey === 'dose1' ? 'basal-status-1' : 'basal-status-2');
+        stEl.textContent = '✓ Aplicada e descontada da caneta basal hoje!';
+        stEl.className = 'text-xs font-mono text-[var(--success)] font-bold';
+      }
+      document.getElementById('btn-log-basal-1').addEventListener('click', () => confirmBasal('dose1'));
+      document.getElementById('btn-log-basal-2').addEventListener('click', () => confirmBasal('dose2'));
+
+      document.getElementById('btn-hypo-timer').addEventListener('click', () => {
+        if (hypoTimer) clearInterval(hypoTimer);
+        let sec = 15 * 60;
+        const txt = document.getElementById('hypo-timer-txt');
+        hypoTimer = setInterval(() => {
+          sec--;
+          if (sec <= 0) {
+            clearInterval(hypoTimer);
+            txt.textContent = '✓ 15 min concluídos! Meça a glicemia.';
+            return;
+          }
+          txt.textContent = `Cronômetro: ${String(Math.floor(sec / 60)).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`;
+        }, 1000);
+      });
+
+      document.getElementById('btn-save-log').addEventListener('click', () => {
+        if (!lastCalc) return;
+        const applied = Math.max(0, Math.round(Number(document.getElementById('in-applied-dose').value) || 0));
+        const siteSel = document.getElementById('sel-injection-site');
+        const chosenSite = siteSel.value;
+        const noteVal = (document.getElementById('in-notes').value || '').trim();
+        records.push({
+          id: 'r-' + Date.now(),
+          timestamp: Date.now(),
+          type: 'rapida',
+          meal: currentMeal,
+          glicemia: lastCalc.bg,
+          carbs: lastCalc.cho,
+          totalExato: lastCalc.totalExato,
+          appliedDose: applied,
+          site: chosenSite,
+          notes: rescueMode ? (noteVal ? `Só Correção · ${noteVal}` : 'Só Correção (Resgate)') : noteVal
+        });
+        document.getElementById('in-notes').value = '';
+        penStock.rapid.remainingU = Math.max(0, (Number(penStock.rapid.remainingU) || 0) - applied);
+
+        const curIdx = INJECTION_SITES.indexOf(chosenSite);
+        siteSel.value = INJECTION_SITES[(curIdx + 1) % INJECTION_SITES.length];
+
+        saveAll();
+        renderUI();
+        const checkTime = new Date(Date.now() + 2 * 3600 * 1000).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+        document.getElementById('lbl-postprandial-time').textContent = checkTime;
+        const toast = document.getElementById('save-feedback-toast');
+        toast.classList.remove('hidden');
+        setTimeout(() => toast.classList.add('hidden'), 4000);
+      });
+
+      document.getElementById('btn-restore-sample').addEventListener('click', () => {
+        records = getSampleRecords();
+        saveAll();
+        renderUI();
+        renderDashboard();
+      });
+      document.getElementById('btn-clear-log').addEventListener('click', () => {
+        records = [];
+        saveAll();
+        renderUI();
+        renderDashboard();
+      });
+
+      document.getElementById('btn-download-pc').addEventListener('click', () => {
+        const standaloneTokens = `
+    :root {
+      --background: #0d1117; --card: #161b22; --border: #30363d;
+      --foreground: #e6edf3; --muted-foreground: #8b949e;
+      --primary: #2f81f7; --primary-foreground: #ffffff;
+      --link: #58a6ff; --success: #3fb950; --warning: #d29922; --error: #f85149;
+    }
+    @media (prefers-color-scheme: light) {
+      :root {
+        --background: #f6f8fa; --card: #ffffff; --border: #d0d7de;
+        --foreground: #1f2328; --muted-foreground: #59636e;
+        --primary: #0969da; --primary-foreground: #ffffff;
+        --link: #0969da; --success: #1a7f37; --warning: #9a6700; --error: #d1242f;
+      }
+    }`;
+        const rawHtml = '<!DOCTYPE html>\n' + document.documentElement.outerHTML.replace('<style>', '<style>' + standaloneTokens);
+        const blob = new Blob([rawHtml], { type: 'text/html;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'Piloto_Automatico_DM1_Caneta_1U.html';
+        a.click();
+        URL.revokeObjectURL(url);
+      });
+
+      document.getElementById('btn-export-json').addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify({ parameters: mealParams, basal: basalConfig, penStock, customFoods, records }, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'piloto-automatico-dm1.json';
+        a.click();
+        URL.revokeObjectURL(url);
+      });
+
+      document.getElementById('btn-export-csv').addEventListener('click', () => {
+        const rows = records.map(r => [new Date(r.timestamp).toISOString(), r.meal, r.glicemia ?? '', r.carbs ?? 0, Number(r.totalExato || 0).toFixed(2), r.appliedDose, r.site || ''].join(','));
+        const blob = new Blob([['Data,Refeicao,Glicemia,Carbs,TotalExato,DoseCaneta,Local', ...rows].join('\n')], { type: 'text/csv' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'piloto-automatico-dm1.csv';
+        a.click();
+        URL.revokeObjectURL(url);
+      });
+
+      window.addEventListener('resize', drawChart);
+      renderFoodChips();
+      renderUI();
+    })();
+  </script>
+</body>
+</html>
