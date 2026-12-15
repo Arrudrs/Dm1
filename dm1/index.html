@@ -152,7 +152,7 @@
         <div>
           <div class="flex items-center gap-2">
             <h2 class="text-base font-bold tracking-tight">Piloto Automático DM1</h2>
-            <span class="font-mono text-[10px] font-semibold px-1.5 py-0.5 rounded-md bg-[var(--tint-pri)] text-[var(--link)] border border-[var(--border)]">v3.4-beta</span>
+            <span class="font-mono text-[10px] font-semibold px-1.5 py-0.5 rounded-md bg-[var(--tint-pri)] text-[var(--link)] border border-[var(--border)]">v3.5-beta</span>
           </div>
           <p class="text-xs text-[var(--muted-foreground)]">Entre para sincronizar seus dados entre celular e PC</p>
         </div>
@@ -220,7 +220,7 @@
           <div class="min-w-0">
             <div class="flex items-center gap-2">
               <h1 class="text-base font-bold tracking-tight text-[var(--foreground)] leading-tight">Piloto Automático</h1>
-              <span class="font-mono text-[10px] font-semibold px-1.5 py-0.5 rounded-md bg-[var(--tint-pri)] text-[var(--link)] border border-[var(--border)]">v3.4-beta</span>
+              <span class="font-mono text-[10px] font-semibold px-1.5 py-0.5 rounded-md bg-[var(--tint-pri)] text-[var(--link)] border border-[var(--border)]">v3.5-beta</span>
             </div>
             <p id="header-context-line" class="text-[11px] text-[var(--muted-foreground)] font-mono truncate">
               Caneta 1 U · Basal 30U/dia (10:00 & 22:00)
@@ -313,26 +313,42 @@
       <!-- STEP 1: MEAL / RESCUE CORRECTION BAR & REFERENCE -->
       <section class="surface-card p-5 space-y-5">
         <div class="flex flex-wrap items-center justify-between gap-2">
-          <div class="inline-flex p-1 rounded-2xl bg-[var(--background)] border border-[var(--border)] w-full sm:w-auto flex-wrap">
-            <button type="button" data-meal="cafe" class="meal-pill flex-1 sm:flex-initial px-3.5 py-2 rounded-xl text-xs font-bold transition">
+          <div class="inline-flex p-1 rounded-2xl bg-[var(--background)] border border-[var(--border)] w-full sm:w-auto flex-wrap gap-0.5">
+            <button type="button" data-meal="cafe" class="meal-pill flex-1 sm:flex-initial px-3 py-2 rounded-xl text-xs font-bold transition">
               Café
             </button>
-            <button type="button" data-meal="almoco" class="meal-pill flex-1 sm:flex-initial px-3.5 py-2 rounded-xl text-xs font-bold transition">
+            <button type="button" data-meal="almoco" class="meal-pill flex-1 sm:flex-initial px-3 py-2 rounded-xl text-xs font-bold transition">
               Almoço
             </button>
-            <button type="button" data-meal="jantar" class="meal-pill flex-1 sm:flex-initial px-3.5 py-2 rounded-xl text-xs font-bold transition">
+            <button type="button" data-meal="jantar" class="meal-pill flex-1 sm:flex-initial px-3 py-2 rounded-xl text-xs font-bold transition">
               Jantar
             </button>
-            <button type="button" id="btn-rescue-mode" class="flex-1 sm:flex-initial px-3.5 py-2 rounded-xl text-xs font-bold transition text-[var(--warning)] hover:opacity-85" title="Usar quando a glicemia subiu fora do horário de refeição">
+            <button type="button" data-meal="madrugada" class="meal-pill flex-1 sm:flex-initial px-3 py-2 rounded-xl text-xs font-bold transition whitespace-nowrap">
+              🌙 Madrugada
+            </button>
+            <button type="button" id="btn-rescue-mode" class="flex-1 sm:flex-initial px-3 py-2 rounded-xl text-xs font-bold transition text-[var(--warning)] hover:opacity-85 whitespace-nowrap" title="Usar quando a glicemia subiu fora do horário de refeição">
               ⚡ Só Correção (0g)
             </button>
           </div>
 
           <!-- Active Reference Chip + 1-Click Edit Toggle -->
           <button id="btn-toggle-ref-editor" type="button" class="tap-btn px-3 py-2 bg-[var(--background)] border border-[var(--border)] text-xs font-mono flex items-center gap-2 hover:border-[var(--primary)]">
-            <span id="ref-chip-text" class="text-[var(--foreground)] font-semibold">RCI 1:11g · FS 30 · Alvo 90</span>
+            <span id="ref-chip-text" class="text-[var(--foreground)] font-semibold">1U p/ 11g · Baixa 30 · Alvo 90</span>
             <span class="text-[var(--link)] font-sans font-medium">Ajustar ▾</span>
           </button>
+        </div>
+
+        <!-- Subcategoria do Período: Refeição Principal vs. Lanche -->
+        <div id="subtype-bar" class="flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div class="inline-flex p-0.5 rounded-xl bg-[var(--background)] border border-[var(--border)] gap-0.5">
+            <button type="button" id="btn-sub-main" class="px-3 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold transition">
+              🍽 Refeição principal
+            </button>
+            <button type="button" id="btn-sub-snack" class="px-3 py-1.5 rounded-lg text-[var(--muted-foreground)] hover:text-[var(--foreground)] font-semibold transition">
+              🍪 <span id="lbl-snack-name">Lanche da manhã</span>
+            </button>
+          </div>
+          <span id="txt-subtype-hint" class="text-[11px] text-[var(--muted-foreground)]">Usa os mesmos números deste período</span>
         </div>
 
         <!-- Rescue Mode Active Notice -->
@@ -939,7 +955,7 @@
 
         <div class="surface-card p-4 flex flex-col justify-between">
           <span class="text-xs text-[var(--muted-foreground)]">Média por Período</span>
-          <div class="grid grid-cols-3 gap-2 my-1 text-center font-mono">
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5 my-1 text-center font-mono">
             <div class="surface-well p-1.5">
               <span class="text-[10px] text-[var(--muted-foreground)] block">Café</span>
               <strong id="kpi-avg-cafe" class="text-xs">—</strong>
@@ -951,6 +967,10 @@
             <div class="surface-well p-1.5">
               <span class="text-[10px] text-[var(--muted-foreground)] block">Jantar</span>
               <strong id="kpi-avg-jantar" class="text-xs">—</strong>
+            </div>
+            <div class="surface-well p-1.5">
+              <span class="text-[10px] text-[var(--muted-foreground)] block">🌙 Madrug.</span>
+              <strong id="kpi-avg-madrugada" class="text-xs">—</strong>
             </div>
           </div>
           <span id="kpi-readings-count" class="text-xs text-[var(--success)] font-mono">✓ 15/15 Fórmulas Auditadas</span>
@@ -973,7 +993,7 @@
           </p>
         </div>
 
-        <div id="auto-evaluator-cards" class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+        <div id="auto-evaluator-cards" class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
           <!-- Populated dynamically by evaluateOutofControlPatterns() -->
         </div>
       </div>
@@ -1075,9 +1095,13 @@
                 <option value="cafe">Café</option>
                 <option value="almoco">Almoço</option>
                 <option value="jantar">Jantar</option>
+                <option value="madrugada">🌙 Madrugada</option>
                 <option value="basal_1">Basal 10h</option>
                 <option value="basal_2">Basal 22h</option>
               </select>
+              <label class="mt-1 inline-flex items-center gap-1 text-[11px] text-[var(--muted-foreground)]">
+                <input id="retro-snack" type="checkbox" /> 🍪 Lanche
+              </label>
             </div>
             <div>
               <label class="text-[11px] text-[var(--muted-foreground)] block">Glicemia</label>
@@ -1326,10 +1350,19 @@
 
       const DEFAULT_PROFILE = { name: '', dob: '', rapid: '', basal: '', doctor: '', emergency: '', notes: '' };
 
+      const MEAL_KEYS = ['cafe', 'almoco', 'jantar', 'madrugada'];
+      const SNACK_NAMES = {
+        cafe: 'Lanche da manhã',
+        almoco: 'Lanche da tarde',
+        jantar: 'Ceia / Lanche',
+        madrugada: 'Lanche da madrugada'
+      };
+
       const DEFAULT_PARAMS = {
-        cafe:   { label: 'Café da manhã', rci: 11, fs: 30, alvo: 90 },
-        almoco: { label: 'Almoço',        rci: 12, fs: 50, alvo: 90 },
-        jantar: { label: 'Jantar',        rci: 16, fs: 50, alvo: 90 }
+        cafe:      { label: 'Café da manhã', rci: 11, fs: 30, alvo: 90 },
+        almoco:    { label: 'Almoço',        rci: 12, fs: 50, alvo: 90 },
+        jantar:    { label: 'Jantar',        rci: 16, fs: 50, alvo: 90 },
+        madrugada: { label: '🌙 Madrugada',  rci: 16, fs: 55, alvo: 100 }
       };
 
       const DEFAULT_BASAL = {
@@ -1365,6 +1398,7 @@
       let customFoods = loadFoods();
       let records = loadRecords();
       let currentMeal = 'cafe';
+      let isSnackMode = false;
       let rescueMode = false;
       let savedCarbsBeforeRescue = 44;
       let selectedCardMode = 'primary';
@@ -1436,7 +1470,8 @@
         const periods = [
           { key: 'cafe', title: 'Período: Café da manhã', basalHint: '2ª Basal (22:00)' },
           { key: 'almoco', title: 'Período: Almoço', basalHint: '1ª Basal (10:00)' },
-          { key: 'jantar', title: 'Período: Jantar', basalHint: '1ª Basal (10:00)' }
+          { key: 'jantar', title: 'Período: Jantar', basalHint: '1ª Basal (10:00)' },
+          { key: 'madrugada', title: 'Período: 🌙 Madrugada', basalHint: '2ª Basal (22:00)' }
         ];
 
         periods.forEach(per => {
@@ -1826,6 +1861,19 @@
 
         document.getElementById('ref-chip-text').textContent = `1U p/ ${c.rci}g · Baixa ${c.fs} · Alvo ${c.alvo}`;
         document.getElementById('ref-editor-meal-name').textContent = c.p.label;
+        const subBar = document.getElementById('subtype-bar');
+        if (subBar) {
+          subBar.classList.toggle('hidden', rescueMode);
+          document.getElementById('lbl-snack-name').textContent = SNACK_NAMES[currentMeal] || 'Lanche';
+          const bMain = document.getElementById('btn-sub-main');
+          const bSnack = document.getElementById('btn-sub-snack');
+          bMain.className = !isSnackMode
+            ? 'px-3 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold transition'
+            : 'px-3 py-1.5 rounded-lg text-[var(--muted-foreground)] hover:text-[var(--foreground)] font-semibold transition';
+          bSnack.className = isSnackMode
+            ? 'px-3 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold transition'
+            : 'px-3 py-1.5 rounded-lg text-[var(--muted-foreground)] hover:text-[var(--foreground)] font-semibold transition';
+        }
         document.getElementById('val-ref-rci').textContent = c.rci;
         document.getElementById('val-ref-fs').textContent = c.fs;
         document.getElementById('val-ref-alvo').textContent = c.alvo;
@@ -2001,13 +2049,14 @@
           recentContainer.innerHTML = '';
           document.getElementById('lbl-total-records-count').textContent = records.length;
           const recent3 = [...records].sort((a, b) => b.timestamp - a.timestamp).slice(0, 3);
-          const mNames = { cafe: 'Café', almoco: 'Almoço', jantar: 'Jantar', basal_1: 'Basal 10h', basal_2: 'Basal 22h' };
+          const mNames = { cafe: 'Café', almoco: 'Almoço', jantar: 'Jantar', madrugada: '🌙 Madrugada', basal_1: 'Basal 10h', basal_2: 'Basal 22h' };
           recent3.forEach(r => {
             const pill = document.createElement('span');
             pill.className = 'px-2.5 py-1 rounded-lg bg-[var(--background)] border border-[var(--border)] whitespace-nowrap text-[11px]';
             const bgInfo = r.type === 'basal' ? 'Basal' : `${r.glicemia} mg/dL`;
             const siteInfo = r.site ? ` (${r.site})` : '';
-            pill.textContent = `${mNames[r.meal] || r.meal}: ${bgInfo} → ${r.appliedDose}U${siteInfo}`;
+            const snackInfo = r.type !== 'basal' && r.isSnack ? ' · Lanche' : '';
+            pill.textContent = `${mNames[r.meal] || r.meal}${snackInfo}: ${bgInfo} → ${r.appliedDose}U${siteInfo}`;
             recentContainer.appendChild(pill);
           });
         }
@@ -2024,9 +2073,10 @@
 
         document.getElementById('kpi-readings-count').textContent = `✓ ${count} leituras · 15/15 Fórmulas Auditadas`;
 
-        ['cafe', 'almoco', 'jantar'].forEach(m => {
+        MEAL_KEYS.forEach(m => {
           const mList = bgRecs.filter(r => r.meal === m);
-          document.getElementById(`kpi-avg-${m}`).textContent =
+          const el = document.getElementById(`kpi-avg-${m}`);
+          if (el) el.textContent =
             mList.length ? `${Math.round(mList.reduce((a, r) => a + Number(r.glicemia), 0) / mList.length)}` : '—';
         });
 
@@ -2085,12 +2135,13 @@
         const mobileList = document.getElementById('log-mobile-list');
         if (mobileList) mobileList.innerHTML = '';
 
-        const labels = { cafe: 'Café', almoco: 'Almoço', jantar: 'Jantar', basal_1: 'Basal 1ª (10h)', basal_2: 'Basal 2ª (22h)' };
+        const labels = { cafe: 'Café', almoco: 'Almoço', jantar: 'Jantar', madrugada: '🌙 Madrugada', basal_1: 'Basal 1ª (10h)', basal_2: 'Basal 2ª (22h)' };
         if (!filtered.length && mobileList) {
           mobileList.innerHTML = '<div class="surface-well p-4 text-center text-xs text-[var(--muted-foreground)]">Nenhum registro neste filtro.</div>';
         }
         filtered.forEach(rec => {
           const isB = rec.type === 'basal';
+          const mealDisplay = (labels[rec.meal] || rec.meal) + (!isB && rec.isSnack ? ' · 🍪 Lanche' : '');
           const dt = new Date(rec.timestamp);
           const dStr = dt.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' }) + ' ' +
                        dt.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
@@ -2099,7 +2150,7 @@
           tr.className = 'hover:bg-[var(--card-elev)] transition';
           tr.innerHTML = `
             <td class="py-2.5 px-2 text-[var(--muted-foreground)]">${dStr}</td>
-            <td class="py-2.5 px-2 font-sans font-semibold">${labels[rec.meal] || rec.meal}</td>
+            <td class="py-2.5 px-2 font-sans font-semibold">${mealDisplay}</td>
             <td class="py-2.5 px-2 text-right font-bold">
               ${isB ? '—' : `<input type="number" data-edit-id="${rec.id}" data-field="glicemia" value="${rec.glicemia}" class="w-16 text-right bg-transparent border-b border-[var(--border)] focus:border-[var(--primary)] focus:outline-none" /> mg/dL`}
             </td>
@@ -2125,7 +2176,7 @@
             card.innerHTML = `
               <div class="flex items-center justify-between gap-2">
                 <div>
-                  <strong class="font-semibold text-[var(--foreground)]">${labels[rec.meal] || rec.meal}</strong>
+                  <strong class="font-semibold text-[var(--foreground)]">${mealDisplay}</strong>
                   <span class="font-mono text-[11px] text-[var(--muted-foreground)] ml-1.5">${dStr}</span>
                 </div>
                 <button type="button" data-del="${rec.id}" class="text-[11px] text-[var(--error)] px-2 py-1 rounded-lg hover:bg-[var(--card)]">Excluir</button>
@@ -2520,6 +2571,7 @@
           timestamp: Date.now(),
           type: 'rapida',
           meal: currentMeal,
+          isSnack: !rescueMode && isSnackMode,
           glicemia: lastCalc.bg,
           carbs: lastCalc.cho,
           totalExato: lastCalc.totalExato,
@@ -2630,7 +2682,14 @@
         const n = Number(v);
         return Number.isFinite(n) && n >= min && n <= max ? n : null;
       }
-      const MEAL_LABELS = { cafe: 'Café', almoco: 'Almoço', jantar: 'Jantar', basal_1: 'Basal 1ª', basal_2: 'Basal 2ª' };
+      const MEAL_LABELS = { cafe: 'Café', almoco: 'Almoço', jantar: 'Jantar', madrugada: '🌙 Madrugada', basal_1: 'Basal 1ª', basal_2: 'Basal 2ª' };
+
+      // Subcategoria do período (Refeição principal vs. Lanche)
+      document.getElementById('btn-sub-main')?.addEventListener('click', () => { isSnackMode = false; renderUI(); });
+      document.getElementById('btn-sub-snack')?.addEventListener('click', () => { isSnackMode = true; renderUI(); });
+      document.querySelectorAll('.meal-pill').forEach(btn => {
+        btn.addEventListener('click', () => { isSnackMode = false; });
+      });
 
       // =====================================================================
       // 1. PRIMEIRO USO: AVISO MÉDICO + MEUS PARÂMETROS
@@ -2639,7 +2698,7 @@
 
       function openSetup(firstRun) {
         const rows = document.getElementById('setup-meal-rows');
-        rows.innerHTML = ['cafe', 'almoco', 'jantar'].map(m => {
+        rows.innerHTML = MEAL_KEYS.map(m => {
           const p = mealParams[m] || DEFAULT_PARAMS[m];
           const cls = 'w-full px-2 py-1 rounded-lg bg-[var(--card)] border border-[var(--border)] font-mono';
           return `<tr>
@@ -2683,7 +2742,7 @@
         const b1 = numIn(document.getElementById('setup-b1-u').value, 0, 100);
         const b2 = numIn(document.getElementById('setup-b2-u').value, 0, 100);
         if (b1 === null || b2 === null || !Number.isInteger(b1) || !Number.isInteger(b2)) return setupError('Basal: use unidades inteiras entre 0 e 100.');
-        ['cafe', 'almoco', 'jantar'].forEach(m => { mealParams[m] = { ...mealParams[m], ...next[m] }; });
+        MEAL_KEYS.forEach(m => { mealParams[m] = { ...mealParams[m], ...next[m] }; });
         basalConfig.dose1 = { ...basalConfig.dose1, units: b1, time: document.getElementById('setup-b1-t').value || basalConfig.dose1.time };
         basalConfig.dose2 = { ...basalConfig.dose2, units: b2, time: document.getElementById('setup-b2-t').value || basalConfig.dose2.time };
         if (setupModal.dataset.firstRun && document.getElementById('setup-history-row').style.display !== 'none') {
@@ -2699,7 +2758,7 @@
       });
 
       document.getElementById('setup-fill-sample').addEventListener('click', () => {
-        ['cafe', 'almoco', 'jantar'].forEach(m => {
+        MEAL_KEYS.forEach(m => {
           const d = DEFAULT_PARAMS[m];
           document.querySelector(`[data-setup="${m}.rci"]`).value = d.rci;
           document.querySelector(`[data-setup="${m}.fs"]`).value = d.fs;
@@ -2747,6 +2806,7 @@
           timestamp: ts,
           type: r.type === 'basal' || meal.startsWith('basal') ? 'basal' : 'rapida',
           meal,
+          isSnack: Boolean(r.isSnack),
           glicemia: g,
           carbs: numIn(r.carbs, 0, 1000) ?? 0,
           totalExato: numIn(r.totalExato, 0, 200) ?? 0,
@@ -2777,7 +2837,7 @@
           });
         }
         if (data.parameters && typeof data.parameters === 'object') {
-          ['cafe', 'almoco', 'jantar'].forEach(m => {
+          MEAL_KEYS.forEach(m => {
             const p = data.parameters[m];
             if (!p) return;
             const rci = numIn(p.rci, 1, 100), fs = numIn(p.fs, 5, 400), alvo = numIn(p.alvo, 70, 180);
@@ -2863,8 +2923,9 @@
           const d = new Date(r.timestamp);
           const g = Number(r.glicemia) > 0 ? Number(r.glicemia) : '—';
           const flag = typeof g === 'number' ? (g < 70 ? ' ↓' : g > 180 ? ' ↑' : '') : '';
+          const mLabel = (MEAL_LABELS[r.meal] || r.meal) + (r.type !== 'basal' && r.isSnack ? ' · Lanche' : '');
           return `<tr><td>${d.toLocaleDateString('pt-BR')} ${d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}</td>
-            <td>${esc(MEAL_LABELS[r.meal] || r.meal)}</td><td>${g}${flag}</td><td>${r.type === 'basal' ? '—' : esc(r.carbs)}</td>
+            <td>${esc(mLabel)}</td><td>${g}${flag}</td><td>${r.type === 'basal' ? '—' : esc(r.carbs)}</td>
             <td>${esc(r.appliedDose)} U</td><td>${esc([r.site, r.notes].filter(Boolean).join(' · '))}</td></tr>`;
         }).join('');
 
@@ -2899,7 +2960,7 @@
           ${chartImg ? `<h2>Curva glicêmica</h2>${chartImg}` : ''}
           <h2>Parâmetros em uso</h2>
           <table><tr><th>Refeição</th><th>Carbo por 1 U (RCI)</th><th>Fator de sensibilidade</th><th>Alvo</th></tr>
-            ${['cafe', 'almoco', 'jantar'].map(m => `<tr><td>${esc(DEFAULT_PARAMS[m].label)}</td><td>1 U : ${esc(mealParams[m].rci)} g</td><td>${esc(mealParams[m].fs)} mg/dL</td><td>${esc(mealParams[m].alvo)} mg/dL</td></tr>`).join('')}
+            ${MEAL_KEYS.map(m => `<tr><td>${esc(DEFAULT_PARAMS[m].label)}</td><td>1 U : ${esc(mealParams[m].rci)} g</td><td>${esc(mealParams[m].fs)} mg/dL</td><td>${esc(mealParams[m].alvo)} mg/dL</td></tr>`).join('')}
           </table>
           <div style="margin-top:6px">Basal: ${esc(basalConfig.dose1.units)} U às ${esc(basalConfig.dose1.time)} + ${esc(basalConfig.dose2.units)} U às ${esc(basalConfig.dose2.time)} = ${Number(basalConfig.dose1.units) + Number(basalConfig.dose2.units)} U/dia</div>
           <h2>Diário (${recent.length} registros)</h2>
@@ -3287,8 +3348,8 @@
 
       const fbLink = document.getElementById('btn-send-feedback');
       if (fbLink) {
-        const body = encodeURIComponent(`Versão: v3.4-beta\nDispositivo: ${navigator.userAgent.slice(0, 80)}\n\nDescreva o que aconteceu ou sua sugestão:\n`);
-        fbLink.href = `https://github.com/Arrudrs/Dm1/issues/new?title=${encodeURIComponent('[v3.4-beta] Feedback')}&body=${body}`;
+        const body = encodeURIComponent(`Versão: v3.5-beta\nDispositivo: ${navigator.userAgent.slice(0, 80)}\n\nDescreva o que aconteceu ou sua sugestão:\n`);
+        fbLink.href = `https://github.com/Arrudrs/Dm1/issues/new?title=${encodeURIComponent('[v3.5-beta] Feedback')}&body=${body}`;
       }
 
       window.addEventListener('resize', drawChart);
