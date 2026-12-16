@@ -152,7 +152,7 @@
         <div>
           <div class="flex items-center gap-2">
             <h2 class="text-base font-bold tracking-tight">Piloto Automático DM1</h2>
-            <span class="font-mono text-[10px] font-semibold px-1.5 py-0.5 rounded-md bg-[var(--tint-pri)] text-[var(--link)] border border-[var(--border)]">v3.5-beta</span>
+            <span class="font-mono text-[10px] font-semibold px-1.5 py-0.5 rounded-md bg-[var(--tint-pri)] text-[var(--link)] border border-[var(--border)]">v3.6-beta</span>
           </div>
           <p class="text-xs text-[var(--muted-foreground)]">Entre para sincronizar seus dados entre celular e PC</p>
         </div>
@@ -220,7 +220,7 @@
           <div class="min-w-0">
             <div class="flex items-center gap-2">
               <h1 class="text-base font-bold tracking-tight text-[var(--foreground)] leading-tight">Piloto Automático</h1>
-              <span class="font-mono text-[10px] font-semibold px-1.5 py-0.5 rounded-md bg-[var(--tint-pri)] text-[var(--link)] border border-[var(--border)]">v3.5-beta</span>
+              <span class="font-mono text-[10px] font-semibold px-1.5 py-0.5 rounded-md bg-[var(--tint-pri)] text-[var(--link)] border border-[var(--border)]">v3.6-beta</span>
             </div>
             <p id="header-context-line" class="text-[11px] text-[var(--muted-foreground)] font-mono truncate">
               Caneta 1 U · Basal 30U/dia (10:00 & 22:00)
@@ -228,6 +228,9 @@
           </div>
         </div>
         <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+          <button id="btn-open-creator" type="button" class="hidden tap-btn px-2.5 py-1.5 text-xs font-bold bg-[var(--tint-warn)] border border-[var(--warning)] text-[var(--warning)] hover:opacity-90" title="Painel exclusivo do criador (links de afiliados)">
+            👑 Criador
+          </button>
           <button id="btn-open-profile" type="button" class="tap-btn px-2.5 py-1.5 text-xs font-semibold bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)] hover:border-[var(--primary)]" title="Meus dados pessoais, insulinas e contato de emergência">
             👤 Meus Dados
           </button>
@@ -311,44 +314,47 @@
       </div>
 
       <!-- STEP 1: MEAL / RESCUE CORRECTION BAR & REFERENCE -->
-      <section class="surface-card p-5 space-y-5">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div class="inline-flex p-1 rounded-2xl bg-[var(--background)] border border-[var(--border)] w-full sm:w-auto flex-wrap gap-0.5">
-            <button type="button" data-meal="cafe" class="meal-pill flex-1 sm:flex-initial px-3 py-2 rounded-xl text-xs font-bold transition">
-              Café
-            </button>
-            <button type="button" data-meal="almoco" class="meal-pill flex-1 sm:flex-initial px-3 py-2 rounded-xl text-xs font-bold transition">
-              Almoço
-            </button>
-            <button type="button" data-meal="jantar" class="meal-pill flex-1 sm:flex-initial px-3 py-2 rounded-xl text-xs font-bold transition">
-              Jantar
-            </button>
-            <button type="button" data-meal="madrugada" class="meal-pill flex-1 sm:flex-initial px-3 py-2 rounded-xl text-xs font-bold transition whitespace-nowrap">
-              🌙 Madrugada
-            </button>
-            <button type="button" id="btn-rescue-mode" class="flex-1 sm:flex-initial px-3 py-2 rounded-xl text-xs font-bold transition text-[var(--warning)] hover:opacity-85 whitespace-nowrap" title="Usar quando a glicemia subiu fora do horário de refeição">
-              ⚡ Só Correção (0g)
-            </button>
-          </div>
-
-          <!-- Active Reference Chip + 1-Click Edit Toggle -->
-          <button id="btn-toggle-ref-editor" type="button" class="tap-btn px-3 py-2 bg-[var(--background)] border border-[var(--border)] text-xs font-mono flex items-center gap-2 hover:border-[var(--primary)]">
-            <span id="ref-chip-text" class="text-[var(--foreground)] font-semibold">1U p/ 11g · Baixa 30 · Alvo 90</span>
-            <span class="text-[var(--link)] font-sans font-medium">Ajustar ▾</span>
+      <section class="surface-card p-4 sm:p-5 space-y-4">
+        <!-- Row 1: Full-width balanced Period Selector -->
+        <div class="grid grid-cols-2 sm:grid-cols-5 p-1 rounded-2xl bg-[var(--background)] border border-[var(--border)] gap-1 w-full">
+          <button type="button" data-meal="cafe" class="meal-pill px-2.5 py-2 rounded-xl text-xs font-bold transition text-center whitespace-nowrap">
+            Café
+          </button>
+          <button type="button" data-meal="almoco" class="meal-pill px-2.5 py-2 rounded-xl text-xs font-bold transition text-center whitespace-nowrap">
+            Almoço
+          </button>
+          <button type="button" data-meal="jantar" class="meal-pill px-2.5 py-2 rounded-xl text-xs font-bold transition text-center whitespace-nowrap">
+            Jantar
+          </button>
+          <button type="button" data-meal="madrugada" class="meal-pill px-2.5 py-2 rounded-xl text-xs font-bold transition text-center whitespace-nowrap">
+            🌙 Madrugada
+          </button>
+          <button type="button" id="btn-rescue-mode" class="col-span-2 sm:col-span-1 px-2.5 py-2 rounded-xl text-xs font-bold transition text-center text-[var(--warning)] hover:opacity-85 whitespace-nowrap" title="Usar quando a glicemia subiu fora do horário de refeição">
+            ⚡ Só Correção
           </button>
         </div>
 
-        <!-- Subcategoria do Período: Refeição Principal vs. Lanche -->
-        <div id="subtype-bar" class="flex flex-wrap items-center justify-between gap-2 text-xs">
-          <div class="inline-flex p-0.5 rounded-xl bg-[var(--background)] border border-[var(--border)] gap-0.5">
-            <button type="button" id="btn-sub-main" class="px-3 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold transition">
-              🍽 Refeição principal
+        <!-- Row 2: Balanced Left (Subcategoria) ↔ Right (Relógio + Referência Ativa) -->
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div id="subtype-bar" class="inline-flex p-0.5 rounded-xl bg-[var(--background)] border border-[var(--border)] gap-0.5">
+            <button type="button" id="btn-sub-main" class="px-3 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold transition whitespace-nowrap">
+              🍽 Refeição
             </button>
-            <button type="button" id="btn-sub-snack" class="px-3 py-1.5 rounded-lg text-[var(--muted-foreground)] hover:text-[var(--foreground)] font-semibold transition">
+            <button type="button" id="btn-sub-snack" class="px-3 py-1.5 rounded-lg text-[var(--muted-foreground)] hover:text-[var(--foreground)] font-semibold transition whitespace-nowrap">
               🍪 <span id="lbl-snack-name">Lanche da manhã</span>
             </button>
           </div>
-          <span id="txt-subtype-hint" class="text-[11px] text-[var(--muted-foreground)]">Usa os mesmos números deste período</span>
+
+          <div class="flex flex-wrap items-center gap-2 ml-auto">
+            <div class="flex items-center gap-1.5 text-[11px] font-mono text-[var(--muted-foreground)]">
+              <span id="live-clock-chip">🕐 --:-- · Auto</span>
+              <button id="btn-auto-period" type="button" class="hidden text-[var(--link)] hover:underline font-sans font-semibold">Usar hora atual</button>
+            </div>
+            <button id="btn-toggle-ref-editor" type="button" class="tap-btn px-3 py-1.5 bg-[var(--background)] border border-[var(--border)] text-xs font-mono flex items-center gap-2 hover:border-[var(--primary)]">
+              <span id="ref-chip-text" class="text-[var(--foreground)] font-semibold">1U p/ 11g · Baixa 30 · Alvo 90</span>
+              <span class="text-[var(--link)] font-sans font-medium">Ajustar ▾</span>
+            </button>
+          </div>
         </div>
 
         <!-- Rescue Mode Active Notice -->
@@ -1153,6 +1159,96 @@
       </div>
     </section>
 
+    <!-- =================================================================== -->
+    <!-- RECOMENDAÇÕES & INSUMOS (AFILIADOS — VISÍVEL QUANDO HÁ LINKS ATIVOS) -->
+    <!-- =================================================================== -->
+    <section id="affiliates-section" class="hidden surface-card p-4 sm:p-5 space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 class="text-sm font-bold text-[var(--foreground)]">🛍 Recomendações &amp; Insumos DM1</h2>
+          <p class="text-[11px] text-[var(--muted-foreground)]">Links parceiros selecionados que ajudam a manter este app 100% gratuito.</p>
+        </div>
+        <span class="font-mono text-[10px] px-2 py-0.5 rounded-full bg-[var(--card-elev)] border border-[var(--border)] text-[var(--muted-foreground)]">
+          Parceiros
+        </span>
+      </div>
+      <div id="affiliates-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs"></div>
+    </section>
+
+  </div>
+
+  <!-- ================================================================= -->
+  <!-- PAINEL EXCLUSIVO DO CRIADOR (pablo.dyego1@gmail.com)              -->
+  <!-- ================================================================= -->
+  <div id="creator-modal" class="modal-backdrop" style="display:none" role="dialog" aria-modal="true" aria-labelledby="creator-title">
+    <div class="surface-card w-full max-w-2xl p-5 space-y-4 my-4 text-xs">
+      <div class="flex items-center justify-between gap-2 pb-3 border-b border-[var(--border)]">
+        <div>
+          <h2 id="creator-title" class="text-base font-bold">👑 Painel Exclusivo do Criador</h2>
+          <p class="text-[11px] text-[var(--muted-foreground)]">Distribua links de afiliados para todos os usuários do app em tempo real.</p>
+        </div>
+        <button id="creator-close" type="button" class="tap-btn px-3 py-1 bg-[var(--card-elev)] border border-[var(--border)] font-semibold">Fechar</button>
+      </div>
+
+      <!-- KPIs rápidos do Criador -->
+      <div class="grid grid-cols-3 gap-2 font-mono text-center">
+        <div class="surface-well p-2.5">
+          <span class="block text-[10px] text-[var(--muted-foreground)] font-sans">Links ativos</span>
+          <strong id="cr-kpi-active" class="text-base text-[var(--success)]">0</strong>
+        </div>
+        <div class="surface-well p-2.5">
+          <span class="block text-[10px] text-[var(--muted-foreground)] font-sans">Total cadastrados</span>
+          <strong id="cr-kpi-total" class="text-base text-[var(--foreground)]">0</strong>
+        </div>
+        <div class="surface-well p-2.5">
+          <span class="block text-[10px] text-[var(--muted-foreground)] font-sans">Cliques totais</span>
+          <strong id="cr-kpi-clicks" class="text-base text-[var(--link)]">0</strong>
+        </div>
+      </div>
+
+      <!-- Formulário Criar / Editar Link -->
+      <form id="creator-form" class="surface-well p-3.5 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <strong id="cr-form-heading" class="text-xs text-[var(--foreground)]">+ Novo link de afiliado</strong>
+          <button id="cr-cancel-edit" type="button" class="hidden text-[11px] text-[var(--muted-foreground)] underline">Cancelar edição</button>
+        </div>
+        <input id="cr-id" type="hidden" value="" />
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <input id="cr-title" type="text" required placeholder="Título (ex.: Agulhas 4mm p/ Caneta)" class="px-3 py-2 rounded-xl bg-[var(--card)] border border-[var(--border)] text-xs focus:outline-none focus:border-[var(--primary)]" />
+          <input id="cr-url" type="url" required placeholder="URL de afiliado (https://...)" class="px-3 py-2 rounded-xl bg-[var(--card)] border border-[var(--border)] font-mono text-xs focus:outline-none focus:border-[var(--primary)]" />
+          <input id="cr-desc" type="text" placeholder="Descrição curta (ex.: Caixa 100un · Melhor preço)" class="px-3 py-2 rounded-xl bg-[var(--card)] border border-[var(--border)] text-xs focus:outline-none focus:border-[var(--primary)]" />
+          <div class="grid grid-cols-3 gap-1.5">
+            <select id="cr-category" class="col-span-2 px-2 py-2 rounded-xl bg-[var(--card)] border border-[var(--border)] text-xs">
+              <option value="Insumos">💉 Insumos</option>
+              <option value="Sensores">📡 Sensores</option>
+              <option value="Alimentos">🥗 Alimentos</option>
+              <option value="Livros">📚 Livros &amp; Guias</option>
+              <option value="Geral">⭐ Geral</option>
+            </select>
+            <input id="cr-order" type="number" value="0" title="Ordem (menor aparece primeiro)" placeholder="Ordem" class="px-2 py-2 rounded-xl bg-[var(--card)] border border-[var(--border)] font-mono text-xs text-center" />
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <input id="cr-badge" type="text" placeholder="Selo opcional (ex.: Oferta, Recomendado)" class="flex-1 min-w-[160px] px-3 py-1.5 rounded-xl bg-[var(--card)] border border-[var(--border)] text-xs focus:outline-none focus:border-[var(--primary)]" />
+          <label class="inline-flex items-center gap-1.5 text-xs font-semibold">
+            <input id="cr-active" type="checkbox" checked /> Visível para todos
+          </label>
+          <button id="cr-submit" type="submit" class="tap-btn px-4 py-2 bg-[var(--primary)] text-[var(--primary-foreground)] font-bold">
+            Publicar link
+          </button>
+        </div>
+        <p id="cr-msg" class="hidden text-xs font-semibold"></p>
+      </form>
+
+      <!-- Lista de Links Gerenciados -->
+      <div class="space-y-2">
+        <div class="flex items-center justify-between">
+          <strong class="text-xs text-[var(--muted-foreground)]">Links cadastrados (sincronizados para todos)</strong>
+          <button id="cr-refresh" type="button" class="text-[11px] text-[var(--link)] hover:underline">↻ Atualizar lista</button>
+        </div>
+        <div id="cr-list" class="space-y-2 max-h-64 overflow-y-auto pr-1"></div>
+      </div>
+    </div>
   </div>
 
   <!-- ================================================================= -->
@@ -1397,7 +1493,16 @@
       let penStock = loadJSON(STORAGE_KEY_PENS, DEFAULT_PENS);
       let customFoods = loadFoods();
       let records = loadRecords();
-      let currentMeal = 'cafe';
+      function detectPeriodByHour(date = new Date()) {
+        const mins = date.getHours() * 60 + date.getMinutes();
+        if (mins < 6 * 60) return 'madrugada';     // 00:00 – 05:59
+        if (mins < 11 * 60 + 30) return 'cafe';    // 06:00 – 11:29
+        if (mins < 18 * 60) return 'almoco';       // 11:30 – 17:59
+        return 'jantar';                           // 18:00 – 23:59
+      }
+
+      let currentMeal = detectPeriodByHour();
+      let manualMealOverride = false;
       let isSnackMode = false;
       let rescueMode = false;
       let savedCarbsBeforeRescue = 44;
@@ -2684,12 +2789,45 @@
       }
       const MEAL_LABELS = { cafe: 'Café', almoco: 'Almoço', jantar: 'Jantar', madrugada: '🌙 Madrugada', basal_1: 'Basal 1ª', basal_2: 'Basal 2ª' };
 
-      // Subcategoria do período (Refeição principal vs. Lanche)
+      // Subcategoria do período (Refeição principal vs. Lanche) + Relógio automático
+      function updateLiveClock(syncPeriod) {
+        const now = new Date();
+        const hhmm = now.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+        const autoMeal = detectPeriodByHour(now);
+        if (syncPeriod && !manualMealOverride && !rescueMode && currentMeal !== autoMeal) {
+          currentMeal = autoMeal;
+          renderUI();
+        }
+        const chip = document.getElementById('live-clock-chip');
+        const autoBtn = document.getElementById('btn-auto-period');
+        if (chip) {
+          const isAuto = currentMeal === autoMeal;
+          chip.textContent = isAuto
+            ? `🕐 ${hhmm} (auto)`
+            : `🕐 ${hhmm}`;
+          if (autoBtn) autoBtn.classList.toggle('hidden', isAuto);
+        }
+      }
+
       document.getElementById('btn-sub-main')?.addEventListener('click', () => { isSnackMode = false; renderUI(); });
       document.getElementById('btn-sub-snack')?.addEventListener('click', () => { isSnackMode = true; renderUI(); });
       document.querySelectorAll('.meal-pill').forEach(btn => {
-        btn.addEventListener('click', () => { isSnackMode = false; });
+        btn.addEventListener('click', () => {
+          isSnackMode = false;
+          manualMealOverride = (btn.getAttribute('data-meal') !== detectPeriodByHour());
+          updateLiveClock(false);
+        });
       });
+      document.getElementById('btn-auto-period')?.addEventListener('click', () => {
+        manualMealOverride = false;
+        isSnackMode = false;
+        currentMeal = detectPeriodByHour();
+        renderUI();
+        updateLiveClock(false);
+      });
+      updateLiveClock(false);
+      setInterval(() => updateLiveClock(true), 30000);
+      document.addEventListener('visibilitychange', () => { if (!document.hidden) updateLiveClock(true); });
 
       // =====================================================================
       // 1. PRIMEIRO USO: AVISO MÉDICO + MEUS PARÂMETROS
@@ -2697,20 +2835,23 @@
       const setupModal = document.getElementById('setup-modal');
 
       function openSetup(firstRun) {
+        const blankForNewUser = firstRun && (typeof isCreatorUser !== 'function' || !isCreatorUser());
         const rows = document.getElementById('setup-meal-rows');
         rows.innerHTML = MEAL_KEYS.map(m => {
           const p = mealParams[m] || DEFAULT_PARAMS[m];
           const cls = 'w-full px-2 py-1 rounded-lg bg-[var(--card)] border border-[var(--border)] font-mono';
           return `<tr>
             <td class="py-1 pr-2 font-semibold">${esc(DEFAULT_PARAMS[m].label)}</td>
-            <td class="py-1 px-1"><input data-setup="${m}.rci" type="number" min="1" max="100" step="1" value="${esc(p.rci)}" class="${cls}" /></td>
-            <td class="py-1 px-1"><input data-setup="${m}.fs" type="number" min="5" max="400" step="1" value="${esc(p.fs)}" class="${cls}" /></td>
-            <td class="py-1 px-1"><input data-setup="${m}.alvo" type="number" min="70" max="180" step="1" value="${esc(p.alvo)}" class="${cls}" /></td>
+            <td class="py-1 px-1"><input data-setup="${m}.rci" type="number" min="1" max="100" step="1" value="${blankForNewUser ? '' : esc(p.rci)}" placeholder="ex: 15" class="${cls}" /></td>
+            <td class="py-1 px-1"><input data-setup="${m}.fs" type="number" min="5" max="400" step="1" value="${blankForNewUser ? '' : esc(p.fs)}" placeholder="ex: 50" class="${cls}" /></td>
+            <td class="py-1 px-1"><input data-setup="${m}.alvo" type="number" min="70" max="180" step="1" value="${blankForNewUser ? '' : esc(p.alvo)}" placeholder="ex: 100" class="${cls}" /></td>
           </tr>`;
         }).join('');
-        document.getElementById('setup-b1-u').value = basalConfig.dose1.units;
+        document.getElementById('setup-b1-u').value = blankForNewUser ? '' : basalConfig.dose1.units;
+        document.getElementById('setup-b1-u').placeholder = 'ex: 10';
         document.getElementById('setup-b1-t').value = basalConfig.dose1.time;
-        document.getElementById('setup-b2-u').value = basalConfig.dose2.units;
+        document.getElementById('setup-b2-u').value = blankForNewUser ? '' : basalConfig.dose2.units;
+        document.getElementById('setup-b2-u').placeholder = 'ex: 10';
         document.getElementById('setup-b2-t').value = basalConfig.dose2.time;
         // Opção de exemplo só aparece no primeiro uso, quando ainda não há diário salvo
         const hasRealLog = localStorage.getItem(STORAGE_KEY_RECORDS) !== null;
@@ -3088,11 +3229,18 @@
         el.style.background = kind === 'error' ? 'var(--tint-err)' : (kind === 'ok' ? 'var(--tint-ok)' : 'var(--card-elev)');
       }
 
+      const CREATOR_EMAIL = 'pablo.dyego1@gmail.com';
+      function isCreatorUser() {
+        return Boolean(authSession && authSession.user && String(authSession.user.email || '').trim().toLowerCase() === CREATOR_EMAIL);
+      }
+
       function updateCloudUI() {
         const btn = document.getElementById('btn-cloud-account');
         const pfEmail = document.getElementById('profile-account-email');
         const pfSync = document.getElementById('profile-sync-now');
         const pfAct = document.getElementById('profile-auth-action');
+        const crBtn = document.getElementById('btn-open-creator');
+        if (crBtn) crBtn.classList.toggle('hidden', !isCreatorUser());
         if (authSession && authSession.user && authSession.user.email) {
           btn.textContent = cloudStatusText || '☁️ Sincronizado';
           btn.title = `Conectado como ${authSession.user.email}`;
@@ -3180,7 +3328,17 @@
             renderFoodChips();
             renderUI();
             renderDashboard();
-          } else {
+          } else if (isCreatorUser()) {
+            // Conta do criador (Pablo.dyego1@gmail.com): aplica e sincroniza as referências pessoais da criação
+            mealParams = JSON.parse(JSON.stringify(DEFAULT_PARAMS));
+            basalConfig = JSON.parse(JSON.stringify(DEFAULT_BASAL));
+            localStorage.setItem(STORAGE_KEY_SETUP, JSON.stringify({ ackAt: Date.now(), creatorDefaults: true }));
+            setupModal.style.display = 'none';
+            saveAll(true);
+            renderUI();
+            renderDashboard();
+            await pushToCloud();
+          } else if (localStorage.getItem(STORAGE_KEY_SETUP)) {
             await pushToCloud();
           }
           cloudStatusText = '☁️ Sincronizado';
@@ -3348,9 +3506,251 @@
 
       const fbLink = document.getElementById('btn-send-feedback');
       if (fbLink) {
-        const body = encodeURIComponent(`Versão: v3.5-beta\nDispositivo: ${navigator.userAgent.slice(0, 80)}\n\nDescreva o que aconteceu ou sua sugestão:\n`);
-        fbLink.href = `https://github.com/Arrudrs/Dm1/issues/new?title=${encodeURIComponent('[v3.5-beta] Feedback')}&body=${body}`;
+        const body = encodeURIComponent(`Versão: v3.6-beta\nDispositivo: ${navigator.userAgent.slice(0, 80)}\n\nDescreva o que aconteceu ou sua sugestão:\n`);
+        fbLink.href = `https://github.com/Arrudrs/Dm1/issues/new?title=${encodeURIComponent('[v3.6-beta] Feedback')}&body=${body}`;
       }
+
+      // =====================================================================
+      // 9. LINKS DE AFILIADOS & PAINEL EXCLUSIVO DO CRIADOR
+      // =====================================================================
+      let affiliatesCache = [];
+      const creatorModal = document.getElementById('creator-modal');
+      const CAT_ICONS = { Insumos: '💉', Sensores: '📡', Alimentos: '🥗', Livros: '📚', Geral: '⭐' };
+
+      function safeHttpUrl(u) {
+        try {
+          const parsed = new URL(String(u || '').trim());
+          return (parsed.protocol === 'https:' || parsed.protocol === 'http:') ? parsed.href : null;
+        } catch (e) { return null; }
+      }
+
+      async function loadAffiliates() {
+        const cfg = getSbConfig();
+        if (!cfg.ready) return;
+        try {
+          const headers = { apikey: cfg.anonKey };
+          if (authSession && authSession.access_token) {
+            await sbRefreshIfNeeded();
+            headers.Authorization = `Bearer ${authSession.access_token}`;
+          }
+          const r = await fetch(`${cfg.url}/rest/v1/dm1_affiliates?select=*&order=sort_order.asc,created_at.desc`, { headers });
+          if (!r.ok) return;
+          const rows = await r.json();
+          if (!Array.isArray(rows)) return;
+          affiliatesCache = rows;
+          renderAffiliatesPublic();
+          if (creatorModal.style.display === 'flex') renderCreatorList();
+        } catch (e) { /* offline: mantém silencioso */ }
+      }
+
+      function trackAffiliateClick(id) {
+        const cfg = getSbConfig();
+        if (!cfg.ready || !id) return;
+        fetch(`${cfg.url}/rest/v1/rpc/increment_affiliate_click`, {
+          method: 'POST',
+          headers: { apikey: cfg.anonKey, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ link_id: id }),
+          keepalive: true
+        }).catch(() => {});
+      }
+
+      function renderAffiliatesPublic() {
+        const sec = document.getElementById('affiliates-section');
+        const grid = document.getElementById('affiliates-grid');
+        if (!sec || !grid) return;
+        const active = affiliatesCache.filter(a => a && a.active && safeHttpUrl(a.url));
+        if (!active.length) {
+          sec.classList.add('hidden');
+          grid.innerHTML = '';
+          return;
+        }
+        sec.classList.remove('hidden');
+        grid.innerHTML = active.map(a => {
+          const href = safeHttpUrl(a.url);
+          const icon = CAT_ICONS[a.category] || '⭐';
+          const badgeHtml = a.badge
+            ? `<span class="font-mono text-[10px] px-2 py-0.5 rounded-full bg-[var(--tint-pri)] text-[var(--link)] border border-[var(--border)] shrink-0">${esc(a.badge)}</span>`
+            : '';
+          return `
+            <a href="${esc(href)}" target="_blank" rel="noopener sponsored" data-aff-click="${esc(a.id)}"
+               class="surface-well p-3 flex flex-col justify-between gap-1.5 hover:border-[var(--primary)] transition group">
+              <div class="flex items-start justify-between gap-2">
+                <div class="font-bold text-[var(--foreground)] group-hover:text-[var(--link)] leading-snug">
+                  ${icon} ${esc(a.title)}
+                </div>
+                ${badgeHtml}
+              </div>
+              ${a.description ? `<p class="text-[11px] text-[var(--muted-foreground)] leading-snug">${esc(a.description)}</p>` : ''}
+              <div class="flex items-center justify-between pt-1 text-[11px]">
+                <span class="text-[var(--muted-foreground)]">${esc(a.category || 'Geral')}</span>
+                <span class="font-semibold text-[var(--link)]">Ver oferta ↗</span>
+              </div>
+            </a>`;
+        }).join('');
+        grid.querySelectorAll('a[data-aff-click]').forEach(el => {
+          el.addEventListener('click', () => trackAffiliateClick(el.getAttribute('data-aff-click')));
+        });
+      }
+
+      function setCreatorMsg(text, isErr) {
+        const el = document.getElementById('cr-msg');
+        if (!text) { el.classList.add('hidden'); return; }
+        el.textContent = text;
+        el.style.color = isErr ? 'var(--error)' : 'var(--success)';
+        el.classList.remove('hidden');
+      }
+
+      function resetCreatorForm() {
+        document.getElementById('cr-id').value = '';
+        document.getElementById('cr-title').value = '';
+        document.getElementById('cr-url').value = '';
+        document.getElementById('cr-desc').value = '';
+        document.getElementById('cr-category').value = 'Insumos';
+        document.getElementById('cr-order').value = '0';
+        document.getElementById('cr-badge').value = '';
+        document.getElementById('cr-active').checked = true;
+        document.getElementById('cr-form-heading').textContent = '+ Novo link de afiliado';
+        document.getElementById('cr-submit').textContent = 'Publicar link';
+        document.getElementById('cr-cancel-edit').classList.add('hidden');
+        setCreatorMsg('');
+      }
+
+      function renderCreatorList() {
+        const list = document.getElementById('cr-list');
+        const activeCount = affiliatesCache.filter(a => a.active).length;
+        const totalClicks = affiliatesCache.reduce((s, a) => s + Number(a.clicks || 0), 0);
+        document.getElementById('cr-kpi-active').textContent = activeCount;
+        document.getElementById('cr-kpi-total').textContent = affiliatesCache.length;
+        document.getElementById('cr-kpi-clicks').textContent = totalClicks;
+
+        if (!affiliatesCache.length) {
+          list.innerHTML = '<div class="surface-well p-4 text-center text-[var(--muted-foreground)]">Nenhum link cadastrado ainda. Adicione o primeiro acima!</div>';
+          return;
+        }
+        list.innerHTML = affiliatesCache.map(a => `
+          <div class="surface-well p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <strong class="text-[var(--foreground)]">${esc(a.title)}</strong>
+                <span class="font-mono text-[10px] px-1.5 py-0.5 rounded-md border border-[var(--border)] ${a.active ? 'text-[var(--success)]' : 'text-[var(--muted-foreground)]'}">
+                  ${a.active ? 'Ativo' : 'Pausado'}
+                </span>
+                <span class="font-mono text-[10px] text-[var(--link)]">👆 ${Number(a.clicks || 0)} cliques</span>
+              </div>
+              <div class="text-[11px] text-[var(--muted-foreground)] truncate font-mono">${esc(a.url)}</div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button type="button" data-cr-toggle="${esc(a.id)}" class="tap-btn px-2.5 py-1 bg-[var(--card)] border border-[var(--border)] text-[11px] font-semibold">
+                ${a.active ? 'Pausar' : 'Ativar'}
+              </button>
+              <button type="button" data-cr-edit="${esc(a.id)}" class="tap-btn px-2.5 py-1 bg-[var(--card)] border border-[var(--border)] text-[11px] text-[var(--link)] font-semibold">
+                Editar
+              </button>
+              <button type="button" data-cr-del="${esc(a.id)}" class="tap-btn px-2.5 py-1 bg-[var(--card)] border border-[var(--border)] text-[11px] text-[var(--error)] font-semibold">
+                Excluir
+              </button>
+            </div>
+          </div>
+        `).join('');
+
+        list.querySelectorAll('[data-cr-edit]').forEach(b => b.addEventListener('click', () => {
+          const item = affiliatesCache.find(x => x.id === b.getAttribute('data-cr-edit'));
+          if (!item) return;
+          document.getElementById('cr-id').value = item.id;
+          document.getElementById('cr-title').value = item.title || '';
+          document.getElementById('cr-url').value = item.url || '';
+          document.getElementById('cr-desc').value = item.description || '';
+          document.getElementById('cr-category').value = item.category || 'Insumos';
+          document.getElementById('cr-order').value = String(item.sort_order ?? 0);
+          document.getElementById('cr-badge').value = item.badge || '';
+          document.getElementById('cr-active').checked = Boolean(item.active);
+          document.getElementById('cr-form-heading').textContent = '✏️ Editando link';
+          document.getElementById('cr-submit').textContent = 'Salvar alterações';
+          document.getElementById('cr-cancel-edit').classList.remove('hidden');
+        }));
+
+        list.querySelectorAll('[data-cr-toggle]').forEach(b => b.addEventListener('click', async () => {
+          if (!isCreatorUser()) return;
+          const id = b.getAttribute('data-cr-toggle');
+          const item = affiliatesCache.find(x => x.id === id);
+          if (!item) return;
+          const cfg = getSbConfig();
+          if (!(await sbRefreshIfNeeded())) return;
+          const r = await fetch(`${cfg.url}/rest/v1/dm1_affiliates?id=eq.${encodeURIComponent(id)}`, {
+            method: 'PATCH',
+            headers: { apikey: cfg.anonKey, Authorization: `Bearer ${authSession.access_token}`, 'Content-Type': 'application/json' },
+            body: JSON.stringify({ active: !item.active })
+          });
+          if (r.ok) { await loadAffiliates(); showToast(item.active ? 'Link pausado.' : '✓ Link ativado para todos!'); }
+        }));
+
+        list.querySelectorAll('[data-cr-del]').forEach(b => b.addEventListener('click', async () => {
+          if (!isCreatorUser()) return;
+          const id = b.getAttribute('data-cr-del');
+          if (!confirm('Excluir este link de afiliado para todos os usuários?')) return;
+          const cfg = getSbConfig();
+          if (!(await sbRefreshIfNeeded())) return;
+          const r = await fetch(`${cfg.url}/rest/v1/dm1_affiliates?id=eq.${encodeURIComponent(id)}`, {
+            method: 'DELETE',
+            headers: { apikey: cfg.anonKey, Authorization: `Bearer ${authSession.access_token}` }
+          });
+          if (r.ok) { await loadAffiliates(); showToast('Link excluído.'); }
+        }));
+      }
+
+      document.getElementById('btn-open-creator').addEventListener('click', async () => {
+        if (!isCreatorUser()) return showToast('Acesso restrito ao criador.');
+        resetCreatorForm();
+        creatorModal.style.display = 'flex';
+        await loadAffiliates();
+        renderCreatorList();
+      });
+      document.getElementById('creator-close').addEventListener('click', () => { creatorModal.style.display = 'none'; });
+      document.getElementById('cr-cancel-edit').addEventListener('click', resetCreatorForm);
+      document.getElementById('cr-refresh').addEventListener('click', () => loadAffiliates());
+      creatorModal.addEventListener('click', (e) => { if (e.target === creatorModal) creatorModal.style.display = 'none'; });
+
+      document.getElementById('creator-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (!isCreatorUser()) return setCreatorMsg('Apenas o criador autorizado pode publicar links.', true);
+        const cfg = getSbConfig();
+        if (!cfg.ready || !(await sbRefreshIfNeeded())) return setCreatorMsg('Conecte-se ao Supabase primeiro.', true);
+        const url = safeHttpUrl(document.getElementById('cr-url').value);
+        if (!url) return setCreatorMsg('Informe uma URL válida começando com https://', true);
+        const payload = {
+          title: document.getElementById('cr-title').value.trim().slice(0, 100),
+          url,
+          description: document.getElementById('cr-desc').value.trim().slice(0, 180),
+          category: document.getElementById('cr-category').value,
+          sort_order: Number(document.getElementById('cr-order').value) || 0,
+          badge: document.getElementById('cr-badge').value.trim().slice(0, 24),
+          active: document.getElementById('cr-active').checked
+        };
+        const editId = document.getElementById('cr-id').value.trim();
+        const endpoint = editId
+          ? `${cfg.url}/rest/v1/dm1_affiliates?id=eq.${encodeURIComponent(editId)}`
+          : `${cfg.url}/rest/v1/dm1_affiliates`;
+        try {
+          const r = await fetch(endpoint, {
+            method: editId ? 'PATCH' : 'POST',
+            headers: {
+              apikey: cfg.anonKey,
+              Authorization: `Bearer ${authSession.access_token}`,
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(payload)
+          });
+          if (!r.ok) {
+            const errTxt = await r.text();
+            return setCreatorMsg('Erro ao salvar no Supabase. Você rodou o novo supabase_setup.sql? (' + r.status + ')', true);
+          }
+          resetCreatorForm();
+          await loadAffiliates();
+          setCreatorMsg(editId ? '✓ Link atualizado para todos!' : '✓ Link publicado para todos os usuários!', false);
+        } catch (err) {
+          setCreatorMsg('Sem conexão com o Supabase.', true);
+        }
+      });
 
       window.addEventListener('resize', drawChart);
       renderFoodChips();
@@ -3364,6 +3764,7 @@
         enterApp();
         if (authSession) pullFromCloud();
       }
+      loadAffiliates();
     })();
   </script>
 </body>
