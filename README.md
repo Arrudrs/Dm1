@@ -1,5 +1,5 @@
 <p align="center">
-  <img src=".logo.png" alt="Logomarca Piloto Automático DM1" width="220" />
+  <img src=".logo" alt="Logomarca Piloto Automático DM1" width="220" />
 </p>
 
 # Piloto Automático DM1 — Calculadora Determinística & Dashboard (Caneta 1 U)
