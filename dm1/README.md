@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="./logobranca.png" alt="Logomarca Piloto Automático DM1" width="220" />
+</p>
+
 # 🩸 Piloto Automático DM1
 
 **Abrir o app:** https://arrudrs.github.io/Dm1/
