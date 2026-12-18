@@ -1,3 +1,7 @@
+<p align="center">
+  <img src=".logo.png" alt="Logomarca Piloto Automático DM1" width="220" />
+</p>
+
 # Piloto Automático DM1 — Calculadora Determinística & Dashboard (Caneta 1 U)
 
 Protótipo web 100% determinístico (zero dependência de IA no motor de cálculo) voltado ao acompanhamento de **Diabetes Tipo 1** com caneta de insulina rápida graduada em **unidades inteiras de 1 U** (sem `0,5 U`) e controle personalizado de **Insulina Basal em 2 doses diárias**.
