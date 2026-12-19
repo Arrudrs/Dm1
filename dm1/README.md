@@ -4,7 +4,7 @@
 
 # 🩸 Piloto Automático DM1
 
-**Abrir o app:** https://arrudrs.github.io/Dm1/
+**Abrir o app:** [https://arrudrs.github.io/Dm1/](https://arrudrs.github.io/Dm1/dm1/)
 
 Calculadora **determinística** (sem IA nos cálculos) para Diabetes Tipo 1 com **caneta de 1 U** (só unidades inteiras).
 
