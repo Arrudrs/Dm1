@@ -2,6 +2,7 @@ const PREFIX = 'piloto-dm1:';
 const CACHE = PREFIX + 'v4.0';
 const CORE = [
   'index.html',
+  'dm1-sync.js',
   'pwa.js',
   'tailwind.min.js',
   'supabase-config.js',
@@ -13,8 +14,7 @@ const CORE = [
   'apple-touch-icon.png',
   'logo.png',
   'logobranca.png',
-  '3.png',
-  'clube-fotos.png'
+  '3.png'
 ].map(file => new URL(file, self.registration.scope).href);
 
 const staticUrls = new Set(CORE);

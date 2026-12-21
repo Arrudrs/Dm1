@@ -2,17 +2,18 @@
   if (window.top !== window) return;
   const isAndroidWebView = location.hostname === 'appassets.androidplatform.net' || Boolean(window.PilotoNative);
   const actions = document.querySelector('[data-pwa-actions]');
+  const install = document.querySelector('[data-pwa-install]');
+  const instructions = document.querySelector('[data-pwa-help]');
+  const status = document.querySelector('[data-pwa-status]');
+
   if (isAndroidWebView) {
     if (actions) actions.hidden = true;
+    if (install) install.hidden = true;
     return;
   }
-  if (!actions) return;
-  const install = actions.querySelector('[data-pwa-install]');
-  const instructions = actions.querySelector('[data-pwa-help]');
-  const status = actions.querySelector('[data-pwa-status]');
   if (!window.isSecureContext || location.protocol === 'file:' || !('serviceWorker' in navigator)) return;
 
-  actions.hidden = false;
+  if (actions) actions.hidden = false;
   let pendingPrompt = null;
   function markInstalled() {
     pendingPrompt = null;
@@ -48,7 +49,7 @@
 
   navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then(async () => {
     await navigator.serviceWorker.ready;
-    if (status) status.textContent = 'Disponível offline neste navegador';
+    if (status) status.textContent = '✓ Pronto para uso offline neste navegador';
   }).catch(() => {
     if (status) status.textContent = '';
   });

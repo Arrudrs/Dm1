@@ -2,6 +2,7 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy" content="connect-src 'self' http://localhost:* http://127.0.0.1:* https://strepagojzjilmpifeak.supabase.co" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Piloto Automático DM1 — Correção de Resgate & Diagnóstico de Parâmetros (Caneta 1 U)</title>
   <meta name="description" content="Sistema determinístico para Diabetes Tipo 1 com caneta de 1 U: calculadora de bolus, modo de resgate para glicemia fora de controle (Só Correção com trava anti-stacking) e assistente determinístico de ajuste de RCI, FS e Basal." />
@@ -19,6 +20,7 @@
   <meta property="og:url" content="https://arrudrs.github.io/Dm1/" />
   <script src="tailwind.min.js"></script>
   <script src="supabase-config.js"></script>
+  <script src="./dm1-sync.js"></script>
   
   <style>
     :root {
@@ -317,7 +319,7 @@
         line-height: 1.2;
       }
 
-      .meal-pill, #btn-save-log, #retro-meal, #btn-toggle-retro, #btn-save-retro, [id^="btn-log-basal-"] {
+      .meal-pill, #btn-sub-main, #btn-sub-snack, #btn-rescue-mode, #btn-save-log, #retro-meal, #btn-toggle-retro, #btn-save-retro, [id^="btn-log-basal-"] {
         min-height: 44px;
       }
     }
@@ -401,8 +403,6 @@
   </style>
 </head>
 <body class="bg-[var(--background)] text-[var(--foreground)] antialiased min-h-screen py-5 px-4 md:py-8">
-  <div role="note" style="background:#fef3c7;color:#451a03;padding:10px 16px;margin:0 auto 16px;border-radius:8px;max-width:960px;text-align:center;font:600 14px system-ui">Modo de simulação · Dados fictícios
-    <span style="display:block;font-weight:400">Não use a simulação para decidir doses de insulina.</span></div>
 
   <!-- =================================================================== -->
   <!-- TELA DE LOGIN & CADASTRO (SINCRONIZAÇÃO NA NUVEM / SUPABASE)        -->
@@ -472,6 +472,7 @@
   </div>
 
   <div id="app-shell" class="max-w-3xl mx-auto space-y-6">
+    <section id="sync-conflicts" hidden class="surface-well p-3 text-xs space-y-2"></section>
 
     <!-- =================================================================== -->
     <!-- 1. MINIMALIST HEADER & SEGMENTED NAVIGATION                         -->
@@ -508,9 +509,12 @@
           <button id="btn-open-help" type="button" class="tap-btn px-2.5 py-1.5 text-xs font-semibold bg-[var(--card)] border border-[var(--border)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:border-[var(--primary)]" title="Guia rápido para entender o app">
             ? Ajuda
           </button>
-          <a id="btn-send-feedback" href="https://github.com/Arrudrs/Dm1/issues/new" target="_blank" rel="noopener" class="tap-btn inline-flex items-center px-2.5 py-1.5 text-xs font-semibold bg-[var(--card)] border border-[var(--border)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:border-[var(--primary)]" title="Reportar erro ou sugestão desta versão de teste">
+          <a id="btn-send-feedback" href="https://github.com/Arrudrs/Dm1/issues/new" target="_blank" rel="noopener" class="tap-btn inline-flex items-center px-2.5 py-1.5 text-xs font-semibold bg-[var(--card)] border border-[var(--border)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:border-[var(--primary)]" title="Reportar erro ou sugestão desta versão">
             💬 Feedback
           </a>
+          <button data-pwa-install hidden type="button" class="tap-btn px-2.5 py-1.5 text-xs font-semibold bg-[var(--tint-pri)] border border-[var(--primary)] text-[var(--link)] hover:opacity-90" title="Instalar o Piloto DM1 como aplicativo no seu aparelho">
+            📲 Instalar app
+          </button>
         </div>
       </div>
 
@@ -531,15 +535,7 @@
           <span>Ver tudo</span>
         </button>
       </nav>
-    <div data-pwa-actions hidden class="text-xs">
-  <button data-pwa-install hidden type="button" class="tap-btn min-h-[44px] px-2 font-semibold underline">Instalar Piloto DM1</button>
-  <details data-pwa-help>
-    <summary class="cursor-pointer min-h-[44px] inline-flex items-center underline">Como instalar</summary>
-    <p>Chrome ou Edge: procure a opção de instalar o app no menu. No iPhone, abra no Safari e use Compartilhar → Adicionar à Tela de Início.</p>
-  </details>
-  <p data-pwa-status role="status"></p>
-</div>
-</header>
+    </header>
 
     <!-- Persistent 2h Post-Meal Check Reminder Strip -->
     <div id="postmeal-timer-bar" class="hidden surface-card px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs" style="border-color: var(--primary);">
@@ -627,7 +623,7 @@
           <button type="button" data-meal="madrugada" class="meal-pill px-2.5 py-2 rounded-xl text-xs font-bold transition text-center whitespace-nowrap">
             🌙 Madrugada
           </button>
-          <button type="button" id="btn-rescue-mode" aria-pressed="false" class="col-span-2 sm:col-span-1 px-2.5 py-2 rounded-xl text-xs font-bold transition text-center text-[var(--warning)] hover:opacity-85 whitespace-nowrap" title="Usar quando a glicemia subiu fora do horário de refeição">
+          <button type="button" id="btn-rescue-mode" aria-pressed="false" class="col-span-2 sm:col-span-1 min-h-[44px] sm:min-h-0 px-2.5 py-2 rounded-xl text-xs font-bold transition text-center text-[var(--warning)] hover:opacity-85 whitespace-nowrap" title="Usar quando a glicemia subiu fora do horário de refeição">
             ⚡ Só Correção
           </button>
         </div>
@@ -636,10 +632,10 @@
         <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
           <div id="subtype-bar" role="group" aria-label="Tipo de refeição" class="inline-flex p-0.5 rounded-xl bg-[var(--background)] border border-[var(--border)] gap-0.5">
             <span id="subtype-indicator" class="selection-indicator" aria-hidden="true"></span>
-            <button type="button" id="btn-sub-main" class="px-3 py-1.5 rounded-lg text-[var(--primary-foreground)] font-semibold transition whitespace-nowrap">
+            <button type="button" id="btn-sub-main" class="min-h-[44px] sm:min-h-0 px-3 py-1.5 rounded-lg text-[var(--primary-foreground)] font-semibold transition whitespace-nowrap">
               🍽 Refeição
             </button>
-            <button type="button" id="btn-sub-snack" class="px-3 py-1.5 rounded-lg text-[var(--muted-foreground)] hover:text-[var(--foreground)] font-semibold transition whitespace-nowrap">
+            <button type="button" id="btn-sub-snack" class="min-h-[44px] sm:min-h-0 px-3 py-1.5 rounded-lg text-[var(--muted-foreground)] hover:text-[var(--foreground)] font-semibold transition whitespace-nowrap">
               🍪 <span id="lbl-snack-name">Lanche da manhã</span>
             </button>
           </div>
@@ -1043,13 +1039,13 @@
           </div>
           <div class="surface-well p-2.5">
             <span class="text-[10px] text-[var(--muted-foreground)] block">2. Para a Glicemia</span>
-            <strong id="step-corr-u" class="text-sm font-mono font-extrabold text-[var(--foreground)]">+1,2 U</strong>
+            <strong id="step-corr-u" class="text-sm font-mono font-extrabold text-[var(--foreground)]">+1,8 U</strong>
             <span id="step-corr-sub" class="text-[10px] text-[var(--muted-foreground)] block truncate">145 → 90</span>
           </div>
           <div class="surface-well p-2.5" style="border-color: var(--primary);">
             <span class="text-[10px] text-[var(--muted-foreground)] block">3. Na Caneta (1 U)</span>
-            <strong id="step-pen-u" class="text-sm font-mono font-extrabold text-[var(--link)]">5 U</strong>
-            <span id="step-pen-sub" class="text-[10px] text-[var(--muted-foreground)] block truncate">Soma 5,2 U</span>
+            <strong id="step-pen-u" class="text-sm font-mono font-extrabold text-[var(--link)]">6 U</strong>
+            <span id="step-pen-sub" class="text-[10px] text-[var(--muted-foreground)] block truncate">Soma 5,8 U</span>
           </div>
         </div>
 
@@ -1716,6 +1712,17 @@
       </section>
     </section>
 
+    <footer data-pwa-actions hidden class="surface-well px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-[11px] text-[var(--muted-foreground)]">
+      <span data-pwa-status role="status" class="inline-flex items-center gap-1.5 font-medium text-[var(--success)]"></span>
+      <details data-pwa-help class="relative">
+        <summary class="cursor-pointer font-semibold text-[var(--link)] hover:underline">📲 Como instalar no celular</summary>
+        <p class="mt-2 max-w-md text-[11px] leading-relaxed text-[var(--foreground)]">
+          <strong>Android (Chrome/Edge):</strong> toque em <em>Instalar app</em> no topo ou no menu ⋮ → <em>Instalar aplicativo</em>.<br />
+          <strong>iPhone (Safari):</strong> toque em <em>Compartilhar</em> → <em>Adicionar à Tela de Início</em>.
+        </p>
+      </details>
+    </footer>
+
   </div>
 
   <!-- ================================================================= -->
@@ -1851,7 +1858,7 @@
 
       <label class="flex items-start gap-2 text-xs font-semibold">
         <input id="setup-ack" type="checkbox" class="mt-0.5" />
-        <span>Estou usando dados fictícios para testar o app.</span>
+        <span>Entendi que este app é uma ferramenta de apoio baseada nos parâmetros do meu médico e não substitui acompanhamento médico.</span>
       </label>
 
       <p id="setup-error" class="hidden text-xs text-[var(--error)] font-semibold"></p>
@@ -2029,6 +2036,24 @@
 
   <script>
     (function () {
+      const _memStore = new Map();
+      const localStorage = (() => {
+        try {
+          const k = '__dm1_ls_probe__';
+          window.localStorage.setItem(k, '1');
+          window.localStorage.removeItem(k);
+          return window.localStorage;
+        } catch (e) {
+          return {
+            getItem: (key) => (_memStore.has(key) ? _memStore.get(key) : null),
+            setItem: (key, val) => { _memStore.set(key, String(val)); },
+            removeItem: (key) => { _memStore.delete(key); }
+          };
+        }
+      })();
+      const newId = () => (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function')
+        ? crypto.randomUUID()
+        : ('id_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 10));
       const STORAGE_KEY_STATE = 'piloto_automatico_dm1_state_v1';
       const STORAGE_KEY_RECORDS = 'piloto_automatico_dm1_records_v2';
       const STORAGE_KEY_PARAMS = 'piloto_automatico_dm1_params_v2';
@@ -2095,7 +2120,8 @@
       let customFoods = snapshot?.customFoods ?? loadFoods();
       let records = snapshot?.records ?? loadRecords();
       let labExams = Array.isArray(snapshot?.labExams) ? snapshot.labExams : [];
-      const initialState = JSON.stringify({ userProfile, mealParams, basalConfig, penStock, customFoods, records, labExams });
+      let syncState = snapshot?.sync ?? null;
+      const initialState = JSON.stringify({ userProfile, mealParams, basalConfig, penStock, customFoods, records, labExams, sync: syncState });
 
       function detectPeriodByHour(date = new Date()) {
         const mins = date.getHours() * 60 + date.getMinutes();
@@ -2156,7 +2182,9 @@
         if (!state) return;
         ({ userProfile, mealParams, basalConfig, penStock, customFoods, records } = state);
         labExams = Array.isArray(state.labExams) ? state.labExams : [];
+        syncState = state.sync ?? null;
         if (!refresh) return;
+        if (typeof renderSyncConflicts === 'function') renderSyncConflicts();
         renderFoodChips();
         renderUI();
         renderDashboard();
@@ -2164,8 +2192,11 @@
 
       function writeState(action) {
         if (!navigator.locks) {
-          showToast('Para salvar com segurança, abra o app em um navegador com suporte a gravação em duas abas.');
-          return Promise.resolve();
+          return Promise.resolve().then(action).catch(error => {
+            console.error('Falha ao gravar dados locais', error);
+            useSnapshot(readSnapshot(storedState ?? initialState));
+            showToast('Não conseguimos salvar. Confira os dados e tente novamente.');
+          });
         }
         return navigator.locks.request(STORAGE_KEY_STATE, () => {
           const latest = localStorage.getItem(STORAGE_KEY_STATE);
@@ -2191,7 +2222,17 @@
           showToast('O diário foi atualizado em outra aba. Confira e tente novamente.');
           return false;
         }
-        const next = JSON.stringify({ userProfile, mealParams, basalConfig, penStock, customFoods, records, labExams });
+        if (!skipCloud && typeof Dm1Sync !== 'undefined' && Object.keys(syncState?.conflicts || {}).length) {
+          const prev = readSnapshot(storedState ?? initialState);
+          const before = Dm1Sync.localEntries(prev?.records || [], prev?.labExams || []);
+          const after = Dm1Sync.localEntries(records, labExams);
+          if (Object.keys(syncState.conflicts).some(id => !Dm1Sync.equal(Dm1Sync.valueOf(before[id]), Dm1Sync.valueOf(after[id])))) {
+            useSnapshot(prev);
+            showToast('Resolva primeiro a alteração pendente em "Alterações para revisar".');
+            return false;
+          }
+        }
+        const next = JSON.stringify({ userProfile, mealParams, basalConfig, penStock, customFoods, records, labExams, sync: syncState });
         try {
           localStorage.setItem(STORAGE_KEY_STATE, next);
         } catch {
@@ -2662,7 +2703,7 @@
           }
           const before = Number(pen.remainingU);
           if (before === after) return showToast('O saldo informado já é o saldo atual.');
-          pen.id ||= crypto.randomUUID();
+          pen.id ||= newId();
           pen.remainingU = after;
           addPenEvent(kind, 'correction', before, after, null, { reason });
           if (!saveAll()) return;
@@ -2740,7 +2781,7 @@
       function replacePen(kind) {
         const previousPenId = penStock[kind].id;
         const before = Number(penStock[kind].remainingU);
-        penStock[kind] = { id: crypto.randomUUID(), remainingU: 300, openedAt: Date.now() };
+        penStock[kind] = { id: newId(), remainingU: 300, openedAt: Date.now() };
         addPenEvent(kind, 'replace', before, 300, null, { previousPenId });
         if (!saveAll()) return;
         updatePenStockUI();
@@ -3256,7 +3297,7 @@
         labComparison = { collected, from, to, values };
         renderLabComparison();
         if (event.submitter?.id !== 'lab-save') return;
-        const exam = { ...labComparison, id: editingExam || crypto.randomUUID() };
+        const exam = { ...labComparison, id: editingExam || newId() };
         void writeState(() => {
           if (labExams.some(item => item.collected === collected && item.id !== exam.id)) {
             error.textContent = 'Já existe um exame nesta data. Use Editar no exame salvo.';
@@ -4099,7 +4140,7 @@
           totEx = (cho / mp.rci) + (bg >= 70 ? Math.max(0, (bg - mp.alvo) / mp.fs) : 0);
         }
         records.push({
-          id: crypto.randomUUID(),
+          id: newId(),
           timestamp: ts,
           type: isB ? 'basal' : 'rapida',
           meal: m,
@@ -4262,7 +4303,7 @@
 
       function chargeCurrentPen(record) {
         const pen = penStock[record.type === 'basal' ? 'basal' : 'rapid'];
-        pen.id ||= crypto.randomUUID();
+        pen.id ||= newId();
         record.penId = pen.id;
         const dose = record.appliedDose;
         record.appliedDose = 0;
@@ -4285,7 +4326,7 @@
           return showToast('Esta aplicação já foi registrada hoje.');
         }
         const entry = {
-          id: crypto.randomUUID(),
+          id: newId(),
           timestamp: Date.now(),
           type: 'basal',
           meal,
@@ -4410,7 +4451,7 @@
       function saveRegistrationDraft() {
         const field = id => document.getElementById(id).value;
         if (!activeDraftId && readRegistrationDraft()) return;
-        activeDraftId ||= crypto.randomUUID();
+        activeDraftId ||= newId();
         const draft = {
           id: activeDraftId, updatedAt: Date.now(), meal: currentMeal, snack: isSnackMode,
           rescue: rescueMode, bg: field('in-glicemia'), carbs: rescueMode ? savedCarbsBeforeRescue : field('in-carbs'),
@@ -4514,7 +4555,7 @@
         const chosenSite = siteSel.value;
         const noteVal = (document.getElementById('in-notes').value || '').trim();
         const entry = {
-          id: activeDraftId || crypto.randomUUID(),
+          id: activeDraftId || newId(),
           timestamp: now.getTime(),
           type: 'rapida',
           meal: currentMeal,
@@ -4775,7 +4816,7 @@
           renderDashboard();
           return showToast('A configuração inicial já foi salva.');
         }
-        if (!document.getElementById('setup-ack').checked) return setupError('Confirme o uso de dados fictícios.');
+        if (!document.getElementById('setup-ack').checked) return setupError('Confirme que leu e entendeu o aviso médico acima.');
         const limits = { rci: [1, 100, 'Carbo/1 U'], fs: [5, 400, 'Baixa/1 U'], alvo: [70, 180, 'Alvo'] };
         const next = {};
         for (const inp of document.querySelectorAll('[data-setup]')) {
@@ -5098,7 +5139,7 @@
           return;
         }
         if (!ready.length) return;
-        records = [...records, ...ready.map(({record}) => ({...record,id:crypto.randomUUID()}))];
+        records = [...records, ...ready.map(({record}) => ({...record,id:newId()}))];
         if (!saveAll()) return;
         csvPreview.close();
         renderUI();
@@ -5536,6 +5577,11 @@
         btn.textContent = showing ? 'Mostrar' : 'Ocultar';
       });
 
+      const sbDetailsEl = document.getElementById('auth-sb-details');
+      if (sbDetailsEl && window.PILOTO_SUPABASE && window.PILOTO_SUPABASE.url && window.PILOTO_SUPABASE.anonKey) {
+        sbDetailsEl.classList.add('hidden');
+      }
+
       document.getElementById('sb-save-cfg').addEventListener('click', () => {
         const url = document.getElementById('sb-url').value.trim().replace(/\/+$/, '');
         const anonKey = document.getElementById('sb-key').value.trim();
@@ -5551,6 +5597,7 @@
         const cfg = getSbConfig();
         if (!cfg.ready || !authSession || !authSession.refresh_token) return false;
         if (authSession.expires_at && Date.now() < authSession.expires_at - 60000) return true;
+        const previous = authSession;
         try {
           const r = await fetch(`${cfg.url}/auth/v1/token?grant_type=refresh_token`, {
             method: 'POST',
@@ -5559,9 +5606,132 @@
           });
           if (!r.ok) return false;
           const d = await r.json();
+          if (authSession !== previous || d.user?.id !== previous.user?.id) return false;
           saveAuthSession({ ...d, expires_at: Date.now() + (d.expires_in || 3600) * 1000 });
           return true;
         } catch (e) { return false; }
+      }
+
+      function renderSyncConflicts() {
+        const box = document.getElementById('sync-conflicts');
+        if (!box) return;
+        box.replaceChildren();
+        const entries = Object.entries(syncState?.conflicts || {});
+        box.hidden = !entries.length;
+        if (!entries.length) return;
+        const title = document.createElement('h2');
+        title.className = 'font-semibold';
+        title.textContent = 'Alterações para revisar';
+        box.append(title);
+        for (const [id, conflict] of entries) {
+          const item = document.createElement('details');
+          item.className = 'surface-well p-2';
+          const summary = document.createElement('summary');
+          const value = conflict.value || syncState.base[id]?.value;
+          summary.textContent = conflict.kind === 'exam' ? 'Exame · ' + labDate(conflict.key)
+            : 'Diário · ' + (value ? new Date(value.timestamp).toLocaleString('pt-BR') : conflict.key);
+          item.append(summary);
+          for (const [label, version] of [['Neste aparelho', conflict.value], ['Na nuvem', syncState.base[id]?.value]]) {
+            const caption = document.createElement('p');
+            caption.className = 'mt-2 font-semibold';
+            caption.textContent = label;
+            const body = document.createElement('p');
+            body.className = 'break-words';
+            if (!version) body.textContent = 'Registro excluído';
+            else if (conflict.kind === 'exam') {
+              body.textContent = version.values.map((fieldValue, index) =>
+                labFields[index].name + ' ' + formatLabValue(fieldValue, labFields[index])).join(' · ') +
+                ' · Período ' + labDate(version.from) + ' a ' + labDate(version.to);
+            } else {
+              body.textContent = [new Date(version.timestamp).toLocaleString('pt-BR'), MEAL_LABELS[version.meal], version.isSnack ? 'Lanche' : '',
+                'Glicemia ' + (version.glicemia ?? '—'), 'Carboidratos ' + version.carbs + ' g',
+                'Aplicada ' + version.appliedDose + ' U', version.site, version.notes].filter(Boolean).join(' · ');
+            }
+            item.append(caption, body);
+          }
+          for (const keepDevice of [true, false]) {
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.className = 'tap-btn p-2 mr-1 mt-2 text-[var(--link)]';
+            button.textContent = keepDevice ? 'Usar a versão deste aparelho' : 'Usar a versão da nuvem';
+            button.addEventListener('click', () => {
+              void writeState(() => {
+                if (syncState?.flight) return showToast('Aguarde a sincronização para resolver esta alteração.');
+                const result = Dm1Sync.resolve(syncState, Dm1Sync.localEntries(records, labExams), id, keepDevice);
+                if (!result) return;
+                ({ sync: syncState, records, exams: labExams } = result);
+                if (!saveAll()) return;
+                renderSyncConflicts();
+                renderUI();
+                renderDashboard();
+              });
+            });
+            item.append(button);
+          }
+          box.append(item);
+        }
+      }
+
+      function currentSyncScope(session = authSession) {
+        return session?.user?.id && getSbConfig().ready ? getSbConfig().url + '|' + session.user.id : '';
+      }
+
+      async function syncEntriesRpc() {
+        const scope = currentSyncScope();
+        if (!scope || !navigator.locks || typeof Dm1Sync === 'undefined') return 'skip';
+        return navigator.locks.request(STORAGE_KEY_STATE + ':sync', async lock => {
+          if (!lock || scope !== currentSyncScope()) return 'skip';
+          if (!(await sbRefreshIfNeeded()) || scope !== currentSyncScope()) return 'fail';
+          const flight = await writeState(() => {
+            if (syncState && syncState.scope !== scope) return null;
+            const state = syncState || Dm1Sync.create(scope);
+            syncState = Dm1Sync.prepare(state, Dm1Sync.localEntries(records, labExams), newId());
+            return saveAll(true) ? syncState.flight : null;
+          });
+          if (!flight || scope !== currentSyncScope()) return 'skip';
+          cloudStatusText = '☁️ Sincronizando...';
+          updateCloudUI();
+          const cfg = getSbConfig();
+          const response = await fetch(cfg.url + '/rest/v1/rpc/dm1_sync_entries', {
+            method: 'POST',
+            headers: { apikey: cfg.anonKey, Authorization: 'Bearer ' + authSession.access_token, 'Content-Type': 'application/json' },
+            body: JSON.stringify({ p_request_id: flight.requestId, p_changes: flight.changes }),
+            signal: AbortSignal.timeout(15000)
+          });
+          if (response.status === 404) {
+            // RPC 04-sincronizacao.sql ainda não aplicada neste projeto: libera flight e usa fallback dm1_profiles
+            await writeState(() => {
+              if (syncState?.flight?.requestId === flight.requestId) {
+                syncState = { ...syncState, flight: null };
+                saveAll(true);
+              }
+            });
+            return 'fallback';
+          }
+          if (!response.ok) throw Error('HTTP ' + response.status);
+          const data = await response.json();
+          if (!Array.isArray(data.entries) || !Array.isArray(data.outcomes)) throw Error('Resposta inválida');
+          const status = await writeState(() => {
+            if (scope !== currentSyncScope() || syncState?.flight?.requestId !== flight.requestId) return null;
+            const result = Dm1Sync.apply(syncState, Dm1Sync.localEntries(records, labExams), data);
+            ({ sync: syncState, records, exams: labExams } = result);
+            if (!saveAll(true)) return null;
+            renderSyncConflicts();
+            renderUI();
+            renderDashboard();
+            return {
+              conflicts: Object.keys(syncState.conflicts).length,
+              pending: Dm1Sync.prepare(syncState, Dm1Sync.localEntries(records, labExams), '').flight.changes.length > 0
+            };
+          });
+          if (!status) return 'fail';
+          cloudStatusText = status.conflicts ? `${status.conflicts} alteração(ões) para revisar`
+            : status.pending ? '☁️ Enviando próximo lote...'
+            : '☁️ Sincronizado';
+          updateCloudUI();
+          if (status.pending) scheduleCloudSync();
+          return !status.conflicts && !status.pending ? 'ok' : 'pending';
+        });
       }
 
       async function pullFromCloud() {
@@ -5584,14 +5754,13 @@
             if (row.pen_stock && typeof row.pen_stock === 'object' && row.pen_stock.rapid) penStock = { ...DEFAULT_PENS, ...row.pen_stock };
             if (Array.isArray(row.lab_exams)) labExams = cleanLabExams(row.lab_exams);
             if (Array.isArray(row.custom_foods) && row.custom_foods.length) customFoods = row.custom_foods;
-            if (Array.isArray(row.records)) records = row.records;
+            if (Array.isArray(row.records) && !syncState) records = row.records;
             localStorage.setItem(STORAGE_KEY_SETUP, JSON.stringify({ ackAt: Date.now(), fromCloud: true }));
             saveAll(true);
             renderFoodChips();
             renderUI();
             renderDashboard();
           } else if (isCreatorUser()) {
-            // Aplicar as referências da conta do criador.
             mealParams = JSON.parse(JSON.stringify(DEFAULT_PARAMS));
             basalConfig = JSON.parse(JSON.stringify(DEFAULT_BASAL));
             localStorage.setItem(STORAGE_KEY_SETUP, JSON.stringify({ ackAt: Date.now(), creatorDefaults: true }));
@@ -5599,12 +5768,8 @@
             saveAll(true);
             renderUI();
             renderDashboard();
-            await pushToCloud();
-          } else if (localStorage.getItem(STORAGE_KEY_SETUP)) {
-            await pushToCloud();
           }
-          cloudStatusText = '☁️ Sincronizado';
-          updateCloudUI();
+          await pushToCloud();
           return true;
         } catch (e) {
           cloudStatusText = '📴 Offline';
@@ -5617,29 +5782,33 @@
         const cfg = getSbConfig();
         if (!cfg.ready || !authSession || !authSession.user) return false;
         if (!(await sbRefreshIfNeeded())) return false;
-        cloudStatusText = '☁️ Salvando...';
-        updateCloudUI();
-        const baseBody = {
-          user_id: authSession.user.id,
-          profile: userProfile,
-          parameters: mealParams,
-          basal: basalConfig,
-          custom_foods: customFoods,
-          records,
-          updated_at: new Date().toISOString()
-        };
-        const fullBody = { ...baseBody, pen_stock: penStock, lab_exams: labExams };
-        const postOpts = (body) => ({
-          method: 'POST',
-          headers: {
-            apikey: cfg.anonKey,
-            Authorization: `Bearer ${authSession.access_token}`,
-            'Content-Type': 'application/json',
-            Prefer: 'resolution=merge-duplicates'
-          },
-          body: JSON.stringify(body)
-        });
         try {
+          const rpcRes = await syncEntriesRpc();
+          if (rpcRes === 'ok') return true;
+          if (rpcRes === 'pending') return false;
+          // Fallback para dm1_profiles (usado antes da migração 04-sincronizacao.sql ou para salvar perfil/parâmetros)
+          cloudStatusText = '☁️ Salvando...';
+          updateCloudUI();
+          const baseBody = {
+            user_id: authSession.user.id,
+            profile: userProfile,
+            parameters: mealParams,
+            basal: basalConfig,
+            custom_foods: customFoods,
+            records,
+            updated_at: new Date().toISOString()
+          };
+          const fullBody = { ...baseBody, pen_stock: penStock, lab_exams: labExams };
+          const postOpts = (body) => ({
+            method: 'POST',
+            headers: {
+              apikey: cfg.anonKey,
+              Authorization: `Bearer ${authSession.access_token}`,
+              'Content-Type': 'application/json',
+              Prefer: 'resolution=merge-duplicates'
+            },
+            body: JSON.stringify(body)
+          });
           let r = await fetch(`${cfg.url}/rest/v1/dm1_profiles`, postOpts(fullBody));
           if (r.status === 400) {
             r = await fetch(`${cfg.url}/rest/v1/dm1_profiles`, postOpts(baseBody));
@@ -5649,7 +5818,7 @@
           updateCloudUI();
           return true;
         } catch (e) {
-          cloudStatusText = '📴 Offline';
+          cloudStatusText = 'Sincronização pendente neste aparelho';
           updateCloudUI();
           return false;
         }
