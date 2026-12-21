@@ -417,7 +417,7 @@
         <div>
           <div class="flex items-center gap-2">
             <h2 class="text-base font-bold tracking-tight">Piloto Automático DM1</h2>
-            <span class="font-mono text-[10px] font-semibold px-1.5 py-0.5 rounded-md bg-[var(--tint-pri)] text-[var(--link)] border border-[var(--border)]">v3.6-beta</span>
+            <span class="font-mono text-[10px] font-semibold px-1.5 py-0.5 rounded-md bg-[var(--tint-pri)] text-[var(--link)] border border-[var(--border)]">v4.0</span>
           </div>
           <p class="text-xs text-[var(--muted-foreground)]">Entre para sincronizar seus dados entre celular e PC</p>
         </div>
@@ -4663,7 +4663,7 @@
     }`;
         const twUrl = location.protocol.startsWith('http')
           ? new URL('tailwind.min.js', location.href).href
-          : 'https://arrudrs.github.io/Dm1/dm1/tailwind.min.js';
+          : 'https://arrudrs.github.io/Dm1/tailwind.min.js';
         const rawHtml = '<!DOCTYPE html>\n' + document.documentElement.outerHTML
           .replace('<style>', '<style>' + standaloneTokens)
           .replace('src="tailwind.min.js"', `src="${twUrl}"`);
@@ -5492,7 +5492,12 @@
         updateCloudUI();
       }
       function getSbConfig() {
-        return { url: '', anonKey: '', ready: false };
+        const w = window.PILOTO_SUPABASE || {};
+        let ls = {};
+        try { ls = JSON.parse(localStorage.getItem(STORAGE_KEY_SB_CFG) || '{}'); } catch (e) {}
+        const url = String(ls.url || w.url || '').trim().replace(/\/+$/, '');
+        const anonKey = String(ls.anonKey || w.anonKey || '').trim();
+        return { url, anonKey, ready: Boolean(url && anonKey) };
       }
 
       const authScreen = document.getElementById('auth-screen');
