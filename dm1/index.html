@@ -958,55 +958,85 @@
           </div>
         </div>
 
-        <section id="register-review" aria-labelledby="register-title" class="surface-well p-3 sm:p-4 space-y-3">
-          <div class="flex items-center justify-between flex-wrap gap-2">
-            <h3 id="register-title" tabindex="-1" class="text-sm font-bold">Revisar registro</h3>
-            <a href="#in-glicemia" id="edit-register-values" class="text-xs font-semibold text-[var(--link)] underline">Editar valores</a>
+        <section id="register-review" aria-labelledby="register-title" class="rounded-2xl bg-[var(--card-elev)] border border-[var(--border)] p-4 sm:p-5 space-y-4">
+          <div class="flex items-center justify-between gap-2 pb-3 border-b border-[var(--border)]">
+            <div class="min-w-0">
+              <h3 id="register-title" tabindex="-1" class="text-sm font-bold tracking-tight text-[var(--foreground)]">Revisar registro</h3>
+              <p class="text-[11px] text-[var(--muted-foreground)]">Confira os valores antes de salvar no diário</p>
+            </div>
+            <a href="#in-glicemia" id="edit-register-values" class="tap-btn inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)] text-[11px] font-semibold text-[var(--link)] hover:border-[var(--primary)] whitespace-nowrap">
+              ✎ Editar valores
+            </a>
           </div>
-          <dl class="grid grid-cols-3 gap-2 text-xs">
-            <div><dt class="text-[var(--muted-foreground)]">Glicemia</dt><dd id="review-glicemia" class="font-semibold"></dd></div>
-            <div><dt class="text-[var(--muted-foreground)]">Carboidratos</dt><dd id="review-carbs" class="font-semibold"></dd></div>
-            <div><dt class="text-[var(--muted-foreground)]">Dose sugerida</dt><dd id="review-suggested" class="font-semibold"></dd></div>
+
+          <dl class="grid grid-cols-3 gap-1.5 sm:gap-2.5 text-xs">
+            <div class="min-w-0 rounded-xl bg-[var(--card)] border border-[var(--border)] px-2 sm:px-3 py-2 sm:py-2.5 text-center sm:text-left">
+              <dt class="text-[9px] sm:text-[10px] uppercase tracking-normal sm:tracking-wider font-semibold text-[var(--muted-foreground)] truncate">Glicemia</dt>
+              <dd id="review-glicemia" class="mt-0.5 text-xs sm:text-sm font-mono font-bold tabular text-[var(--foreground)] whitespace-nowrap"></dd>
+            </div>
+            <div class="min-w-0 rounded-xl bg-[var(--card)] border border-[var(--border)] px-2 sm:px-3 py-2 sm:py-2.5 text-center sm:text-left">
+              <dt class="text-[9px] sm:text-[10px] uppercase tracking-normal sm:tracking-wider font-semibold text-[var(--muted-foreground)] truncate"><span class="sm:hidden">Carbos</span><span class="hidden sm:inline">Carboidratos</span></dt>
+              <dd id="review-carbs" class="mt-0.5 text-xs sm:text-sm font-mono font-bold tabular text-[var(--foreground)] whitespace-nowrap"></dd>
+            </div>
+            <div class="min-w-0 rounded-xl bg-[var(--tint-pri)] border border-[var(--primary)] px-2 sm:px-3 py-2 sm:py-2.5 text-center sm:text-left">
+              <dt class="text-[9px] sm:text-[10px] uppercase tracking-normal sm:tracking-wider font-semibold text-[var(--link)] truncate">Sugerida</dt>
+              <dd id="review-suggested" class="mt-0.5 text-xs sm:text-sm font-mono font-extrabold tabular text-[var(--link)] whitespace-nowrap"></dd>
+            </div>
           </dl>
-          <div id="register-fields" class="grid grid-cols-2 gap-2">
-            <div class="min-w-0">
-              <label for="in-applied-dose" class="mb-1 block text-xs font-semibold">Dose aplicada (U)</label>
-              <input id="in-applied-dose" type="number" inputmode="numeric" min="0" max="100" step="1" value="6" aria-describedby="applied-dose-help in-applied-dose-error" class="w-full min-h-[44px] surface-well px-2 text-base font-semibold" />
-              <p id="applied-dose-help" class="mt-1 text-xs text-[var(--muted-foreground)]">Valor salvo no diário.</p>
-              <button id="use-suggested-dose" type="button" class="hidden mt-1 min-h-[44px] text-left text-xs font-semibold text-[var(--link)] underline">Preencher com a sugestão</button>
-              <p id="in-applied-dose-error" class="hidden mt-1 text-xs font-semibold text-[var(--error)]" role="alert"></p>
+
+          <div id="register-fields" class="grid grid-cols-2 gap-3">
+            <div class="min-w-0 space-y-1.5">
+              <label for="in-applied-dose" class="block text-xs font-semibold text-[var(--foreground)]">Dose aplicada (U)</label>
+              <input id="in-applied-dose" type="number" inputmode="numeric" min="0" max="100" step="1" value="6" aria-describedby="applied-dose-help in-applied-dose-error" class="w-full min-h-[48px] rounded-xl bg-[var(--card)] border border-[var(--border)] px-3.5 text-base font-mono font-bold tabular text-[var(--foreground)] focus:outline-none focus:border-[var(--primary)] focus:ring-2 focus:ring-[var(--tint-pri)] transition" />
+              <p id="applied-dose-help" class="text-[11px] leading-snug text-[var(--muted-foreground)]">Valor salvo no diário.</p>
+              <button id="use-suggested-dose" type="button" class="hidden min-h-[44px] text-left text-xs font-semibold text-[var(--link)] hover:underline">Usar valor sugerido</button>
+              <p id="in-applied-dose-error" class="hidden text-xs font-semibold text-[var(--error)]" role="alert"></p>
             </div>
-            <div class="min-w-0">
-              <label for="sel-injection-site" class="mb-1 block text-xs font-semibold">Local da aplicação</label>
-              <select id="sel-injection-site" class="w-full min-w-0 min-h-[44px] surface-well px-2 text-base">
-              <option value="Abdômen Esq.">📍 Abdômen Esq.</option>
-              <option value="Abdômen Dir.">📍 Abdômen Dir.</option>
-              <option value="Coxa Esq.">📍 Coxa Esq.</option>
-              <option value="Coxa Dir.">📍 Coxa Dir.</option>
-              <option value="Braço Esq.">📍 Braço Esq.</option>
-              <option value="Braço Dir.">📍 Braço Dir.</option>
-              <option value="Nádega Esq.">📍 Nádega Esq.</option>
-              <option value="Nádega Dir.">📍 Nádega Dir.</option>
-            </select>
+            <div class="min-w-0 space-y-1.5">
+              <label for="sel-injection-site" class="block text-xs font-semibold text-[var(--foreground)]">Local da aplicação</label>
+              <select id="sel-injection-site" class="w-full min-w-0 min-h-[48px] rounded-xl bg-[var(--card)] border border-[var(--border)] px-3 text-sm font-medium text-[var(--foreground)] focus:outline-none focus:border-[var(--primary)] focus:ring-2 focus:ring-[var(--tint-pri)] transition">
+                <option value="Abdômen Esq.">📍 Abdômen Esq.</option>
+                <option value="Abdômen Dir.">📍 Abdômen Dir.</option>
+                <option value="Coxa Esq.">📍 Coxa Esq.</option>
+                <option value="Coxa Dir.">📍 Coxa Dir.</option>
+                <option value="Braço Esq.">📍 Braço Esq.</option>
+                <option value="Braço Dir.">📍 Braço Dir.</option>
+                <option value="Nádega Esq.">📍 Nádega Esq.</option>
+                <option value="Nádega Dir.">📍 Nádega Dir.</option>
+              </select>
+              <p class="text-[11px] leading-snug text-[var(--muted-foreground)]">Alterne o local para evitar lipo-hipertrofia.</p>
             </div>
           </div>
-          <details id="site-map">
-            <summary class="inline-flex min-h-[44px] cursor-pointer items-center text-xs font-semibold text-[var(--link)]">Mapa de locais e rodízio</summary>
-            <div class="surface-well space-y-3 p-3">
-              <p id="site-map-selection" class="text-sm font-semibold" role="status"></p>
-              <p id="site-map-last" class="text-xs text-[var(--muted-foreground)]"></p>
-              <div id="site-map-groups" class="space-y-3"></div>
-            </div>
-          </details>
-          <details id="register-note">
-            <summary class="inline-flex min-h-[44px] cursor-pointer items-center text-xs font-semibold text-[var(--link)]">+ Adicionar nota</summary>
-            <label for="in-notes" class="sr-only">Nota opcional</label>
-            <input id="in-notes" type="text" placeholder="Nota opcional" class="w-full min-h-[44px] surface-well px-3 text-base" />
-          </details>
-          <p class="text-xs text-[var(--muted-foreground)]">Data e hora do dispositivo.</p>
-          <div id="register-button-area">
-            <button id="btn-save-log" type="button" class="w-full tap-btn py-2.5 px-4 bg-[var(--primary)] text-[var(--primary-foreground)] font-bold text-xs uppercase tracking-wider shadow-sm hover:opacity-95">
-              <span id="save-log-label">✓ Registrar</span>
+
+          <div class="flex flex-wrap gap-2 pt-1">
+            <details id="site-map" class="group open:w-full">
+              <summary class="tap-btn inline-flex min-h-[40px] cursor-pointer items-center gap-1.5 rounded-xl bg-[var(--card)] border border-[var(--border)] px-3 py-1.5 text-xs font-semibold text-[var(--foreground)] hover:border-[var(--primary)] transition select-none">
+                <span>🗺</span>
+                <span>Mapa de locais e rodízio</span>
+              </summary>
+              <div class="mt-2 rounded-xl bg-[var(--card)] border border-[var(--border)] space-y-3 p-3.5">
+                <p id="site-map-selection" class="text-sm font-semibold" role="status"></p>
+                <p id="site-map-last" class="text-xs text-[var(--muted-foreground)]"></p>
+                <div id="site-map-groups" class="space-y-3"></div>
+              </div>
+            </details>
+
+            <details id="register-note" class="group open:w-full">
+              <summary class="tap-btn inline-flex min-h-[40px] cursor-pointer items-center gap-1.5 rounded-xl bg-[var(--card)] border border-[var(--border)] px-3 py-1.5 text-xs font-semibold text-[var(--foreground)] hover:border-[var(--primary)] transition select-none">
+                <span>📝</span>
+                <span>+ Adicionar nota</span>
+              </summary>
+              <div class="mt-2">
+                <label for="in-notes" class="sr-only">Nota opcional</label>
+                <input id="in-notes" type="text" placeholder="Ex.: comi sobremesa, caminhei depois..." class="w-full min-h-[44px] rounded-xl bg-[var(--card)] border border-[var(--border)] px-3.5 text-sm text-[var(--foreground)] focus:outline-none focus:border-[var(--primary)] focus:ring-2 focus:ring-[var(--tint-pri)] transition" />
+              </div>
+            </details>
+          </div>
+
+          <div id="register-button-area" class="pt-3 border-t border-[var(--border)] space-y-2">
+            <p class="text-[11px] text-[var(--muted-foreground)] text-center sm:text-left">🕒 Salvo com a data e hora do dispositivo.</p>
+            <button id="btn-save-log" type="button" class="w-full tap-btn min-h-[48px] py-3 px-4 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] font-bold text-sm tracking-tight shadow-md hover:opacity-95 transition">
+              <span id="save-log-label">✓ Registrar aplicação</span>
             </button>
           </div>
           <span id="save-log-status" class="sr-only" role="status"></span>
