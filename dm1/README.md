@@ -1,44 +1,20 @@
-<p align="center">
-  <img src="./logobranca.png" alt="Logomarca Piloto Automático DM1" width="220" />
-</p>
+# Piloto Automático DM1 (v4.0)
 
-# 🩸 Piloto Automático DM1
+Aplicativo **100% determinístico** (zero IA nos cálculos de insulina), gratuito e *offline-first* para pessoas com **Diabetes Mellitus Tipo 1 (DM1)** que utilizam **canetas de 1 U** e esquema basal em 2 doses diárias.
 
-**Abrir o app:** [https://arrudrs.github.io/Dm1/](https://arrudrs.github.io/Dm1/dm1/)
+## Principais Recursos (v4.0)
+- **Motor Clínico Determinístico (Caneta 1 U):** Bolus de alimentação + correção, correção negativa reversa, curva IOB cúbica de Walsh vs. Linear, trava de hipoglicemia (`< 70 mg/dL` com Regra dos 15), trava Anti-Hipo 4h e Modo Resgate (`⚡ Só Correção 0g`).
+- **4 Períodos + Relógio Automático + Lanches:** `Café`, `Almoço`, `Jantar` e `🌙 Madrugada` detectados automaticamente pela hora do aparelho, com subcategoria `🍽 Refeição` / `🍪 Lanche`.
+- **Basal & Saldo de Canetas:** Controle de 2 doses diárias de basal e acompanhamento de unidades restantes nas canetas rápida e basal.
+- **Histórico, Resumo Semanal & Exames Laboratoriais:** Diário completo, gráficos de evolução, registro de exames (HbA1c, jejum, etc.), relatório médico imprimível em PDF, backup JSON v4 e exportação/importação CSV.
+- **Nuvem Supabase (Opcional) & Clube DM1:** Login/cadastro opcional com sincronização via RLS (`dm1_profiles`) e área **Clube DM1** gerenciada pelo **Painel Exclusivo do Criador** (`pablo.dyego1@gmail.com`).
+- **Multiplataforma:** Web, **PWA instalável offline** (`manifest.webmanifest` + `sw.js` + `pwa.js`) e **APK nativo Android** (`Piloto_Automatico_DM1.apk`).
 
-Calculadora **determinística** (sem IA nos cálculos) para Diabetes Tipo 1 com **caneta de 1 U** (só unidades inteiras).
+## Testes Automatizados
+Execute a bateria de 5 suítes (Clínico, Fluxos DM1 4.0, Segurança/Supabase, PWA/Offline/Responsivo e Binário APK):
 
-## O que ele faz
-- **1. Calcular Dose** — comida + correção da glicemia − insulina ativa → dose arredondada para a caneta de 1 U, com travas de segurança contra hipoglicemia.
-- **2. Minha Basal** — controle das 2 doses diárias (10:00 e 22:00), validade e saldo da caneta, rodízio de locais de aplicação.
-- **3. Dashboard & Histórico** — Tempo no Alvo (70–180), média, HbA1c estimada, variabilidade, gráfico da glicemia, avaliador de RCI/FS por refeição, diário editável e exportação (CSV/JSON).
+```bash
+python3 tests/run_test_suite.py
+```
 
-## Instalar no celular
-- **Android (Chrome):** abra o link → **⋮ → Instalar app / Adicionar à tela inicial**.
-- **iPhone (Safari):** abra o link → **Compartilhar → Adicionar à Tela de Início**.
-
-Depois da primeira abertura, o app funciona **sem internet**.
-
-## Privacidade
-Nenhum dado sai do aparelho. Glicemias, doses e diário ficam salvos só no navegador (`localStorage`). Faça backup pelo botão **Exportar (JSON)**.
-
-## Arquivos
-| Arquivo | Função |
-|---|---|
-| `index.html` | O app completo |
-| `tailwind.min.js` | Estilos (hospedado aqui para funcionar offline) |
-| `manifest.webmanifest` + `icon-*.png` | Instalação na tela inicial |
-| `sw.js` | Funcionamento offline |
-
-## Backup e troca de celular
-- **💾 Fazer Backup** (aba Dashboard) salva tudo num arquivo `.json`. Guarde no Drive ou e-mail.
-- **📂 Restaurar Backup** recupera tudo num aparelho novo (também aparece na tela de boas-vindas).
-- O app avisa se ficar mais de 2 semanas sem backup.
-
-## Relatório para consulta
-**🖨 Relatório PDF** gera um resumo dos últimos 30 dias (indicadores, gráfico, parâmetros e diário). Para PDF, escolha "Salvar como PDF" na janela de impressão.
-
-## Atualizar o app
-Envie o novo `index.html` em **Add file → Upload files**. Quem já usa o app vê o aviso **"Nova versão disponível → Atualizar agora"** sozinho, sem precisar mexer no `sw.js`.
-
-> ⚠️ **Aviso:** ferramenta de apoio pessoal. Os parâmetros (RCI, FS, alvo, basal) devem ser definidos com sua equipe médica. Não substitui orientação profissional.
+> **Aviso Clínico:** Ferramenta educativa e de apoio organizacional baseada exclusivamente nos parâmetros prescritos pelo seu endocrinologista. Não substitui acompanhamento médico.

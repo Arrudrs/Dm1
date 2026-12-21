@@ -1,16 +1,60 @@
 {
+  "id": "./",
   "name": "Piloto Automático DM1",
   "short_name": "Piloto DM1",
-  "description": "Calculadora determinística de insulina (caneta 1 U), basal, dashboard e diário. Funciona offline.",
+  "description": "Sistema determinístico para Diabetes Tipo 1 (caneta de 1 U): calculadora de bolus, modo resgate, basal, saldo de canetas, exames, diário e sincronização em nuvem.",
   "lang": "pt-BR",
-  "start_url": "./",
+  "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#0f172a",
+  "background_color": "#0d1117",
   "theme_color": "#0969da",
+  "categories": ["health", "medical", "utilities"],
   "icons": [
-    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
-    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-maskable-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Calcular dose",
+      "short_name": "Calcular",
+      "url": "./index.html#calc",
+      "icons": [{ "src": "icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Basal e canetas",
+      "short_name": "Basal",
+      "url": "./index.html#basal",
+      "icons": [{ "src": "icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Histórico e exames",
+      "short_name": "Histórico",
+      "url": "./index.html#dash",
+      "icons": [{ "src": "icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    }
   ]
 }

@@ -1,89 +1,79 @@
-// Service worker do Piloto Automático DM1
-// - Abre instantaneamente e funciona 100% offline (usa a cópia salva no aparelho).
-// - Em segundo plano, busca a versão mais nova no site. Se mudou, avisa o app
-//   ("Nova versão disponível") e a próxima abertura já usa a versão nova.
-const CACHE = 'piloto-dm1-v3';
-const ARQUIVOS = [
-  './',
-  './index.html',
-  './tailwind.min.js',
-  './supabase-config.js',
-  './manifest.webmanifest',
-  './icon-192.png',
-  './icon-512.png',
-  './apple-touch-icon.png'
-];
+const PREFIX = 'piloto-dm1:';
+const CACHE = PREFIX + 'v4.0';
+const CORE = [
+  'index.html',
+  'pwa.js',
+  'tailwind.min.js',
+  'supabase-config.js',
+  'manifest.webmanifest',
+  'icon-192.png',
+  'icon-512.png',
+  'icon-maskable-192.png',
+  'icon-maskable-512.png',
+  'apple-touch-icon.png',
+  'logo.png',
+  'logobranca.png',
+  '3.png',
+  'clube-fotos.png'
+].map(file => new URL(file, self.registration.scope).href);
 
-self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ARQUIVOS)).then(() => self.skipWaiting()));
+const staticUrls = new Set(CORE);
+const homeUrl = new URL('index.html', self.registration.scope).href;
+
+self.addEventListener('install', event => {
+  event.waitUntil((async () => {
+    const cache = await caches.open(CACHE);
+    await cache.addAll(CORE.map(url => new Request(url, { cache: 'reload' })));
+    await self.skipWaiting();
+  })());
 });
 
-self.addEventListener('activate', (e) => {
-  e.waitUntil(
-    caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
-      .then(() => self.clients.claim())
-  );
+self.addEventListener('activate', event => {
+  event.waitUntil((async () => {
+    const keys = await caches.keys();
+    const oldKeys = keys.filter(k => (k.startsWith(PREFIX) || k.startsWith('piloto-dm1-')) && k !== CACHE);
+    await Promise.all(oldKeys.map(k => caches.delete(k)));
+    await self.clients.claim();
+    if (oldKeys.length) {
+      const windows = await self.clients.matchAll({ type: 'window' });
+      for (const win of windows) win.postMessage({ type: 'UPDATE_AVAILABLE', version: 'v4.0' });
+    }
+  })());
 });
 
-function versao(resp) {
-  if (!resp) return '';
-  return resp.headers.get('etag') || resp.headers.get('last-modified') || resp.headers.get('content-length') || '';
-}
-
-// Qual versão cada aba aberta recebeu, e qual é a mais nova salva.
-const servido = new Map();
-let atual = '';
-
-function desatualizado(id) {
-  const v = servido.get(id);
-  return !!(v && atual && v !== atual);
-}
-
-async function avisarClientes() {
-  const lista = await self.clients.matchAll({ type: 'window' });
-  lista.forEach((c) => { if (desatualizado(c.id)) c.postMessage('UPDATE_AVAILABLE'); });
-}
-
-self.addEventListener('message', (e) => {
-  if (e.data === 'CHECK_UPDATE' && e.source && desatualizado(e.source.id)) e.source.postMessage('UPDATE_AVAILABLE');
+self.addEventListener('message', event => {
+  if (event.data === 'SKIP_WAITING') self.skipWaiting();
 });
 
-self.addEventListener('fetch', (e) => {
-  const req = e.request;
+self.addEventListener('fetch', event => {
+  const req = event.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
-  if (url.origin !== location.origin) return; // deixa outros sites passarem direto
+  if (url.origin !== self.location.origin) return;
+  if (url.pathname.endsWith('.apk') || url.pathname.endsWith('.zip')) return;
 
-  const ehPagina = req.mode === 'navigate' || url.pathname.endsWith('/') || url.pathname.endsWith('/index.html');
-  const chave = ehPagina ? './index.html' : req;
+  url.search = '';
+  url.hash = '';
+  const key = (url.href === self.registration.scope || url.pathname.endsWith('/')) ? homeUrl : url.href;
+  if (!staticUrls.has(key)) return;
 
-  e.respondWith((async () => {
+  event.respondWith((async () => {
     const cache = await caches.open(CACHE);
-    const salvo = await cache.match(chave, { ignoreSearch: true });
-    const cid = e.resultingClientId || e.clientId;
-
-    const daRede = fetch(req, { cache: 'no-cache' }).then(async (resp) => {
-      if (resp && resp.ok) {
-        await cache.put(chave, resp.clone());
-        if (ehPagina) {
-          atual = versao(resp);
-          if (!salvo && cid) servido.set(cid, atual);
-          await avisarClientes();
+    const cached = await cache.match(key);
+    if (req.mode === 'navigate' || key === homeUrl) {
+      try {
+        const res = await fetch(req, { signal: AbortSignal.timeout(3500) });
+        if (res.ok) {
+          await cache.put(key, res.clone());
+          return res;
         }
+        return cached || res;
+      } catch {
+        if (cached) return cached;
+        return new Response('Offline — recarregue quando houver conexão.', { status: 503, headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
       }
-      return resp;
-    }).catch(() => null);
-
-    if (salvo) {
-      if (ehPagina && cid) {
-        servido.set(cid, versao(salvo));
-        if (!atual) atual = versao(salvo);
-      }
-      e.waitUntil(daRede); // atualiza em segundo plano
-      return salvo;
     }
-    const resp = await daRede;
-    return resp || (await cache.match('./index.html')) || new Response('Sem conexão', { status: 503 });
+    if (cached) return cached;
+    return fetch(req);
   })());
 });

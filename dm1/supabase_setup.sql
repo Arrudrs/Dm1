@@ -8,10 +8,15 @@ create table if not exists public.dm1_profiles (
   parameters jsonb not null default '{}'::jsonb,
   basal jsonb not null default '{}'::jsonb,
   pen_stock jsonb not null default '{}'::jsonb,
+  lab_exams jsonb not null default '[]'::jsonb,
   custom_foods jsonb not null default '[]'::jsonb,
   records jsonb not null default '[]'::jsonb,
   updated_at timestamptz not null default now()
 );
+
+-- Migração segura para bancos já existentes da v3.x -> v4.0
+alter table public.dm1_profiles add column if not exists pen_stock jsonb not null default '{}'::jsonb;
+alter table public.dm1_profiles add column if not exists lab_exams jsonb not null default '[]'::jsonb;
 
 alter table public.dm1_profiles enable row level security;
 
@@ -52,24 +57,21 @@ alter table public.dm1_affiliates enable row level security;
 drop policy if exists "Todos leem afiliados ativos ou criador le todos" on public.dm1_affiliates;
 create policy "Todos leem afiliados ativos ou criador le todos"
   on public.dm1_affiliates for select
-  using (
-    active = true
-    or lower(coalesce(auth.jwt() ->> 'email', '')) = 'pablo.dyego1@gmail.com'
-  );
+  using (active = true or lower(coalesce(auth.jwt() ->> 'email', '')) = 'pablo.dyego1@gmail.com');
 
-drop policy if exists "Apenas criador insere afiliados" on public.dm1_affiliates;
-create policy "Apenas criador insere afiliados"
+drop policy if exists "Somente criador insere afiliados" on public.dm1_affiliates;
+create policy "Somente criador insere afiliados"
   on public.dm1_affiliates for insert
   with check (lower(coalesce(auth.jwt() ->> 'email', '')) = 'pablo.dyego1@gmail.com');
 
-drop policy if exists "Apenas criador atualiza afiliados" on public.dm1_affiliates;
-create policy "Apenas criador atualiza afiliados"
+drop policy if exists "Somente criador edita afiliados" on public.dm1_affiliates;
+create policy "Somente criador edita afiliados"
   on public.dm1_affiliates for update
   using (lower(coalesce(auth.jwt() ->> 'email', '')) = 'pablo.dyego1@gmail.com')
   with check (lower(coalesce(auth.jwt() ->> 'email', '')) = 'pablo.dyego1@gmail.com');
 
-drop policy if exists "Apenas criador remove afiliados" on public.dm1_affiliates;
-create policy "Apenas criador remove afiliados"
+drop policy if exists "Somente criador exclui afiliados" on public.dm1_affiliates;
+create policy "Somente criador exclui afiliados"
   on public.dm1_affiliates for delete
   using (lower(coalesce(auth.jwt() ->> 'email', '')) = 'pablo.dyego1@gmail.com');
 
