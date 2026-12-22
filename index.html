@@ -2100,3 +2100,31 @@
   </script>
 </body>
 </html>
+
+<script>
+  const MUSE_PROXY_URL = "https://dm1-muse.vjoaovictor004.workers.dev";
+
+  async function perguntarAoMuse(perguntaUsuario) {
+    try {
+      const response = await fetch(MUSE_PROXY_URL, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({ prompt: perguntaUsuario })
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        console.error("Erro do proxy:", data);
+        return `Erro ao consultar o assistente (${response.status}).`;
+      }
+
+      return data.reply;
+    } catch (erro) {
+      console.error("Falha de conexão:", erro);
+      return "Não foi possível conectar ao assistente. Verifique sua internet.";
+    }
+  }
+</script>
