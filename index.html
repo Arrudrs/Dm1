@@ -2099,6 +2099,124 @@
     })();
   </script>
 </body>
+  <!-- Biblioteca leve para renderizar Markdown (negrito, títulos, listas, tabelas) -->
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+
+  <style>
+    .dm1-md h1, .dm1-md h2, .dm1-md h3 {
+      margin: 10px 0 4px 0;
+      font-size: 14px;
+      color: #0f172a;
+    }
+    .dm1-md p { margin: 4px 0; line-height: 1.45; }
+    .dm1-md ul, .dm1-md ol { margin: 4px 0 4px 18px; padding: 0; }
+    .dm1-md li { margin-bottom: 3px; }
+    .dm1-md table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 6px 0;
+      font-size: 12px;
+    }
+    .dm1-md th, .dm1-md td {
+      border: 1px solid #cbd5e1;
+      padding: 4px 6px;
+      text-align: left;
+    }
+    .dm1-md th { background: #e2e8f0; font-weight: 600; }
+    .dm1-md strong { font-weight: 600; color: #0f172a; }
+  </style>
+
+  <!-- Botão e janela flutuante do Assistente DM1 -->
+  <button id="dm1-chat-btn" onclick="toggleDm1Chat()" style="position:fixed;bottom:20px;right:20px;z-index:9999;background:#0f172a;color:#fff;border:none;border-radius:50px;padding:12px 18px;font-weight:600;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.25);">
+    Tirar dúvida (IA)
+  </button>
+
+  <div id="dm1-chat-box" style="display:none;position:fixed;bottom:76px;right:20px;width:360px;max-width:92vw;background:#fff;border:1px solid #cbd5e1;border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.2);z-index:9999;font-family:sans-serif;overflow:hidden;">
+    <div style="background:#0f172a;color:#fff;padding:10px 14px;font-weight:600;display:flex;justify-content:space-between;align-items:center;">
+      <span>Assistente Educacional DM1</span>
+      <span onclick="toggleDm1Chat()" style="cursor:pointer;font-size:18px;">&times;</span>
+    </div>
+    <div id="dm1-chat-msgs" style="height:300px;overflow-y:auto;padding:10px;font-size:13px;color:#1e293b;display:flex;flex-direction:column;gap:8px;">
+      <div style="background:#f1f5f9;padding:8px 10px;border-radius:8px;">
+        Olá! Posso tirar dúvidas educativas sobre DM1 e exames. Não faço cálculos de dose de insulina.
+      </div>
+    </div>
+    <div style="display:flex;border-top:1px solid #e2e8f0;padding:8px;gap:6px;">
+      <input id="dm1-chat-input" type="text" placeholder="Digite sua dúvida..." style="flex:1;padding:8px;border:1px solid #cbd5e1;border-radius:6px;font-size:13px;" onkeydown="if(event.key==='Enter')enviarPerguntaDm1()" />
+      <button onclick="enviarPerguntaDm1()" style="background:#2563eb;color:#fff;border:none;border-radius:6px;padding:0 12px;cursor:pointer;font-weight:600;">Enviar</button>
+    </div>
+  </div>
+
+  <script>
+    const AI_PROXY_URL = "https://muddy-mud-a76a.vjoaovictor004.workers.dev";
+
+    async function perguntarAoAssistente(perguntaUsuario) {
+      try {
+        const response = await fetch(AI_PROXY_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ prompt: perguntaUsuario })
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+          console.error("Erro do proxy:", data);
+          return `Erro ao consultar o assistente (${response.status}).`;
+        }
+
+        return data.reply;
+      } catch (erro) {
+        console.error("Falha de conexão:", erro);
+        return "Não foi possível conectar ao assistente. Verifique sua internet.";
+      }
+    }
+
+    function toggleDm1Chat() {
+      const box = document.getElementById("dm1-chat-box");
+      box.style.display = box.style.display === "none" ? "block" : "none";
+    }
+
+    function escaparHtml(texto) {
+      return texto
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+    }
+
+    async function enviarPerguntaDm1() {
+      const input = document.getElementById("dm1-chat-input");
+      const msgs = document.getElementById("dm1-chat-msgs");
+      const texto = input.value.trim();
+      if (!texto) return;
+
+      const userDiv = document.createElement("div");
+      userDiv.style.cssText = "align-self:flex-end;background:#2563eb;color:#fff;padding:8px 10px;border-radius:8px;max-width:85%;";
+      userDiv.textContent = texto;
+      msgs.appendChild(userDiv);
+
+      input.value = "";
+      msgs.scrollTop = msgs.scrollHeight;
+
+      const loadDiv = document.createElement("div");
+      loadDiv.style.cssText = "background:#f1f5f9;padding:8px 10px;border-radius:8px;font-style:italic;color:#64748b;";
+      loadDiv.textContent = "Pensando...";
+      msgs.appendChild(loadDiv);
+      msgs.scrollTop = msgs.scrollHeight;
+
+      const resposta = await perguntarAoAssistente(texto);
+
+      const htmlResposta = (typeof marked !== "undefined")
+        ? marked.parse(resposta)
+        : escaparHtml(resposta).replace(/\n/g, "<br>");
+
+      loadDiv.style.cssText = "background:#f1f5f9;padding:8px 10px;border-radius:8px;max-width:95%;overflow-x:auto;";
+      loadDiv.className = "dm1-md";
+      loadDiv.innerHTML = htmlResposta;
+      msgs.scrollTop = msgs.scrollHeight;
+    }
+  </script>
+</body>
 </html>
 
 <script>
