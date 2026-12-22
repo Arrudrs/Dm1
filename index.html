@@ -2102,15 +2102,13 @@
 </html>
 
 <script>
-  const MUSE_PROXY_URL = "https://dm1-muse.vjoaovictor004.workers.dev";
+  const AI_PROXY_URL = "https://muddy-mud-a76a.vjoaovictor004.workers.dev";
 
-  async function perguntarAoMuse(perguntaUsuario) {
+  async function perguntarAoAssistente(perguntaUsuario) {
     try {
-      const response = await fetch(MUSE_PROXY_URL, {
+      const response = await fetch(AI_PROXY_URL, {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json"
-        },
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ prompt: perguntaUsuario })
       });
 
