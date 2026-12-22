@@ -6348,6 +6348,7 @@
   }
 </script>
 </body>
+ <script src="pwa.js" defer></script>
   <!-- Biblioteca leve para renderizar Markdown (negrito, títulos, listas, tabelas) -->
   <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
 
@@ -6376,7 +6377,7 @@
   </style>
 
   <!-- Botão e janela flutuante do Assistente DM1 -->
-  <button id="dm1-chat-btn" onclick="toggleDm1Chat()" style="position:fixed;bottom:20px;right:20px;z-index:9999;background:#0f172a;color:#fff;border:none;border-radius:50px;padding:12px 18px;font-weight:600;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.25);">
+  <button id="dm1-chat-btn" type="button" onclick="toggleDm1Chat()" style="position:fixed;bottom:20px;right:20px;z-index:9999;background:#0f172a;color:#fff;border:none;border-radius:50px;padding:12px 18px;font-weight:600;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.25);">
     Tirar dúvida (IA)
   </button>
 
@@ -6392,7 +6393,7 @@
     </div>
     <div style="display:flex;border-top:1px solid #e2e8f0;padding:8px;gap:6px;">
       <input id="dm1-chat-input" type="text" placeholder="Digite sua dúvida..." style="flex:1;padding:8px;border:1px solid #cbd5e1;border-radius:6px;font-size:13px;" onkeydown="if(event.key==='Enter')enviarPerguntaDm1()" />
-      <button onclick="enviarPerguntaDm1()" style="background:#2563eb;color:#fff;border:none;border-radius:6px;padding:0 12px;cursor:pointer;font-weight:600;">Enviar</button>
+      <button type="button" onclick="enviarPerguntaDm1()" style="background:#2563eb;color:#fff;border:none;border-radius:6px;padding:0 12px;cursor:pointer;font-weight:600;">Enviar</button>
     </div>
   </div>
 
@@ -6427,7 +6428,7 @@
     }
 
     function escaparHtml(texto) {
-      return texto
+      return String(texto ?? "")
         .replace(/&/g, "&amp;")
         .replace(/</g, "&lt;")
         .replace(/>/g, "&gt;");
@@ -6466,8 +6467,4 @@
     }
   </script>
 </body>
-
 </html>
-
-
-
