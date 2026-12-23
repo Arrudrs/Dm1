@@ -1,9 +1,10 @@
 const PREFIX = 'piloto-dm1:';
-const CACHE = PREFIX + 'v4.0';
+const CACHE = PREFIX + 'v4.1';
 const CORE = [
   'index.html',
   'dm1-sync.js',
   'pwa.js',
+  'marked.min.js',
   'tailwind.min.js',
   'supabase-config.js',
   'manifest.webmanifest',

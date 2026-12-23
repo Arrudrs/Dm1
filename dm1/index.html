@@ -2,47 +2,170 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
-  <meta http-equiv="Content-Security-Policy" content="script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://muddy-mud-a76a.vjoaovictor004.workers.dev;">  <meta name="description" content="Sistema determinístico para Diabetes Tipo 1 com caneta de 1 U: calculadora de bolus, modo de resgate para glicemia fora de controle (Só Correção com trava anti-stacking) e assistente determinístico de ajuste de RCI, FS e Basal." />
+  <meta http-equiv="Content-Security-Policy" content="script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; connect-src 'self' http://localhost:* http://127.0.0.1:* https://strepagojzjilmpifeak.supabase.co https://*.supabase.co wss://*.supabase.co https://muddy-mud-a76a.vjoaovictor004.workers.dev" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Piloto Automático DM1 — Correção de Resgate & Diagnóstico de Parâmetros (Caneta 1 U)</title>
+  <meta name="description" content="Sistema determinístico para Diabetes Tipo 1 com caneta de 1 U: calculadora de bolus, modo de resgate para glicemia fora de controle (Só Correção com trava anti-stacking) e assistente determinístico de ajuste de RCI, FS e Basal." />
   <meta name="theme-color" content="#0969da" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="Piloto DM1" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" type="image/png" href="logo.png" media="(prefers-color-scheme: light)" />
+  <link rel="icon" type="image/png" href="logobranca.png" media="(prefers-color-scheme: dark)" />
   <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
   <link rel="apple-touch-icon" href="apple-touch-icon.png" />
   <meta property="og:title" content="Piloto Automático DM1" />
   <meta property="og:description" content="Calculadora determinística de insulina (caneta 1 U), basal, dashboard e diário. Funciona offline." />
   <meta property="og:image" content="https://arrudrs.github.io/Dm1/icon-512.png" />
   <meta property="og:url" content="https://arrudrs.github.io/Dm1/" />
+  <script>
+    (function () {
+      var saved = null;
+      try { saved = localStorage.getItem('piloto_dm1_theme_v1'); } catch (e) {}
+      var isDark = saved ? saved === 'dark' : !(window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches);
+      var root = document.documentElement;
+      root.classList.toggle('dark', isDark);
+      root.setAttribute('data-theme', isDark ? 'dark' : 'light');
+    })();
+  </script>
   <script src="tailwind.min.js"></script>
+  <script>
+    if (typeof tailwind !== 'undefined') {
+      tailwind.config = {
+        darkMode: 'class',
+        theme: {
+          extend: {
+            colors: {
+              dm1: {
+                bg: 'var(--dm1-bg)',
+                surface: 'var(--dm1-surface)',
+                muted: 'var(--dm1-surface-muted)',
+                border: 'var(--dm1-border)',
+                text: 'var(--dm1-text)',
+                subtext: 'var(--dm1-text-muted)',
+                accent: 'var(--dm1-accent)',
+                'accent-fg': 'var(--dm1-accent-fg)',
+                hypo: 'var(--dm1-hypo)',
+                target: 'var(--dm1-target)',
+                high: 'var(--dm1-high)',
+                severe: 'var(--dm1-severe)'
+              }
+            }
+          }
+        }
+      };
+    }
+  </script>
   <script src="supabase-config.js"></script>
   <script src="./dm1-sync.js"></script>
-  
+
   <style>
-    :root {
-      --background: #0d1117; --card: #161b22; --card-elev: #0d1117; --border: #30363d;
-      --foreground: #e6edf3; --muted-foreground: #8b949e;
-      --primary: #2f81f7; --primary-foreground: #ffffff;
-      --link: #58a6ff; --success: #3fb950; --warning: #d29922; --error: #f85149;
-      --tint-warn: rgba(210, 153, 34, 0.10); --tint-ok: rgba(63, 185, 80, 0.10);
-      --tint-err: rgba(248, 81, 73, 0.10); --tint-pri: rgba(47, 129, 247, 0.14);
+    :root, [data-theme="light"] {
+      /* 60-30-10 · Modo Claro (Diurno / Relatório) */
+      --dm1-bg: #f1f5f9;
+      --dm1-surface: #ffffff;
+      --dm1-surface-muted: #e2e8f0;
+      --dm1-border: #cbd5e1;
+      --dm1-text: #0f172a;
+      --dm1-text-muted: #475569;
+      --dm1-accent: #0969da;
+      --dm1-accent-fg: #ffffff;
+      /* Semântica clínica */
+      --dm1-hypo: #b91c1c;
+      --dm1-target: #047857;
+      --dm1-high: #b45309;
+      --dm1-severe: #c2410c;
+      --tint-hypo: rgba(239, 68, 68, 0.12);
+      --tint-target: rgba(16, 185, 129, 0.12);
+      --tint-high: rgba(245, 158, 11, 0.12);
+      --tint-severe: rgba(249, 115, 22, 0.12);
+      --tint-pri: rgba(9, 105, 218, 0.11);
+      /* Mapeamento estrutural do app */
+      --background: var(--dm1-bg);
+      --card: var(--dm1-surface);
+      --card-elev: var(--dm1-surface-muted);
+      --border: var(--dm1-border);
+      --foreground: var(--dm1-text);
+      --muted-foreground: var(--dm1-text-muted);
+      --primary: var(--dm1-accent);
+      --primary-foreground: var(--dm1-accent-fg);
+      --link: #0969da;
+      --success: var(--dm1-target);
+      --warning: var(--dm1-high);
+      --error: var(--dm1-hypo);
+      --severe: var(--dm1-severe);
+      --tint-warn: var(--tint-high);
+      --tint-ok: var(--tint-target);
+      --tint-err: var(--tint-hypo);
+      color-scheme: light;
+    }
+
+    .dark, [data-theme="dark"] {
+      /* 60-30-10 · Modo Escuro (Noturno) */
+      --dm1-bg: #0f172a;
+      --dm1-surface: #1e293b;
+      --dm1-surface-muted: #0b1220;
+      --dm1-border: #334155;
+      --dm1-text: #f8fafc;
+      --dm1-text-muted: #94a3b8;
+      --dm1-accent: #38bdf8;
+      --dm1-accent-fg: #0f172a;
+      /* Semântica clínica */
+      --dm1-hypo: #f87171;
+      --dm1-target: #34d399;
+      --dm1-high: #fbbf24;
+      --dm1-severe: #fb923c;
+      --tint-hypo: rgba(239, 68, 68, 0.12);
+      --tint-target: rgba(16, 185, 129, 0.12);
+      --tint-high: rgba(245, 158, 11, 0.12);
+      --tint-severe: rgba(249, 115, 22, 0.12);
+      --tint-pri: rgba(56, 189, 248, 0.14);
+      /* Mapeamento estrutural do app */
+      --background: var(--dm1-bg);
+      --card: var(--dm1-surface);
+      --card-elev: var(--dm1-surface-muted);
+      --border: var(--dm1-border);
+      --foreground: var(--dm1-text);
+      --muted-foreground: var(--dm1-text-muted);
+      --primary: var(--dm1-accent);
+      --primary-foreground: var(--dm1-accent-fg);
+      --link: #38bdf8;
+      --success: var(--dm1-target);
+      --warning: var(--dm1-high);
+      --error: var(--dm1-hypo);
+      --severe: var(--dm1-severe);
+      --tint-warn: var(--tint-high);
+      --tint-ok: var(--tint-target);
+      --tint-err: var(--tint-hypo);
       color-scheme: dark;
     }
-    @media (prefers-color-scheme: light) {
-      :root {
-        --background: #f6f8fa; --card: #ffffff; --card-elev: #f6f8fa; --border: #d0d7de;
-        --foreground: #1f2328; --muted-foreground: #59636e;
-        --primary: #0969da; --primary-foreground: #ffffff;
-        --link: #0969da; --success: #1a7f37; --warning: #9a6700; --error: #d1242f;
-        --tint-warn: rgba(154, 103, 0, 0.08); --tint-ok: rgba(26, 127, 55, 0.08);
-        --tint-err: rgba(209, 36, 47, 0.08); --tint-pri: rgba(9, 105, 218, 0.09);
+
+    /* Relatório impresso sempre no modo claro */
+    @media print {
+      :root, .dark, [data-theme="dark"] {
+        --dm1-bg: #ffffff;
+        --dm1-surface: #ffffff;
+        --dm1-surface-muted: #f1f5f9;
+        --dm1-border: #cbd5e1;
+        --dm1-text: #0f172a;
+        --dm1-text-muted: #475569;
+        --dm1-accent: #0969da;
+        --dm1-accent-fg: #ffffff;
         color-scheme: light;
       }
     }
+
+    :focus-visible {
+      outline: 2px solid var(--dm1-accent);
+      outline-offset: 2px;
+    }
+
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
       letter-spacing: -0.01em;
+      padding-bottom: calc(80px + env(safe-area-inset-bottom, 0px)) !important;
     }
     .brand-mark {
       position: relative;
@@ -51,7 +174,6 @@
       width: 44px;
       height: 44px;
     }
-
     .brand-mark img {
       position: absolute;
       inset: -14px;
@@ -59,6 +181,10 @@
       height: 72px;
       max-width: none;
     }
+    .brand-logo-dark { display: none; }
+    .brand-logo-light { display: block; }
+    .dark .brand-logo-dark, [data-theme="dark"] .brand-logo-dark { display: block; }
+    .dark .brand-logo-light, [data-theme="dark"] .brand-logo-light { display: none; }
 
     .modal-backdrop {
       position: fixed; inset: 0; z-index: 50; background: rgba(2, 6, 23, 0.62);
@@ -155,12 +281,16 @@
       background: var(--primary);
       color: var(--primary-foreground);
       font-weight: 600;
-      box-shadow: 0 2px 8px -2px rgba(15, 118, 110, 0.35);
+      box-shadow: 0 2px 8px -2px rgba(9, 105, 218, 0.28);
     }
     .screen-tab.is-active .nav-badge {
       background: rgba(255, 255, 255, 0.22);
-      color: #ffffff;
+      color: var(--primary-foreground);
       border-color: transparent;
+    }
+    .dark .screen-tab.is-active .nav-badge, [data-theme="dark"] .screen-tab.is-active .nav-badge {
+      background: rgba(15, 23, 42, 0.16);
+      color: var(--primary-foreground);
     }
     :is(#meal-selector, #subtype-bar) { position: relative; }
     :is(#meal-selector, #subtype-bar) > button { position: relative; z-index: 1; }
@@ -180,9 +310,9 @@
     }
 
     #meal-selector[data-selected-meal="cafe"], #meal-selector [data-meal="cafe"], [data-history-meal="cafe"] {
-      --meal-fill: #15803d;
-      --meal-label: #86efac;
-      --meal-label-light: #166534;
+      --meal-fill: #047857;
+      --meal-label: #34d399;
+      --meal-label-light: #047857;
     }
     #meal-selector[data-selected-meal="almoco"], #meal-selector [data-meal="almoco"], [data-history-meal="almoco"] {
       --meal-fill: #b91c1c;
@@ -190,32 +320,28 @@
       --meal-label-light: #991b1b;
     }
     #meal-selector[data-selected-meal="jantar"], #meal-selector [data-meal="jantar"], [data-history-meal="jantar"] {
-      --meal-fill: #1d65cf;
-      --meal-label: #93c5fd;
-      --meal-label-light: #1e40af;
+      --meal-fill: #0969da;
+      --meal-label: #38bdf8;
+      --meal-label-light: #0969da;
     }
     #meal-selector[data-selected-meal="madrugada"], #meal-selector [data-meal="madrugada"], [data-history-meal="madrugada"] {
-      --meal-fill: #4b5563;
+      --meal-fill: #334155;
       --meal-label: #cbd5e1;
       --meal-label-light: #475569;
     }
     [data-history-meal="correcao"] {
-      --meal-label: #fde68a;
-      --meal-label-light: #854d0e;
+      --meal-label: #fbbf24;
+      --meal-label-light: #b45309;
     }
     .history-meal-label { color: var(--history-tone, var(--foreground)); }
     .history-meal-time { color: var(--history-tone, var(--muted-foreground)); }
-    [data-history-meal] { --history-tone: var(--meal-label); }
-    @media (prefers-color-scheme: light) {
-      [data-history-meal] { --history-tone: var(--meal-label-light); }
-    }
+    [data-history-meal] { --history-tone: var(--meal-label-light); }
+    .dark [data-history-meal], [data-theme="dark"] [data-history-meal] { --history-tone: var(--meal-label); }
 
     #meal-indicator { background-color: var(--meal-fill, var(--primary)); }
-    #meal-selector [data-meal][aria-pressed="false"] { color: var(--meal-label); }
-    #meal-selector [data-meal][aria-pressed="true"] { color: #fff; }
-    @media (prefers-color-scheme: light) {
-      #meal-selector [data-meal][aria-pressed="false"] { color: var(--meal-label-light); }
-    }
+    #meal-selector [data-meal][aria-pressed="false"] { color: var(--meal-label-light); }
+    .dark #meal-selector [data-meal][aria-pressed="false"], [data-theme="dark"] #meal-selector [data-meal][aria-pressed="false"] { color: var(--meal-label); }
+    #meal-selector [data-meal][aria-pressed="true"] { color: #ffffff; }
 
     #subtype-indicator { border-radius: 0.5rem; }
 
@@ -406,18 +532,23 @@
   <!-- =================================================================== -->
   <div id="auth-screen" class="hidden max-w-md mx-auto my-6 space-y-4">
     <div class="surface-card p-6 space-y-5">
-      <div class="flex items-center gap-3">
-        <picture class="brand-mark">
-            <source media="(prefers-color-scheme: light)" srcset="logo.png" />
-            <img src="logobranca.png" alt="" width="72" height="72" />
-          </picture>
-        <div>
-          <div class="flex items-center gap-2">
-            <h2 class="text-base font-bold tracking-tight">Piloto Automático DM1</h2>
-            <span class="font-mono text-[10px] font-semibold px-1.5 py-0.5 rounded-md bg-[var(--tint-pri)] text-[var(--link)] border border-[var(--border)]">v4.0</span>
+      <div class="flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <span class="brand-mark">
+            <img src="logo.png" class="brand-logo-light" alt="" width="72" height="72" />
+            <img src="logobranca.png" class="brand-logo-dark" alt="" width="72" height="72" />
+          </span>
+          <div class="min-w-0">
+            <div class="flex items-center gap-2">
+              <h2 class="text-base font-bold tracking-tight">Piloto Automático DM1</h2>
+              <span class="font-mono text-[10px] font-semibold px-1.5 py-0.5 rounded-md bg-[var(--tint-pri)] text-[var(--link)] border border-[var(--border)]">v4.0</span>
+            </div>
+            <p class="text-xs text-[var(--muted-foreground)]">Entre para sincronizar seus dados entre celular e PC</p>
           </div>
-          <p class="text-xs text-[var(--muted-foreground)]">Entre para sincronizar seus dados entre celular e PC</p>
         </div>
+        <button type="button" data-theme-toggle class="tap-btn shrink-0 px-2.5 py-1.5 text-xs font-semibold bg-[var(--card-elev)] border border-[var(--border)] text-[var(--foreground)] hover:border-[var(--primary)]" title="Alternar entre Modo Diurno (Claro) e Modo Noturno (Escuro)">
+          <span data-theme-label>☀️ Diurno</span>
+        </button>
       </div>
 
       <!-- Mode Switch: Entrar / Criar conta -->
@@ -477,10 +608,10 @@
     <header class="flex flex-col gap-3">
       <div class="flex flex-wrap items-center justify-between gap-2 min-w-0">
         <div class="flex items-center gap-3 min-w-0">
-          <picture class="brand-mark">
-            <source media="(prefers-color-scheme: light)" srcset="logo.png" />
-            <img src="logobranca.png" alt="" width="72" height="72" />
-          </picture>
+          <span class="brand-mark">
+            <img src="logo.png" class="brand-logo-light" alt="" width="72" height="72" />
+            <img src="logobranca.png" class="brand-logo-dark" alt="" width="72" height="72" />
+          </span>
           <div class="min-w-0">
             <div class="flex items-center gap-2">
               <h1 class="text-base font-bold tracking-tight text-[var(--foreground)] leading-tight">Piloto Automático<span class="sr-only"> DM1</span></h1>
@@ -492,6 +623,9 @@
           </div>
         </div>
         <div class="flex max-w-full min-w-0 flex-wrap items-center gap-1.5">
+          <button id="btn-theme-toggle" type="button" data-theme-toggle class="tap-btn px-2.5 py-1.5 text-xs font-semibold bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)] hover:border-[var(--primary)]" title="Alternar entre Modo Diurno (Claro) e Modo Noturno (Escuro)">
+            <span data-theme-label>☀️ Diurno</span>
+          </button>
           <div class="inline-flex shrink-0 items-center gap-1.5">
           <button id="btn-open-profile" type="button" class="tap-btn px-2.5 py-1.5 text-xs font-semibold bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)] hover:border-[var(--primary)]" title="Meus dados pessoais, insulinas e contato de emergência">
             👤 Meus Dados
@@ -560,41 +694,44 @@
         <p id="low-pen-balances" class="mt-1"></p>
         <button id="low-pen-history" type="button" class="min-h-[44px] font-semibold text-[var(--link)] underline">Ver histórico da caneta</button>
       </section>
-      <section id="latest-diary" class="surface-card p-3 space-y-1" aria-labelledby="latest-diary-title">
-        <div class="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
-          <h2 id="latest-diary-title" class="text-sm font-bold">Último registro</h2>
-          <button id="goto-pen-history" type="button" class="min-h-[44px] text-xs font-semibold text-[var(--link)] underline">Histórico da caneta</button>
+      <section id="latest-diary" class="surface-well px-3.5 py-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-xs" aria-labelledby="latest-diary-title">
+        <div class="flex flex-wrap items-center gap-x-2 gap-y-0.5 min-w-0">
+          <h2 id="latest-diary-title" class="text-[11px] font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">Última dose:</h2>
+          <p id="latest-diary-summary" class="font-semibold text-[var(--foreground)]"></p>
+          <span class="text-[var(--muted-foreground)] opacity-40 hidden sm:inline">·</span>
+          <p id="latest-diary-detail" class="text-[11px] text-[var(--muted-foreground)]"></p>
         </div>
-        <p id="latest-diary-summary" class="text-sm font-semibold"></p>
-        <p id="latest-diary-detail" class="text-xs text-[var(--muted-foreground)]"></p>
+        <button id="goto-pen-history" type="button" class="tap-btn px-2.5 py-1 rounded-lg bg-[var(--card)] border border-[var(--border)] text-[11px] font-medium text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:border-[var(--primary)] whitespace-nowrap">
+          Canetas →
+        </button>
       </section>
 
       <!-- Critical Safety Banner: Only appears if Glicemia < 70 mg/dL -->
-      <div id="banner-hypo" class="hidden surface-card p-4 border-2 border-[var(--error)] space-y-2.5">
-        <div class="flex items-center justify-between">
-          <span class="text-xs font-bold uppercase tracking-wider text-[var(--error)]">
+      <div id="banner-hypo" class="hidden surface-card p-4 border-2 border-[var(--dm1-hypo)] space-y-2.5" style="background: var(--tint-hypo);">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="text-xs font-bold uppercase tracking-wider text-[var(--dm1-hypo)]">
             ⚠ Hipoglicemia Detectada (&lt; 70 mg/dL)
           </span>
-          <span class="text-xs font-mono font-bold text-[var(--error)]">Correção = 0,00 U</span>
+          <span class="text-xs font-mono font-bold text-[var(--dm1-hypo)]">Correção = 0,00 U</span>
         </div>
         <p class="text-xs text-[var(--foreground)] leading-relaxed">
           <strong>Regra dos 15:</strong> Ingerir <strong>15 g de carboidrato rápido</strong> (suco, açúcar ou glicose) e aguardar <strong>15 minutos</strong> para repetir o teste antes de aplicar insulina.
         </p>
         <div class="flex items-center justify-between pt-1">
-          <span id="hypo-timer-txt" class="text-sm font-mono font-bold text-[var(--error)]">Cronômetro: 15:00</span>
-          <button id="btn-hypo-timer" type="button" class="tap-btn text-xs px-3 py-1.5 bg-[var(--background)] border border-[var(--error)] text-[var(--error)] font-mono font-semibold">
+          <span id="hypo-timer-txt" class="text-sm font-mono font-bold text-[var(--dm1-hypo)]">Cronômetro: 15:00</span>
+          <button id="btn-hypo-timer" type="button" class="tap-btn text-xs px-3 py-1.5 bg-[var(--card)] border border-[var(--dm1-hypo)] text-[var(--dm1-hypo)] font-mono font-semibold">
             ▶ Iniciar 15 min
           </button>
         </div>
       </div>
 
       <!-- Critical Safety Banner: Severe Hyperglycemia (> 250 mg/dL) with Rescue Protocol -->
-      <div id="banner-severe" class="hidden surface-card p-4 border-2 border-[var(--error)] space-y-2">
-        <div class="flex items-center justify-between">
-          <span class="text-xs font-bold uppercase tracking-wider text-[var(--error)]">
+      <div id="banner-severe" class="hidden surface-card p-4 border-2 border-[var(--dm1-severe)] space-y-2" style="background: var(--tint-severe);">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="text-xs font-bold uppercase tracking-wider text-[var(--dm1-severe)]">
             🚨 Protocolo de Glicemia Fora de Controle (&gt; 250 mg/dL)
           </span>
-          <button id="btn-activate-rescue" type="button" class="tap-btn px-2.5 py-1 bg-[var(--error)] text-white text-xs font-bold">
+          <button id="btn-activate-rescue" type="button" class="tap-btn px-2.5 py-1 bg-[var(--card)] border border-[var(--dm1-severe)] text-[var(--dm1-severe)] text-xs font-bold">
             Ativar Modo Só Correção (0g CHO)
           </button>
         </div>
@@ -1273,54 +1410,70 @@
           </div>
         </div>
       </div>
-      <section class="surface-card space-y-3 p-4" aria-labelledby="pen-history-title">
-        <div class="flex flex-wrap items-end justify-between gap-2">
-          <div>
-            <h2 id="pen-history-title" tabindex="-1" class="text-sm font-bold">Histórico da caneta</h2>
-            <p class="mt-1 text-xs text-[var(--muted-foreground)]">Débitos, ajustes e trocas registrados a partir desta versão.</p>
+      <details id="pen-history-drawer" class="surface-card px-4 py-2.5 group" aria-labelledby="pen-history-title">
+        <summary class="min-h-[40px] flex flex-wrap items-center justify-between gap-2 cursor-pointer select-none">
+          <div class="flex items-center gap-2">
+            <h2 id="pen-history-title" tabindex="-1" class="text-xs font-semibold text-[var(--foreground)]">📋 Movimentações &amp; Ajustes das Canetas</h2>
+            <span id="pen-history-count" class="text-[11px] font-mono px-2 py-0.5 rounded-full bg-[var(--card-elev)] border border-[var(--border)] text-[var(--muted-foreground)]">0</span>
           </div>
-          <label class="text-xs font-semibold">Caneta
-            <select id="pen-history-filter" class="mt-1 block min-h-[44px] surface-well px-2 text-base">
-              <option value="">Todas</option><option value="rapid">Rápida</option><option value="basal">Basal</option>
-            </select>
-          </label>
-        </div>
-        <label class="block text-xs font-semibold">Movimentações de
-          <select id="pen-history-age" class="mt-1 block min-h-[44px] surface-well px-2 text-base">
-            <option value="">Todas as canetas</option><option value="current">Canetas atuais</option><option value="previous">Canetas anteriores</option>
-          </select>
-        </label>
-        <details id="pen-alert-settings">
-          <summary class="cursor-pointer min-h-[44px] inline-flex items-center text-xs font-semibold text-[var(--link)]">Configurar avisos de saldo baixo</summary>
-          <form id="pen-alert-form" class="space-y-2 text-xs">
-            <p>Deixe em branco para desativar o aviso daquela caneta.</p>
-            <div class="grid grid-cols-2 gap-2">
-              <label class="min-w-0">Rápida (U)<input id="pen-alert-rapid" type="number" min="0" max="3000" step="1" class="w-full min-h-[44px] surface-well px-2 text-base"></label>
-              <label class="min-w-0">Basal (U)<input id="pen-alert-basal" type="number" min="0" max="3000" step="1" class="w-full min-h-[44px] surface-well px-2 text-base"></label>
-            </div>
-            <button type="submit" class="min-h-[44px] font-semibold text-[var(--link)] underline">Salvar limites</button>
-          </form>
-        </details>
-        <details id="pen-correction">
-          <summary class="inline-flex min-h-[44px] items-center cursor-pointer text-xs font-semibold text-[var(--link)]">Corrigir saldo da caneta</summary>
-          <form id="pen-correction-form" class="space-y-2">
-            <div class="grid grid-cols-2 gap-2">
-              <label class="min-w-0 block text-xs font-semibold">Caneta
-                <select id="pen-correction-kind" class="mt-1 w-full min-h-[44px] surface-well px-2 text-base"><option value="rapid">Rápida</option><option value="basal">Basal</option></select>
-              </label>
-              <label class="min-w-0 block text-xs font-semibold">Saldo observado (U)
-                <input id="pen-correction-balance" type="number" inputmode="numeric" min="0" max="300" step="1" required class="mt-1 w-full min-h-[44px] surface-well px-2 text-base" />
-              </label>
-            </div>
-            <label class="block text-xs font-semibold">Motivo
-              <input id="pen-correction-reason" maxlength="120" required class="mt-1 w-full min-h-[44px] surface-well px-2 text-base" />
+          <span class="text-[11px] text-[var(--muted-foreground)] group-open:hidden">Toque para abrir ▾</span>
+          <span class="text-[11px] text-[var(--muted-foreground)] hidden group-open:inline">Recolher ▴</span>
+        </summary>
+
+        <div class="mt-3 pt-3 border-t border-[var(--border)] space-y-3">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <label class="text-[11px] font-semibold text-[var(--muted-foreground)]">Filtrar por caneta
+              <select id="pen-history-filter" class="mt-1 block w-full min-h-[38px] surface-well px-2.5 text-xs text-[var(--foreground)]">
+                <option value="">Todas (Rápida + Basal)</option><option value="rapid">Insulina Rápida</option><option value="basal">Insulina Basal</option>
+              </select>
             </label>
-            <button type="submit" class="tap-btn min-h-[44px] px-3 bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold">Salvar ajuste</button>
-          </form>
-        </details>
-        <p id="pen-history-empty" class="text-xs text-[var(--muted-foreground)]">Nenhuma movimentação registrada.</p>
-        <ul id="pen-history-list" class="space-y-2"></ul>
-      </section>
+            <label class="text-[11px] font-semibold text-[var(--muted-foreground)]">Período da caneta
+              <select id="pen-history-age" class="mt-1 block w-full min-h-[38px] surface-well px-2.5 text-xs text-[var(--foreground)]">
+                <option value="">Todas as canetas</option><option value="current">Apenas canetas em uso</option><option value="previous">Canetas encerradas</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="flex flex-wrap gap-2">
+            <details id="pen-correction" class="w-full sm:w-auto flex-1">
+              <summary class="tap-btn min-h-[36px] px-3 py-1.5 rounded-lg bg-[var(--card-elev)] border border-[var(--border)] inline-flex items-center gap-1.5 cursor-pointer text-xs font-medium text-[var(--foreground)] hover:border-[var(--primary)]">
+                ✎ Corrigir saldo manual
+              </summary>
+              <form id="pen-correction-form" class="mt-2 surface-well p-3 space-y-2.5">
+                <div class="grid grid-cols-2 gap-2">
+                  <label class="min-w-0 block text-[11px] font-semibold text-[var(--muted-foreground)]">Caneta
+                    <select id="pen-correction-kind" class="mt-1 w-full min-h-[38px] bg-[var(--card)] border border-[var(--border)] rounded-lg px-2 text-xs text-[var(--foreground)]"><option value="rapid">Rápida</option><option value="basal">Basal</option></select>
+                  </label>
+                  <label class="min-w-0 block text-[11px] font-semibold text-[var(--muted-foreground)]">Saldo real na caneta (U)
+                    <input id="pen-correction-balance" type="number" inputmode="numeric" min="0" max="300" step="1" placeholder="Ex: 180" required class="mt-1 w-full min-h-[38px] bg-[var(--card)] border border-[var(--border)] rounded-lg px-2.5 text-xs text-[var(--foreground)]" />
+                  </label>
+                </div>
+                <label class="block text-[11px] font-semibold text-[var(--muted-foreground)]">Motivo do ajuste
+                  <input id="pen-correction-reason" maxlength="120" placeholder="Ex: Purga de ar / conferência visual" required class="mt-1 w-full min-h-[38px] bg-[var(--card)] border border-[var(--border)] rounded-lg px-2.5 text-xs text-[var(--foreground)]" />
+                </label>
+                <button type="submit" class="tap-btn min-h-[36px] px-3.5 bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold">Salvar ajuste</button>
+              </form>
+            </details>
+
+            <details id="pen-alert-settings" class="w-full sm:w-auto flex-1">
+              <summary class="tap-btn min-h-[36px] px-3 py-1.5 rounded-lg bg-[var(--card-elev)] border border-[var(--border)] inline-flex items-center gap-1.5 cursor-pointer text-xs font-medium text-[var(--foreground)] hover:border-[var(--primary)]">
+                🔔 Aviso de fim de caneta
+              </summary>
+              <form id="pen-alert-form" class="mt-2 surface-well p-3 space-y-2.5 text-xs">
+                <p class="text-[11px] text-[var(--muted-foreground)]">Avisar quando restar menos unidades que o limite abaixo (deixe vazio para desativar):</p>
+                <div class="grid grid-cols-2 gap-2">
+                  <label class="min-w-0 text-[11px] font-semibold text-[var(--muted-foreground)]">Rápida (U)<input id="pen-alert-rapid" type="number" min="0" max="3000" step="1" placeholder="Ex: 30" class="mt-1 w-full min-h-[38px] bg-[var(--card)] border border-[var(--border)] rounded-lg px-2.5 text-xs text-[var(--foreground)]"></label>
+                  <label class="min-w-0 text-[11px] font-semibold text-[var(--muted-foreground)]">Basal (U)<input id="pen-alert-basal" type="number" min="0" max="3000" step="1" placeholder="Ex: 30" class="mt-1 w-full min-h-[38px] bg-[var(--card)] border border-[var(--border)] rounded-lg px-2.5 text-xs text-[var(--foreground)]"></label>
+                </div>
+                <button type="submit" class="tap-btn min-h-[36px] px-3.5 bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold">Salvar aviso</button>
+              </form>
+            </details>
+          </div>
+
+          <p id="pen-history-empty" class="text-xs text-[var(--muted-foreground)] py-1">Nenhuma movimentação registrada ainda — os descontos aparecem aqui conforme você registra doses.</p>
+          <ul id="pen-history-list" class="space-y-2"></ul>
+        </div>
+      </details>
     </section>
 
     <!-- =================================================================== -->
@@ -1411,64 +1564,73 @@
         </div>
       </div>
 
-      <details id="lab-compare" class="surface-card p-4">
-        <summary class="min-h-[44px] flex flex-wrap items-center justify-between gap-1 cursor-pointer text-sm font-bold"><span>Exames e evolução</span><span id="lab-saved-count" class="text-xs font-normal text-[var(--muted-foreground)]"></span></summary>
-        <form id="lab-compare-form" class="space-y-3" novalidate>
-          <p class="text-xs text-[var(--muted-foreground)]">Informe a data da coleta e os valores do exame. O gráfico usa o período do diário escolhido em cada coleta.</p>
-          <label class="block min-w-0 text-xs font-semibold">Data da coleta
-            <input id="lab-collected" type="date" required class="mt-1 block w-full min-w-0 min-h-[44px] surface-well px-2 text-base" />
-          </label>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-            <label class="min-w-0 text-xs font-semibold">Início do período do diário
-              <input id="lab-from" type="date" required class="mt-1 block w-full min-w-0 min-h-[44px] surface-well px-2 text-base" />
-            </label>
-            <label class="min-w-0 text-xs font-semibold">Fim do período do diário
-              <input id="lab-to" type="date" required class="mt-1 block w-full min-w-0 min-h-[44px] surface-well px-2 text-base" />
-            </label>
+      <details id="lab-compare" class="surface-card px-4 py-2.5 group">
+        <summary class="min-h-[40px] flex flex-wrap items-center justify-between gap-2 cursor-pointer select-none">
+          <div class="flex items-center gap-2">
+            <span class="text-xs font-semibold text-[var(--foreground)]">🧪 Exames Laboratoriais &amp; Evolução (HbA1c)</span>
+            <span id="lab-saved-count" class="text-[11px] font-mono px-2 py-0.5 rounded-full bg-[var(--card-elev)] border border-[var(--border)] text-[var(--muted-foreground)]"></span>
           </div>
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-            <label class="min-w-0 text-xs font-semibold">Média ou eAG (mg/dL)
-              <input id="lab-mean" type="text" inputmode="decimal" maxlength="12" class="mt-1 block w-full min-w-0 min-h-[44px] surface-well px-2 text-base" />
-            </label>
-            <label class="min-w-0 text-xs font-semibold">HbA1c medida (%)
-              <input id="lab-a1c" type="text" inputmode="decimal" maxlength="12" class="mt-1 block w-full min-w-0 min-h-[44px] surface-well px-2 text-base" />
-            </label>
-            <label class="min-w-0 text-xs font-semibold">Variabilidade do relatório (%CV)
-              <input id="lab-cv" type="text" inputmode="decimal" maxlength="12" class="mt-1 block w-full min-w-0 min-h-[44px] surface-well px-2 text-base" />
-            </label>
-          </div>
-          <p class="text-xs text-[var(--muted-foreground)]">Uma glicemia isolada ou em jejum não é uma média. Preencha a variabilidade apenas se o relatório informar o coeficiente de variação (%CV).</p>
-          <p id="lab-compare-error" class="hidden text-xs text-[var(--error)]" role="alert"></p>
-          <button type="submit" class="tap-btn min-h-[44px] px-4 bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold">Comparar valores</button>
-          <button id="lab-save" type="submit" class="tap-btn min-h-[44px] px-3 border border-[var(--border)] text-xs font-semibold">Salvar exame</button>
-          <button id="lab-clear-edit" type="button" class="hidden min-h-[44px] text-xs text-[var(--link)] underline">Cancelar edição</button>
-        </form>
-        <div id="lab-result" class="hidden mt-4 space-y-2">
-          <p id="lab-count" class="text-xs font-semibold" role="status"></p>
-          <table class="w-full table-fixed text-left text-xs">
-            <thead><tr><th scope="col" class="pb-2">Indicador</th><th scope="col" class="pb-2 pl-2">Exame / relatório</th><th scope="col" class="pb-2 pl-2">Diário do app</th></tr></thead>
-            <tbody id="lab-result-rows"></tbody>
-          </table>
-          <p class="text-xs text-[var(--muted-foreground)]">A HbA1c do app é uma estimativa baseada nas leituras registradas. Diferenças podem refletir o período e a forma de coleta.</p>
-        </div>
-        <div class="mt-4 space-y-2 border-t border-[var(--border)] pt-3"><h3 class="text-sm font-bold">Exames salvos</h3>
-          <ul id="lab-history-list" class="space-y-2"></ul>
-        </div>
-      </details>
+          <span class="text-[11px] text-[var(--muted-foreground)] group-open:hidden">+ Registrar / Ver evolução ▾</span>
+          <span class="text-[11px] text-[var(--muted-foreground)] hidden group-open:inline">Recolher ▴</span>
+        </summary>
 
-      <section class="surface-card p-4 space-y-2" aria-labelledby="lab-history-title">
-          <div class="flex flex-wrap items-end justify-between gap-2">
-            <h3 id="lab-history-title" class="text-sm font-bold">Evolução por coleta</h3>
-            <label class="text-xs font-semibold">Indicador
-              <select id="lab-chart-metric" class="mt-1 block min-h-[44px] surface-well px-2 text-base">
-                <option value="0">Média</option><option value="1" selected>HbA1c</option><option value="2">Variabilidade (%CV)</option>
-              </select>
-            </label>
+        <div class="mt-3 pt-3 border-t border-[var(--border)] space-y-4">
+          <form id="lab-compare-form" class="space-y-3" novalidate>
+            <p class="text-xs text-[var(--muted-foreground)]">Compare o resultado do laboratório com as leituras do seu diário no mesmo período.</p>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+              <label class="block min-w-0 text-[11px] font-semibold text-[var(--muted-foreground)]">Data da coleta
+                <input id="lab-collected" type="date" required class="mt-1 block w-full min-w-0 min-h-[38px] surface-well px-2.5 text-xs text-[var(--foreground)]" />
+              </label>
+              <label class="min-w-0 text-[11px] font-semibold text-[var(--muted-foreground)]">Início no diário
+                <input id="lab-from" type="date" required class="mt-1 block w-full min-w-0 min-h-[38px] surface-well px-2.5 text-xs text-[var(--foreground)]" />
+              </label>
+              <label class="min-w-0 text-[11px] font-semibold text-[var(--muted-foreground)]">Fim no diário
+                <input id="lab-to" type="date" required class="mt-1 block w-full min-w-0 min-h-[38px] surface-well px-2.5 text-xs text-[var(--foreground)]" />
+              </label>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+              <label class="min-w-0 text-[11px] font-semibold text-[var(--muted-foreground)]">HbA1c do exame (%)
+                <input id="lab-a1c" type="text" inputmode="decimal" maxlength="12" placeholder="Ex: 6,8" class="mt-1 block w-full min-w-0 min-h-[38px] surface-well px-2.5 text-xs text-[var(--foreground)]" />
+              </label>
+              <label class="min-w-0 text-[11px] font-semibold text-[var(--muted-foreground)]">Glicemia média / eAG (opcional)
+                <input id="lab-mean" type="text" inputmode="decimal" maxlength="12" placeholder="Ex: 148" class="mt-1 block w-full min-w-0 min-h-[38px] surface-well px-2.5 text-xs text-[var(--foreground)]" />
+              </label>
+              <label class="min-w-0 text-[11px] font-semibold text-[var(--muted-foreground)]">Variabilidade %CV (opcional)
+                <input id="lab-cv" type="text" inputmode="decimal" maxlength="12" placeholder="Ex: 32" class="mt-1 block w-full min-w-0 min-h-[38px] surface-well px-2.5 text-xs text-[var(--foreground)]" />
+              </label>
+            </div>
+            <p id="lab-compare-error" class="hidden text-xs text-[var(--error)]" role="alert"></p>
+            <div class="flex flex-wrap items-center gap-2">
+              <button id="lab-save" type="submit" class="tap-btn min-h-[38px] px-4 bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold">Salvar exame</button>
+              <button type="submit" class="tap-btn min-h-[38px] px-3 bg-[var(--card-elev)] border border-[var(--border)] text-xs font-medium">Só comparar</button>
+              <button id="lab-clear-edit" type="button" class="hidden min-h-[38px] px-2 text-xs text-[var(--link)] underline">Cancelar edição</button>
+            </div>
+          </form>
+
+          <div id="lab-result" class="hidden surface-well p-3 space-y-2">
+            <p id="lab-count" class="text-xs font-semibold" role="status"></p>
+            <table class="w-full table-fixed text-left text-xs">
+              <thead><tr><th scope="col" class="pb-1.5 text-[var(--muted-foreground)]">Indicador</th><th scope="col" class="pb-1.5 pl-2 text-[var(--muted-foreground)]">Laboratório</th><th scope="col" class="pb-1.5 pl-2 text-[var(--muted-foreground)]">Diário do app</th></tr></thead>
+              <tbody id="lab-result-rows"></tbody>
+            </table>
+            <p class="text-[11px] text-[var(--muted-foreground)]">A HbA1c do app é estimada pelas leituras salvas no período selecionado.</p>
           </div>
-          <p id="lab-history-empty" class="text-xs text-[var(--muted-foreground)]">Nenhum exame salvo.</p>
-          <div id="lab-history-chart-area" class="hidden space-y-2">
-            <p class="text-xs font-semibold"><span style="color:var(--link)">● Exame / relatório</span> · <span style="color:var(--success)">□ Diário do app</span></p>
-            <p id="lab-point-hint" class="text-xs text-[var(--muted-foreground)]">Toque num ponto para comparar a coleta.</p>
+
+          <p id="lab-history-empty" class="text-xs text-[var(--muted-foreground)] border-t border-[var(--border)] pt-3">Nenhum exame salvo ainda — adicione sua primeira coleta acima para acompanhar o gráfico de evolução.</p>
+
+          <div id="lab-history-chart-area" class="hidden space-y-3 border-t border-[var(--border)] pt-3" aria-labelledby="lab-history-title">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 id="lab-history-title" class="text-xs font-bold">Evolução por coleta</h3>
+                <p class="text-[11px] font-medium"><span style="color:var(--link)">● Exame</span> · <span style="color:var(--success)">□ Diário do app</span></p>
+              </div>
+              <label class="text-[11px] font-semibold text-[var(--muted-foreground)] flex items-center gap-1.5">Indicador:
+                <select id="lab-chart-metric" class="min-h-[34px] surface-well px-2 text-xs text-[var(--foreground)]">
+                  <option value="0">Média (mg/dL)</option><option value="1" selected>HbA1c (%)</option><option value="2">Variabilidade (%CV)</option>
+                </select>
+              </label>
+            </div>
+            <p id="lab-point-hint" class="text-[11px] text-[var(--muted-foreground)]">Toque em um ponto do gráfico para ver os detalhes da coleta.</p>
             <canvas id="lab-history-chart" tabindex="0" aria-label="Gráfico interativo. Toque num ponto ou use as setas para escolher a coleta." aria-describedby="lab-point-hint" class="block h-40 w-full cursor-pointer focus-visible:outline focus-visible:outline-2"></canvas>
             <div id="lab-point-detail" class="hidden surface-well p-3 text-xs space-y-1" role="status" aria-live="polite">
               <p id="lab-point-date" class="font-bold"></p>
@@ -1477,10 +1639,14 @@
               <p id="lab-point-coverage" class="text-[var(--muted-foreground)]"></p>
               <p id="lab-point-difference" class="font-semibold"></p>
             </div>
-            <button id="exam-report-open" type="button" class="tap-btn min-h-[44px] px-3 text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] disabled:opacity-50" disabled aria-describedby="exam-report-hint">Comparar duas coletas</button>
-            <p id="exam-report-hint" class="text-xs text-[var(--muted-foreground)]">Salve duas coletas para gerar o relatório.</p>
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <button id="exam-report-open" type="button" class="tap-btn min-h-[36px] px-3 text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] disabled:opacity-50" disabled aria-describedby="exam-report-hint">Comparar duas coletas (PDF)</button>
+              <p id="exam-report-hint" class="text-[11px] text-[var(--muted-foreground)]">Salve 2+ coletas para comparar em relatório.</p>
+            </div>
+            <ul id="lab-history-list" class="space-y-2 pt-1"></ul>
           </div>
-        </section>
+        </div>
+      </details>
 
       <!-- NEW: DETERMINISTIC AUTO-TUNING & OUT-OF-CONTROL EVALUATOR -->
       <div class="surface-card p-4 sm:p-5 space-y-4">
@@ -1739,11 +1905,11 @@
       </section>
     </section>
 
-    <footer data-pwa-actions hidden class="surface-well px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-[11px] text-[var(--muted-foreground)]">
+    <footer data-pwa-actions hidden class="px-1 py-1 flex flex-wrap items-center justify-center sm:justify-between gap-2 text-[11px] text-[var(--muted-foreground)] opacity-85">
       <span data-pwa-status role="status" class="inline-flex items-center gap-1.5 font-medium text-[var(--success)]"></span>
       <details data-pwa-help class="relative">
-        <summary class="cursor-pointer font-semibold text-[var(--link)] hover:underline">📲 Como instalar no celular</summary>
-        <p class="mt-2 max-w-md text-[11px] leading-relaxed text-[var(--foreground)]">
+        <summary class="cursor-pointer font-medium hover:text-[var(--link)]">📲 Como instalar como aplicativo no celular</summary>
+        <p class="mt-2 surface-well p-2.5 max-w-md text-[11px] leading-relaxed text-[var(--foreground)]">
           <strong>Android (Chrome/Edge):</strong> toque em <em>Instalar app</em> no topo ou no menu ⋮ → <em>Instalar aplicativo</em>.<br />
           <strong>iPhone (Safari):</strong> toque em <em>Compartilhar</em> → <em>Adicionar à Tela de Início</em>.
         </p>
@@ -2656,6 +2822,8 @@
           return Boolean(event.penId && event.penId !== current || event.previousPenId && event.previousPenId !== current);
         });
         const recordIds = new Set(records.map(record => record.id));
+        const countBadge = document.getElementById('pen-history-count');
+        if (countBadge) countBadge.textContent = (penStock.history || []).length;
         document.getElementById('pen-history-empty').classList.toggle('hidden', entries.length > 0);
         list.innerHTML = entries.slice().reverse().map(event => {
           const time = new Date(event.time).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
@@ -2892,13 +3060,16 @@
           : '';
       }
 
-      document.getElementById('low-pen-history').addEventListener('click', () => document.getElementById('goto-pen-history').click());
+      document.getElementById('low-pen-history').addEventListener('click', () => {
+        const drawer = document.getElementById('pen-history-drawer');
+        if (drawer) drawer.open = true;
+        document.getElementById('goto-pen-history').click();
+      });
       document.getElementById('goto-pen-history').addEventListener('click', () => {
         penHistoryFilter.value = '';
         penHistoryAge.value = '';
         renderPenHistory();
         switchMainScreen('basal');
-        document.getElementById('pen-history-title').focus();
       });
 
       const mealSelector = document.getElementById('meal-selector');
@@ -2970,17 +3141,21 @@
 
         const zBadge = document.getElementById('badge-bg-zone');
         if (c.bg < 70) {
-          zBadge.textContent = 'Baixa (<70)';
-          zBadge.className = 'text-[11px] font-mono px-2.5 py-0.5 rounded-full border border-[var(--error)] text-[var(--error)]';
+          zBadge.textContent = c.bg < 54 ? 'Baixa <54 (Nível 2)' : 'Baixa (<70)';
+          zBadge.className = 'text-[11px] font-mono font-semibold px-2.5 py-0.5 rounded-full border border-[var(--dm1-hypo)] text-[var(--dm1-hypo)]';
+          zBadge.style.backgroundColor = 'var(--tint-hypo)';
         } else if (c.bg <= 180) {
           zBadge.textContent = 'No Alvo (70–180)';
-          zBadge.className = 'text-[11px] font-mono px-2.5 py-0.5 rounded-full border border-[var(--success)] text-[var(--success)]';
+          zBadge.className = 'text-[11px] font-mono font-semibold px-2.5 py-0.5 rounded-full border border-[var(--dm1-target)] text-[var(--dm1-target)]';
+          zBadge.style.backgroundColor = 'var(--tint-target)';
         } else if (c.bg <= 250) {
           zBadge.textContent = 'Alta (181–250)';
-          zBadge.className = 'text-[11px] font-mono px-2.5 py-0.5 rounded-full border border-[var(--warning)] text-[var(--warning)]';
+          zBadge.className = 'text-[11px] font-mono font-semibold px-2.5 py-0.5 rounded-full border border-[var(--dm1-high)] text-[var(--dm1-high)]';
+          zBadge.style.backgroundColor = 'var(--tint-high)';
         } else {
           zBadge.textContent = 'Muito alta (>250)';
-          zBadge.className = 'text-[11px] font-mono px-2.5 py-0.5 rounded-full border border-[var(--error)] text-[var(--error)]';
+          zBadge.className = 'text-[11px] font-mono font-semibold px-2.5 py-0.5 rounded-full border border-[var(--dm1-severe)] text-[var(--dm1-severe)]';
+          zBadge.style.backgroundColor = 'var(--tint-severe)';
         }
 
         const corrSign = c.corrLiquida >= 0 ? '+' : '';
@@ -4673,26 +4848,10 @@
       }
 
       document.getElementById('btn-download-pc').addEventListener('click', () => {
-        const standaloneTokens = `
-    :root {
-      --background: #0d1117; --card: #161b22; --border: #30363d;
-      --foreground: #e6edf3; --muted-foreground: #8b949e;
-      --primary: #2f81f7; --primary-foreground: #ffffff;
-      --link: #58a6ff; --success: #3fb950; --warning: #d29922; --error: #f85149;
-    }
-    @media (prefers-color-scheme: light) {
-      :root {
-        --background: #f6f8fa; --card: #ffffff; --border: #d0d7de;
-        --foreground: #1f2328; --muted-foreground: #59636e;
-        --primary: #0969da; --primary-foreground: #ffffff;
-        --link: #0969da; --success: #1a7f37; --warning: #9a6700; --error: #d1242f;
-      }
-    }`;
         const twUrl = location.protocol.startsWith('http')
           ? new URL('tailwind.min.js', location.href).href
           : 'https://arrudrs.github.io/Dm1/tailwind.min.js';
         const rawHtml = '<!DOCTYPE html>\n' + document.documentElement.outerHTML
-          .replace('<style>', '<style>' + standaloneTokens)
           .replace('src="tailwind.min.js"', `src="${twUrl}"`);
         downloadTextFile('Piloto_Automatico_DM1_v4.html', rawHtml, 'text/html;charset=utf-8');
       });
@@ -6299,6 +6458,45 @@
         loadAffiliates();
       });
 
+      // Alternador de Identidade Visual 60-30-10 (Modo Diurno / Modo Noturno)
+      const STORAGE_KEY_THEME = 'piloto_dm1_theme_v1';
+      function syncThemeUI() {
+        const isDark = document.documentElement.classList.contains('dark');
+        document.querySelectorAll('[data-theme-label]').forEach(el => {
+          el.textContent = isDark ? '☀️ Modo Diurno' : '🌙 Modo Noturno';
+        });
+        document.querySelectorAll('[data-theme-toggle]').forEach(btn => {
+          btn.setAttribute('aria-pressed', String(!isDark));
+        });
+        const metaTheme = document.querySelector('meta[name="theme-color"]');
+        if (metaTheme) metaTheme.setAttribute('content', isDark ? '#0f172a' : '#0969da');
+      }
+      function setAppTheme(mode, persist = true) {
+        const isDark = mode === 'dark';
+        document.documentElement.classList.toggle('dark', isDark);
+        document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+        if (persist) {
+          try { localStorage.setItem(STORAGE_KEY_THEME, isDark ? 'dark' : 'light'); } catch (e) {}
+        }
+        syncThemeUI();
+        drawChart();
+        if (typeof renderLabHistory === 'function') renderLabHistory();
+      }
+      document.querySelectorAll('[data-theme-toggle]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const currentlyDark = document.documentElement.classList.contains('dark');
+          setAppTheme(currentlyDark ? 'light' : 'dark', true);
+        });
+      });
+      if (window.matchMedia) {
+        window.matchMedia('(prefers-color-scheme: light)').addEventListener('change', ev => {
+          let saved = null;
+          try { saved = localStorage.getItem(STORAGE_KEY_THEME); } catch (e) {}
+          if (!saved) setAppTheme(ev.matches ? 'light' : 'dark', false);
+        });
+      }
+      syncThemeUI();
+
       window.addEventListener('resize', () => drawChart());
       renderFoodChips();
       renderUI();
@@ -6321,18 +6519,163 @@
     })();
   </script>
   <script src="pwa.js" defer></script>
-  <!-- Biblioteca leve para renderizar Markdown -->
-  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <!-- Biblioteca local para renderizar Markdown (funciona offline/PWA) -->
+  <script src="marked.min.js"></script>
 
   <style>
-    .dm1-md h1, .dm1-md h2, .dm1-md h3 {
-      margin: 10px 0 4px 0;
-      font-size: 14px;
-      color: #0f172a;
+    #dm1-chat-btn {
+      position: fixed;
+      bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+      right: 16px;
+      z-index: 55;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 44px;
+      padding: 10px 16px;
+      border-radius: 9999px;
+      border: 1px solid var(--border);
+      background: var(--primary);
+      color: var(--primary-foreground);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+      transition: transform 140ms ease, filter 140ms ease;
     }
-    .dm1-md p { margin: 4px 0; line-height: 1.45; }
+    #dm1-chat-btn:hover { filter: brightness(1.07); }
+    #dm1-chat-btn:active { transform: scale(0.97); }
+
+    #dm1-chat-box {
+      position: fixed;
+      bottom: calc(70px + env(safe-area-inset-bottom, 0px));
+      right: 16px;
+      z-index: 55;
+      width: 380px;
+      max-width: calc(100vw - 24px);
+      height: min(500px, calc(100dvh - 100px));
+      display: none;
+      flex-direction: column;
+      background: var(--card);
+      color: var(--foreground);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.38);
+      overflow: hidden;
+    }
+    #dm1-chat-box.is-open { display: flex; }
+
+    #dm1-chat-header {
+      background: var(--card-elev);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    #dm1-chat-close {
+      min-width: 36px;
+      min-height: 36px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted-foreground);
+      font-size: 20px;
+      line-height: 1;
+      cursor: pointer;
+    }
+    #dm1-chat-close:hover {
+      background: var(--tint-pri);
+      color: var(--foreground);
+    }
+
+    #dm1-chat-msgs {
+      flex: 1 1 auto;
+      overflow-y: auto;
+      padding: 12px;
+      font-size: 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      background: var(--background);
+    }
+    .dm1-chat-bubble-bot {
+      align-self: flex-start;
+      background: var(--card);
+      color: var(--foreground);
+      border: 1px solid var(--border);
+      padding: 9px 12px;
+      border-radius: 12px 12px 12px 4px;
+      max-width: 94%;
+      overflow-x: auto;
+    }
+    .dm1-chat-bubble-user {
+      align-self: flex-end;
+      background: var(--primary);
+      color: var(--primary-foreground);
+      padding: 9px 12px;
+      border-radius: 12px 12px 4px 12px;
+      max-width: 86%;
+      word-break: break-word;
+    }
+
+    #dm1-chat-form {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px;
+      background: var(--card);
+      border-top: 1px solid var(--border);
+    }
+    #dm1-chat-input {
+      flex: 1 1 auto;
+      min-width: 0;
+      min-height: 40px;
+      padding: 8px 11px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--background);
+      color: var(--foreground);
+      font-size: 14px;
+      outline: none;
+    }
+    #dm1-chat-input:focus { border-color: var(--primary); }
+    #dm1-chat-send {
+      min-height: 40px;
+      padding: 0 14px;
+      border-radius: 10px;
+      border: none;
+      background: var(--primary);
+      color: var(--primary-foreground);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    #dm1-chat-send:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    .dm1-md h1, .dm1-md h2, .dm1-md h3 {
+      margin: 8px 0 4px 0;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--foreground);
+    }
+    .dm1-md p { margin: 4px 0; line-height: 1.48; }
     .dm1-md ul, .dm1-md ol { margin: 4px 0 4px 18px; padding: 0; }
+    .dm1-md ul { list-style: disc; }
+    .dm1-md ol { list-style: decimal; }
     .dm1-md li { margin-bottom: 3px; }
+    .dm1-md code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      padding: 1px 4px;
+      border-radius: 4px;
+      background: var(--card-elev);
+    }
     .dm1-md table {
       width: 100%;
       border-collapse: collapse;
@@ -6340,37 +6683,67 @@
       font-size: 12px;
     }
     .dm1-md th, .dm1-md td {
-      border: 1px solid #cbd5e1;
-      padding: 4px 6px;
+      border: 1px solid var(--border);
+      padding: 5px 7px;
       text-align: left;
     }
-    .dm1-md th { background: #e2e8f0; font-weight: 600; }
-    .dm1-md strong { font-weight: 600; color: #0f172a; }
+    .dm1-md th { background: var(--card-elev); font-weight: 600; }
+    .dm1-md strong { font-weight: 700; color: var(--foreground); }
+    .dm1-md a { color: var(--link); text-decoration: underline; }
+
+    @media screen and (max-width: 639px) {
+      #dm1-chat-btn {
+        right: 12px;
+        bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+        padding: 10px 14px;
+        font-size: 12.5px;
+      }
+      #dm1-chat-box {
+        left: 10px;
+        right: 10px;
+        bottom: calc(64px + env(safe-area-inset-bottom, 0px));
+        width: auto;
+        max-width: none;
+        height: min(68dvh, calc(100dvh - 84px));
+      }
+      /* Evita zoom automático no iOS Safari (inputs >= 16px) */
+      #dm1-chat-input { font-size: 16px; min-height: 44px; }
+      #dm1-chat-send, #dm1-chat-close { min-height: 44px; }
+    }
+
+    @media print {
+      #dm1-chat-btn, #dm1-chat-box { display: none !important; }
+    }
   </style>
 
-  <!-- Botão e janela flutuante do Assistente DM1 -->
-  <button id="dm1-chat-btn" type="button" onclick="toggleDm1Chat()" style="position:fixed;bottom:20px;right:20px;z-index:9999;background:#0f172a;color:#fff;border:none;border-radius:50px;padding:12px 18px;font-weight:600;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.25);">
-    Tirar dúvida (IA)
+  <!-- Botão e janela flutuante do Assistente Educacional DM1 -->
+  <button id="dm1-chat-btn" type="button" aria-expanded="false" aria-controls="dm1-chat-box" onclick="toggleDm1Chat()">
+    <span aria-hidden="true">💬</span>
+    <span>Tirar dúvida (IA)</span>
   </button>
 
-  <div id="dm1-chat-box" style="display:none;position:fixed;bottom:76px;right:20px;width:360px;max-width:92vw;background:#fff;border:1px solid #cbd5e1;border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.2);z-index:9999;font-family:sans-serif;overflow:hidden;">
-    <div style="background:#0f172a;color:#fff;padding:10px 14px;font-weight:600;display:flex;justify-content:space-between;align-items:center;">
-      <span>Assistente Educacional DM1</span>
-      <span onclick="toggleDm1Chat()" style="cursor:pointer;font-size:18px;">&times;</span>
+  <section id="dm1-chat-box" role="dialog" aria-label="Assistente Educacional DM1">
+    <div id="dm1-chat-header">
+      <div>
+        <div style="font-size:13.5px;font-weight:700;line-height:1.2;">Assistente Educacional DM1</div>
+        <div style="font-size:11px;color:var(--muted-foreground);">Apoio educativo · Zero cálculo de dose por IA</div>
+      </div>
+      <button id="dm1-chat-close" type="button" aria-label="Fechar assistente" onclick="toggleDm1Chat()">&times;</button>
     </div>
-    <div id="dm1-chat-msgs" style="height:300px;overflow-y:auto;padding:10px;font-size:13px;color:#1e293b;display:flex;flex-direction:column;gap:8px;">
-      <div style="background:#f1f5f9;padding:8px 10px;border-radius:8px;">
-        Olá! Posso tirar dúvidas educativas sobre DM1 e exames. Não faço cálculos de dose de insulina.
+    <div id="dm1-chat-msgs" aria-live="polite">
+      <div class="dm1-chat-bubble-bot">
+        Olá! Posso tirar dúvidas educativas sobre DM1, alimentação e exames. <strong>Não faço cálculos de dose de insulina</strong> (todo cálculo do app é 100% determinístico).
       </div>
     </div>
-    <div style="display:flex;border-top:1px solid #e2e8f0;padding:8px;gap:6px;">
-      <input id="dm1-chat-input" type="text" placeholder="Digite sua dúvida..." style="flex:1;padding:8px;border:1px solid #cbd5e1;border-radius:6px;font-size:13px;" onkeydown="if(event.key==='Enter')enviarPerguntaDm1()" />
-      <button type="button" onclick="enviarPerguntaDm1()" style="background:#2563eb;color:#fff;border:none;border-radius:6px;padding:0 12px;cursor:pointer;font-weight:600;">Enviar</button>
+    <div id="dm1-chat-form">
+      <input id="dm1-chat-input" type="text" placeholder="Digite sua dúvida..." autocomplete="off" onkeydown="if(event.key==='Enter'){event.preventDefault();enviarPerguntaDm1();}" />
+      <button id="dm1-chat-send" type="button" onclick="enviarPerguntaDm1()">Enviar</button>
     </div>
-  </div>
+  </section>
 
   <script>
     const AI_PROXY_URL = "https://muddy-mud-a76a.vjoaovictor004.workers.dev";
+    let dm1ChatBusy = false;
 
     async function perguntarAoAssistente(perguntaUsuario) {
       try {
@@ -6380,40 +6753,87 @@
           body: JSON.stringify({ prompt: perguntaUsuario })
         });
 
-        const data = await response.json();
+        const data = await response.json().catch(() => ({}));
 
         if (!response.ok) {
           console.error("Erro do proxy:", data);
           return `Erro ao consultar o assistente (${response.status}).`;
         }
 
-        return data.reply;
+        return data.reply || "Sem resposta do assistente no momento.";
       } catch (erro) {
         console.error("Falha de conexão:", erro);
-        return "Não foi possível conectar ao assistente. Verifique sua internet.";
+        return "Não foi possível conectar ao assistente. Verifique sua internet (a calculadora continua funcionando 100% offline).";
       }
     }
 
-    function toggleDm1Chat() {
+    function toggleDm1Chat(forceState) {
       const box = document.getElementById("dm1-chat-box");
-      box.style.display = box.style.display === "none" ? "block" : "none";
+      const btn = document.getElementById("dm1-chat-btn");
+      if (!box || !btn) return;
+      const willOpen = typeof forceState === "boolean" ? forceState : !box.classList.contains("is-open");
+      box.classList.toggle("is-open", willOpen);
+      btn.setAttribute("aria-expanded", String(willOpen));
+      if (willOpen) {
+        setTimeout(() => {
+          const inp = document.getElementById("dm1-chat-input");
+          if (inp && window.matchMedia("(min-width: 640px)").matches) inp.focus();
+        }, 50);
+      }
     }
+
+    document.addEventListener("keydown", (ev) => {
+      if (ev.key === "Escape") {
+        const box = document.getElementById("dm1-chat-box");
+        if (box && box.classList.contains("is-open")) toggleDm1Chat(false);
+      }
+    });
 
     function escaparHtml(texto) {
       return String(texto ?? "")
         .replace(/&/g, "&amp;")
         .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;");
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function sanitizarHtmlMarkdown(htmlBruto) {
+      const tpl = document.createElement("template");
+      tpl.innerHTML = htmlBruto;
+      const tagsProibidas = "script,iframe,object,embed,form,input,button,style,link,meta,svg,math";
+      tpl.content.querySelectorAll(tagsProibidas).forEach((el) => el.remove());
+      tpl.content.querySelectorAll("*").forEach((el) => {
+        Array.from(el.attributes).forEach((attr) => {
+          const nome = attr.name.toLowerCase();
+          const valor = attr.value.trim().toLowerCase();
+          if (nome.startsWith("on") || nome === "srcdoc") {
+            el.removeAttribute(attr.name);
+          } else if ((nome === "href" || nome === "src") && !valor.startsWith("https://") && !valor.startsWith("http://") && !valor.startsWith("mailto:")) {
+            el.removeAttribute(attr.name);
+          }
+        });
+        if (el.tagName === "A") {
+          el.setAttribute("target", "_blank");
+          el.setAttribute("rel", "noopener noreferrer");
+        }
+      });
+      return tpl.innerHTML;
     }
 
     async function enviarPerguntaDm1() {
+      if (dm1ChatBusy) return;
       const input = document.getElementById("dm1-chat-input");
+      const sendBtn = document.getElementById("dm1-chat-send");
       const msgs = document.getElementById("dm1-chat-msgs");
       const texto = input.value.trim();
       if (!texto) return;
 
+      dm1ChatBusy = true;
+      if (sendBtn) sendBtn.disabled = true;
+
       const userDiv = document.createElement("div");
-      userDiv.style.cssText = "align-self:flex-end;background:#2563eb;color:#fff;padding:8px 10px;border-radius:8px;max-width:85%;";
+      userDiv.className = "dm1-chat-bubble-user";
       userDiv.textContent = texto;
       msgs.appendChild(userDiv);
 
@@ -6421,21 +6841,29 @@
       msgs.scrollTop = msgs.scrollHeight;
 
       const loadDiv = document.createElement("div");
-      loadDiv.style.cssText = "background:#f1f5f9;padding:8px 10px;border-radius:8px;font-style:italic;color:#64748b;";
+      loadDiv.className = "dm1-chat-bubble-bot";
+      loadDiv.style.fontStyle = "italic";
+      loadDiv.style.color = "var(--muted-foreground)";
       loadDiv.textContent = "Pensando...";
       msgs.appendChild(loadDiv);
       msgs.scrollTop = msgs.scrollHeight;
 
-      const resposta = await perguntarAoAssistente(texto);
+      try {
+        const resposta = await perguntarAoAssistente(texto);
+        const textoSeguro = escaparHtml(resposta);
+        const htmlBruto = (typeof marked !== "undefined" && typeof marked.parse === "function")
+          ? marked.parse(textoSeguro)
+          : textoSeguro.replace(/\n/g, "<br>");
 
-      const htmlResposta = (typeof marked !== "undefined")
-        ? marked.parse(resposta)
-        : escaparHtml(resposta).replace(/\n/g, "<br>");
-
-      loadDiv.style.cssText = "background:#f1f5f9;padding:8px 10px;border-radius:8px;max-width:95%;overflow-x:auto;";
-      loadDiv.className = "dm1-md";
-      loadDiv.innerHTML = htmlResposta;
-      msgs.scrollTop = msgs.scrollHeight;
+        loadDiv.style.fontStyle = "normal";
+        loadDiv.style.color = "";
+        loadDiv.classList.add("dm1-md");
+        loadDiv.innerHTML = sanitizarHtmlMarkdown(htmlBruto);
+      } finally {
+        dm1ChatBusy = false;
+        if (sendBtn) sendBtn.disabled = false;
+        msgs.scrollTop = msgs.scrollHeight;
+      }
     }
   </script>
 </body>

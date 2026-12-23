@@ -8,7 +8,7 @@
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#0d1117",
+  "background_color": "#0f172a",
   "theme_color": "#0969da",
   "categories": ["health", "medical", "utilities"],
   "icons": [
