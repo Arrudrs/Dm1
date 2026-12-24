@@ -368,13 +368,17 @@
     }
 
     .club-filter {
-      min-height: 44px;
-      padding: 6px 11px;
+      min-height: 36px;
+      padding: 5px 12px;
       border: 1px solid var(--border);
+      background: var(--card-elev);
+      color: var(--muted-foreground);
       border-radius: 999px;
-      font-size: 0.8125rem;
+      font-size: 0.78rem;
       font-weight: 600;
+      transition: all 0.15s ease;
     }
+    .club-filter:hover { border-color: var(--primary); color: var(--foreground); }
     .club-filter[aria-pressed="true"] {
       background: var(--primary);
       border-color: var(--primary);
@@ -382,31 +386,31 @@
     }
     .club-card {
       display: grid;
-      grid-template-columns: 88px minmax(0, 1fr);
-      gap: 10px;
-      padding: 10px;
+      grid-template-columns: 84px minmax(0, 1fr);
+      gap: 12px;
+      padding: 12px;
+      border-radius: 16px;
+      background: var(--card-elev);
+      border: 1px solid var(--border);
+      transition: border-color 0.15s ease, transform 0.15s ease;
+    }
+    .club-card:hover {
+      border-color: var(--primary);
     }
     .club-art {
-      width: 88px;
-      height: 108px;
-      border-radius: 8px;
-      object-fit: contain;
+      width: 84px;
+      height: 100px;
+      border-radius: 12px;
+      object-fit: cover;
       background-color: var(--tint-pri);
+      border: 1px solid var(--border);
     }
     .club-example {
       display: grid;
       place-items: center;
       background-repeat: no-repeat;
     }
-    .club-example span { font-size: 1.5rem; }
-    .club-example:is(.demo-insumos, .demo-livro, .demo-sensor) {
-      background-image: url('clube-fotos.png');
-      background-size: 300% auto;
-    }
-    .club-example:is(.demo-insumos, .demo-livro, .demo-sensor) span { display: none; }
-    .club-example.demo-insumos { background-position: left center; }
-    .club-example.demo-livro { background-position: center; }
-    .club-example.demo-sensor { background-position: right center; }
+    .club-example span { font-size: 1.65rem; }
 
     .site-map-region {
       position: relative;
@@ -546,8 +550,9 @@
             <p class="text-xs text-[var(--muted-foreground)]">Entre para sincronizar seus dados entre celular e PC</p>
           </div>
         </div>
-        <button type="button" data-theme-toggle class="tap-btn shrink-0 px-2.5 py-1.5 text-xs font-semibold bg-[var(--card-elev)] border border-[var(--border)] text-[var(--foreground)] hover:border-[var(--primary)]" title="Alternar entre Modo Diurno (Claro) e Modo Noturno (Escuro)">
-          <span data-theme-label>☀️ Diurno</span>
+        <button type="button" data-theme-toggle aria-label="Alternar entre Modo Diurno e Modo Noturno" class="tap-btn shrink-0 w-9 h-9 inline-flex items-center justify-center rounded-xl bg-[var(--card-elev)] border border-[var(--border)] text-[var(--foreground)] hover:border-[var(--primary)]" title="Alternar para Modo Diurno (Claro)">
+          <svg data-icon-sun class="w-4 h-4 text-[#fbbf24]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+          <svg data-icon-moon class="hidden w-4 h-4 text-[var(--link)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
         </button>
       </div>
 
@@ -605,8 +610,8 @@
     <!-- =================================================================== -->
     <!-- 1. MINIMALIST HEADER & SEGMENTED NAVIGATION                         -->
     <!-- =================================================================== -->
-    <header class="flex flex-col gap-3">
-      <div class="flex flex-wrap items-center justify-between gap-2 min-w-0">
+    <header class="flex flex-col gap-2.5">
+      <div class="flex items-start justify-between gap-3 min-w-0">
         <div class="flex items-center gap-3 min-w-0">
           <span class="brand-mark">
             <img src="logo.png" class="brand-logo-light" alt="" width="72" height="72" />
@@ -616,37 +621,42 @@
             <div class="flex items-center gap-2">
               <h1 class="text-base font-bold tracking-tight text-[var(--foreground)] leading-tight">Piloto Automático<span class="sr-only"> DM1</span></h1>
               <span class="font-mono text-[10px] font-semibold px-1.5 py-0.5 rounded-md bg-[var(--tint-pri)] text-[var(--link)] border border-[var(--border)]">v4.0</span>
+              <span id="header-patient-badge" class="hidden text-[11px] font-medium px-2 py-0.5 rounded-full bg-[var(--card)] border border-[var(--border)] text-[var(--muted-foreground)] truncate max-w-[140px]"></span>
             </div>
             <p id="header-context-line" class="text-[11px] text-[var(--muted-foreground)] font-mono truncate">
               Caneta 1 U · Basal 30U/dia (10:00 & 22:00)
             </p>
           </div>
         </div>
-        <div class="flex max-w-full min-w-0 flex-wrap items-center gap-1.5">
-          <button id="btn-theme-toggle" type="button" data-theme-toggle class="tap-btn px-2.5 py-1.5 text-xs font-semibold bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)] hover:border-[var(--primary)]" title="Alternar entre Modo Diurno (Claro) e Modo Noturno (Escuro)">
-            <span data-theme-label>☀️ Diurno</span>
-          </button>
-          <div class="inline-flex shrink-0 items-center gap-1.5">
-          <button id="btn-open-profile" type="button" class="tap-btn px-2.5 py-1.5 text-xs font-semibold bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)] hover:border-[var(--primary)]" title="Meus dados pessoais, insulinas e contato de emergência">
+        <!-- Ícone discreto fixo no canto superior direito do site (PC e Celular) -->
+        <button id="btn-theme-toggle" type="button" data-theme-toggle aria-label="Alternar entre Modo Diurno e Modo Noturno" class="tap-btn shrink-0 w-9 h-9 inline-flex items-center justify-center rounded-xl bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)] hover:border-[var(--primary)]" title="Ativar Modo Diurno (Claro)">
+          <svg data-icon-sun class="w-4 h-4 text-[#fbbf24]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+          <svg data-icon-moon class="hidden w-4 h-4 text-[var(--link)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+        </button>
+      </div>
+
+      <div class="flex max-w-full min-w-0 flex-wrap items-center gap-1.5">
+        <div class="inline-flex shrink-0 items-center gap-1.5">
+          <button id="btn-open-profile" type="button" class="tap-btn px-2.5 py-1.5 text-xs font-semibold bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)] hover:border-[var(--primary)]" title="Meus dados pessoais, insulinas, sensor e cartão de emergência">
             👤 Meus Dados
           </button>
-          <button id="btn-open-club" type="button" data-screen="club" aria-controls="screen-club" class="screen-tab tap-btn px-2.5 py-1.5 text-xs font-semibold whitespace-nowrap bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)] hover:border-[var(--primary)]">
-            Clube DM1
-          </button>
-          </div>
-          <button id="btn-cloud-account" type="button" class="tap-btn px-2.5 py-1.5 text-xs font-semibold bg-[var(--card)] border border-[var(--border)] text-[var(--link)] hover:border-[var(--primary)]" title="Conta e sincronização na nuvem">
-            ☁️ Entrar
-          </button>
-          <button id="btn-open-help" type="button" class="tap-btn px-2.5 py-1.5 text-xs font-semibold bg-[var(--card)] border border-[var(--border)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:border-[var(--primary)]" title="Guia rápido para entender o app">
-            ? Ajuda
-          </button>
-          <a id="btn-send-feedback" href="https://github.com/Arrudrs/Dm1/issues/new" target="_blank" rel="noopener" class="tap-btn inline-flex items-center px-2.5 py-1.5 text-xs font-semibold bg-[var(--card)] border border-[var(--border)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:border-[var(--primary)]" title="Reportar erro ou sugestão desta versão">
-            💬 Feedback
-          </a>
-          <button data-pwa-install hidden type="button" class="tap-btn px-2.5 py-1.5 text-xs font-semibold bg-[var(--tint-pri)] border border-[var(--primary)] text-[var(--link)] hover:opacity-90" title="Instalar o Piloto DM1 como aplicativo no seu aparelho">
-            📲 Instalar app
+          <button id="btn-open-club" type="button" data-screen="club" aria-controls="screen-club" class="screen-tab tap-btn px-2.5 py-1.5 text-xs font-semibold whitespace-nowrap bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)] hover:border-[var(--primary)] inline-flex items-center gap-1.5">
+            <span>🛍️ Clube DM1</span>
+            <span id="nav-club-badge" class="hidden font-mono text-[10px] px-1.5 py-0.2 rounded-full bg-[var(--card-elev)] border border-[var(--border)] text-[var(--warning)]">0</span>
           </button>
         </div>
+        <button id="btn-cloud-account" type="button" class="tap-btn px-2.5 py-1.5 text-xs font-semibold bg-[var(--card)] border border-[var(--border)] text-[var(--link)] hover:border-[var(--primary)]" title="Conta e sincronização na nuvem">
+          ☁️ Entrar
+        </button>
+        <button id="btn-open-help" type="button" class="tap-btn px-2.5 py-1.5 text-xs font-semibold bg-[var(--card)] border border-[var(--border)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:border-[var(--primary)]" title="Guia rápido para entender o app">
+          ? Ajuda
+        </button>
+        <a id="btn-send-feedback" href="https://github.com/Arrudrs/Dm1/issues/new" target="_blank" rel="noopener" class="tap-btn inline-flex items-center px-2.5 py-1.5 text-xs font-semibold bg-[var(--card)] border border-[var(--border)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:border-[var(--primary)]" title="Reportar erro ou sugestão desta versão">
+          💬 Feedback
+        </a>
+        <button data-pwa-install hidden type="button" class="tap-btn px-2.5 py-1.5 text-xs font-semibold bg-[var(--tint-pri)] border border-[var(--primary)] text-[var(--link)] hover:opacity-90" title="Instalar o Piloto DM1 como aplicativo no seu aparelho">
+          📲 Instalar app
+        </button>
       </div>
 
       <!-- Segmented Control: Original Tabs + Ver Tudo Junto -->
@@ -692,7 +702,10 @@
       <section id="low-pen-notice" class="hidden surface-card border-[var(--warning)] p-3 text-xs" aria-labelledby="low-pen-title">
         <h2 id="low-pen-title" class="text-sm font-bold text-[var(--warning)]">Saldo baixo na caneta</h2>
         <p id="low-pen-balances" class="mt-1"></p>
-        <button id="low-pen-history" type="button" class="min-h-[44px] font-semibold text-[var(--link)] underline">Ver histórico da caneta</button>
+        <div class="flex flex-wrap items-center gap-x-4 gap-y-1">
+          <button id="low-pen-history" type="button" class="min-h-[40px] font-semibold text-[var(--link)] underline">Ver histórico da caneta</button>
+          <button type="button" data-goto-club="Insumos" class="hidden club-ctx-link min-h-[40px] font-semibold text-[var(--warning)] underline">🛍️ Ver agulhas e tiras no Clube DM1 →</button>
+        </div>
       </section>
       <section id="latest-diary" class="surface-well px-3.5 py-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-xs" aria-labelledby="latest-diary-title">
         <div class="flex flex-wrap items-center gap-x-2 gap-y-0.5 min-w-0">
@@ -717,11 +730,14 @@
         <p class="text-xs text-[var(--foreground)] leading-relaxed">
           <strong>Regra dos 15:</strong> Ingerir <strong>15 g de carboidrato rápido</strong> (suco, açúcar ou glicose) e aguardar <strong>15 minutos</strong> para repetir o teste antes de aplicar insulina.
         </p>
-        <div class="flex items-center justify-between pt-1">
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
           <span id="hypo-timer-txt" class="text-sm font-mono font-bold text-[var(--dm1-hypo)]">Cronômetro: 15:00</span>
-          <button id="btn-hypo-timer" type="button" class="tap-btn text-xs px-3 py-1.5 bg-[var(--card)] border border-[var(--dm1-hypo)] text-[var(--dm1-hypo)] font-mono font-semibold">
-            ▶ Iniciar 15 min
-          </button>
+          <div class="flex items-center gap-2">
+            <button type="button" data-goto-club="Hipoglicemia" class="hidden club-ctx-link text-[11px] font-semibold text-[var(--foreground)] underline">🛍️ Ver sachês 15g no Clube</button>
+            <button id="btn-hypo-timer" type="button" class="tap-btn text-xs px-3 py-1.5 bg-[var(--card)] border border-[var(--dm1-hypo)] text-[var(--dm1-hypo)] font-mono font-semibold">
+              ▶ Iniciar 15 min
+            </button>
+          </div>
         </div>
       </div>
 
@@ -1261,6 +1277,20 @@
           </button>
         </div>
       </section>
+
+      <!-- Vitrine pública enxuta do Clube DM1 direto na tela inicial (visível para todos quando há produtos ativos) -->
+      <section id="club-home-spotlight" class="hidden surface-card p-4 space-y-3" aria-labelledby="club-spotlight-title">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2 min-w-0">
+            <h2 id="club-spotlight-title" class="text-xs sm:text-sm font-bold text-[var(--foreground)]">🛍️ Insumos &amp; Recomendações — Clube DM1</h2>
+            <span id="club-spotlight-badge" class="font-mono text-[10px] px-2 py-0.5 rounded-full bg-[var(--tint-warn)] border border-[var(--warning)] text-[var(--warning)]">Ofertas</span>
+          </div>
+          <button type="button" data-goto-club="" class="tap-btn px-2.5 py-1 rounded-lg bg-[var(--card-elev)] border border-[var(--border)] text-xs font-semibold text-[var(--link)] hover:border-[var(--primary)]">
+            Ver vitrine completa →
+          </button>
+        </div>
+        <div id="club-spotlight-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs"></div>
+      </section>
     </main>
 
     <!-- =================================================================== -->
@@ -1474,6 +1504,11 @@
           <ul id="pen-history-list" class="space-y-2"></ul>
         </div>
       </details>
+
+      <div id="basal-club-banner" class="hidden surface-well px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+        <span class="text-[var(--muted-foreground)]">💉 Precisando repor <strong>agulhas 4mm, tiras de glicemia ou adesivos de sensor</strong>?</span>
+        <button type="button" data-goto-club="" class="font-semibold text-[var(--link)] hover:underline">Ver ofertas verificadas no Clube DM1 →</button>
+      </div>
     </section>
 
     <!-- =================================================================== -->
@@ -1886,22 +1921,43 @@
     </section>
 
     <!-- =================================================================== -->
-    <!-- RECOMENDAÇÕES & INSUMOS (AFILIADOS — VISÍVEL QUANDO HÁ LINKS ATIVOS) -->
+    <!-- RECOMENDAÇÕES & INSUMOS (CLUBE DM1 — CURADORIA & AFILIADOS)         -->
     <!-- =================================================================== -->
     <section id="screen-club" class="hidden">
       <section id="affiliates-section" class="surface-card p-4 sm:p-5 space-y-4" aria-labelledby="public-links-title">
-        <div class="flex flex-wrap items-start justify-between gap-2">
+        <div class="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <h2 id="public-links-title" tabindex="-1" class="text-xl font-bold">Clube DM1</h2>
-            <p class="mt-1 text-xs text-[var(--muted-foreground)]">Insumos, sensores e recomendações selecionadas para quem convive com DM1.</p>
+            <div class="flex items-center gap-2">
+              <h2 id="public-links-title" tabindex="-1" class="text-lg font-bold">🛍️ Clube DM1</h2>
+              <span id="club-count-pill" class="font-mono text-[11px] px-2 py-0.5 rounded-full bg-[var(--card-elev)] border border-[var(--border)] text-[var(--muted-foreground)]">0 itens</span>
+            </div>
+            <p class="mt-1 text-xs text-[var(--muted-foreground)]">Curadoria de insumos, sensores, correção de hipoglicemia e acessórios com melhor custo-benefício para DM1.</p>
           </div>
-          <button id="btn-open-creator" type="button" class="hidden tap-btn min-h-[44px] px-2.5 py-1.5 text-xs font-bold bg-[var(--tint-warn)] border border-[var(--warning)] text-[var(--warning)] hover:opacity-90" title="Painel exclusivo do criador (links de afiliados)">
+          <button id="btn-open-creator" type="button" class="hidden tap-btn min-h-[40px] px-3 py-1.5 text-xs font-bold bg-[var(--tint-warn)] border border-[var(--warning)] text-[var(--warning)] hover:opacity-90" title="Painel exclusivo do criador (links de afiliados)">
             👑 Painel do Criador
           </button>
         </div>
-        <div id="club-filters" role="group" aria-label="Filtrar por categoria" class="flex flex-wrap gap-1.5"></div>
+
+        <!-- Sugestão inteligente cruzada com o Perfil do Paciente (Sensor/Glicosímetro) -->
+        <div id="club-profile-hint" class="hidden surface-well px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <span id="club-profile-hint-text" class="text-[var(--foreground)]"></span>
+          <button id="club-profile-filter-btn" type="button" class="text-[11px] font-semibold text-[var(--link)] underline">Filtrar compatíveis</button>
+        </div>
+
+        <!-- Busca rápida + Pílulas de categoria -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+          <div id="club-filters" role="group" aria-label="Filtrar por categoria" class="flex flex-wrap gap-1.5"></div>
+          <div class="relative w-full sm:w-56 shrink-0">
+            <input id="club-search" type="search" placeholder="Buscar tiras, agulha 4mm, Libre..." class="w-full min-h-[36px] pl-3 pr-3 py-1.5 rounded-xl bg-[var(--card-elev)] border border-[var(--border)] text-xs focus:outline-none focus:border-[var(--primary)]" />
+          </div>
+        </div>
+
         <p id="club-result-count" role="status" class="sr-only"></p>
-        <div id="affiliates-grid" class="grid grid-cols-1 sm:grid-cols-2 content-start gap-2 text-sm"></div>
+        <div id="affiliates-grid" class="grid grid-cols-1 sm:grid-cols-2 content-start gap-3 text-sm"></div>
+
+        <p class="pt-2 border-t border-[var(--border)] text-[11px] text-[var(--muted-foreground)]">
+          💡 <strong>Transparência:</strong> Ao comprar pelos links verificados do Clube DM1 (Mercado Livre, Amazon, Shopee ou farmácias parceiras), você paga o mesmo preço da loja e apoia a manutenção gratuita do Piloto Automático DM1.
+        </p>
       </section>
     </section>
 
@@ -1952,45 +2008,51 @@
         <div class="flex flex-wrap items-center gap-x-3 gap-y-2">
           <div class="basis-full flex items-center justify-between gap-2">
             <h3 class="text-sm font-bold">Links publicados no Supabase</h3>
-            <button id="cr-new" type="button" aria-controls="creator-form" aria-expanded="false" class="tap-btn min-h-[44px] px-3 py-2 bg-[var(--primary)] text-[var(--primary-foreground)] font-bold">Novo link</button>
+            <button id="cr-new" type="button" aria-controls="creator-form" aria-expanded="false" class="tap-btn min-h-[40px] px-3 py-1.5 bg-[var(--primary)] text-[var(--primary-foreground)] font-bold">+ Novo produto</button>
           </div>
-          <button id="cr-preview" type="button" class="text-[11px] text-[var(--link)] underline">Ver no Clube DM1</button>
+          <button id="cr-preview" type="button" class="text-[11px] text-[var(--link)] underline">Ver vitrine no Clube DM1</button>
           <button id="cr-refresh" type="button" class="text-[11px] text-[var(--link)] underline">↻ Atualizar lista</button>
         </div>
         <p id="cr-msg" role="status" class="hidden text-xs font-semibold"></p>
       <!-- Formulário Criar / Editar Link -->
       <form id="creator-form" aria-labelledby="cr-form-heading" class="hidden surface-well p-3.5 space-y-2.5">
         <div class="flex items-center justify-between">
-          <strong id="cr-form-heading" class="text-xs text-[var(--foreground)]">+ Novo link de afiliado</strong>
-          <button id="cr-cancel-edit" type="button" class="min-h-[44px] text-xs text-[var(--muted-foreground)] underline">Cancelar</button>
+          <strong id="cr-form-heading" class="text-xs text-[var(--foreground)]">+ Novo produto no Clube DM1</strong>
+          <button id="cr-cancel-edit" type="button" class="min-h-[36px] text-xs text-[var(--muted-foreground)] underline">Cancelar</button>
         </div>
         <input id="cr-id" type="hidden" value="" />
-        <label class="block text-xs font-semibold">Foto do item (opcional)
-          <input id="cr-photo" type="file" accept="image/jpeg,image/png,image/webp" class="mt-1 block w-full min-w-0 text-xs" />
-          <span class="mt-1 block font-normal text-[var(--muted-foreground)]">JPG, PNG ou WebP de até 400 KB.</span>
-        </label>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-          <label class="grid min-w-0 gap-1 text-xs font-semibold">Título<input id="cr-title" type="text" required placeholder="Título (ex.: Agulhas 4mm p/ Caneta)" class="min-h-[44px] w-full min-w-0 px-3 py-2 rounded-xl bg-[var(--card)] border border-[var(--border)] text-xs focus:outline-none focus:border-[var(--primary)]" /></label>
-          <label class="grid min-w-0 gap-1 text-xs font-semibold">Endereço do link<input id="cr-url" type="url" required placeholder="URL de afiliado (https://...)" class="min-h-[44px] w-full min-w-0 px-3 py-2 rounded-xl bg-[var(--card)] border border-[var(--border)] font-mono text-xs focus:outline-none focus:border-[var(--primary)]" /></label>
-          <label class="grid min-w-0 gap-1 text-xs font-semibold">Descrição (opcional)<input id="cr-desc" type="text" placeholder="Descrição curta (ex.: Caixa 100un · Melhor preço)" class="min-h-[44px] w-full min-w-0 px-3 py-2 rounded-xl bg-[var(--card)] border border-[var(--border)] text-xs focus:outline-none focus:border-[var(--primary)]" /></label>
+          <label class="grid min-w-0 gap-1 text-xs font-semibold">Título do produto<input id="cr-title" type="text" required placeholder="Ex.: Caixa 100 Agulhas 4mm Ultra-Fine" class="min-h-[40px] w-full min-w-0 px-3 py-2 rounded-xl bg-[var(--card)] border border-[var(--border)] text-xs focus:outline-none focus:border-[var(--primary)]" /></label>
+          <label class="grid min-w-0 gap-1 text-xs font-semibold">Link de afiliado (ML / Amazon / Shopee)<input id="cr-url" type="url" required placeholder="https://meli.la/... ou https://amzn.to/..." class="min-h-[40px] w-full min-w-0 px-3 py-2 rounded-xl bg-[var(--card)] border border-[var(--border)] font-mono text-xs focus:outline-none focus:border-[var(--primary)]" /></label>
+          <label class="grid min-w-0 gap-1 text-xs font-semibold">Benefício / Preço / Cupom (opcional)<input id="cr-desc" type="text" placeholder="Ex.: R$ 54,90 · Não dói · Compatível com todas as canetas" class="min-h-[40px] w-full min-w-0 px-3 py-2 rounded-xl bg-[var(--card)] border border-[var(--border)] text-xs focus:outline-none focus:border-[var(--primary)]" /></label>
           <div class="grid grid-cols-3 gap-1.5">
-            <label class="grid min-w-0 gap-1 text-xs font-semibold">Categoria<select id="cr-category" class="min-h-[44px] w-full min-w-0 col-span-2 px-2 py-2 rounded-xl bg-[var(--card)] border border-[var(--border)] text-xs">
-              <option value="Insumos">💉 Insumos</option>
-              <option value="Sensores">📡 Sensores</option>
-              <option value="Alimentos">🥗 Alimentos</option>
-              <option value="Livros">📚 Livros &amp; Guias</option>
-              <option value="Geral">⭐ Geral</option>
+            <label class="grid min-w-0 gap-1 text-xs font-semibold col-span-2">Categoria<select id="cr-category" class="min-h-[40px] w-full min-w-0 px-2 py-2 rounded-xl bg-[var(--card)] border border-[var(--border)] text-xs">
+              <option value="Insumos">💉 Tiras, Agulhas &amp; Lancetas</option>
+              <option value="Sensores">📡 Sensores &amp; Adesivos</option>
+              <option value="Hipoglicemia">⚡ S.O.S. Hipoglicemia (Glicose)</option>
+              <option value="Transporte">🧊 Cases Térmicos &amp; Balanças</option>
+              <option value="Alimentos">🥗 Alimentos &amp; Low-Carb</option>
+              <option value="Livros">📚 Livros &amp; Educação DM1</option>
+              <option value="Geral">⭐ Outros Recomendados</option>
             </select></label>
-            <label class="grid min-w-0 gap-1 text-xs font-semibold">Ordem<input id="cr-order" type="number" value="0" title="Ordem (menor aparece primeiro)" placeholder="Ordem" class="min-h-[44px] w-full min-w-0 px-2 py-2 rounded-xl bg-[var(--card)] border border-[var(--border)] font-mono text-xs text-center" /></label>
+            <label class="grid min-w-0 gap-1 text-xs font-semibold">Ordem<input id="cr-order" type="number" value="0" title="Ordem (menor aparece primeiro)" placeholder="0" class="min-h-[40px] w-full min-w-0 px-2 py-2 rounded-xl bg-[var(--card)] border border-[var(--border)] font-mono text-xs text-center" /></label>
           </div>
         </div>
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <label class="grid min-w-0 gap-1 text-xs font-semibold">Selo (opcional)<input id="cr-badge" type="text" placeholder="Selo opcional (ex.: Oferta, Recomendado)" class="min-h-[44px] w-full min-w-0 flex-1 min-w-[160px] px-3 py-1.5 rounded-xl bg-[var(--card)] border border-[var(--border)] text-xs focus:outline-none focus:border-[var(--primary)]" /></label>
-          <label class="inline-flex items-center gap-1.5 text-xs font-semibold">
-            <input id="cr-active" type="checkbox" checked /> Visível na prévia
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <label class="grid min-w-0 gap-1 text-xs font-semibold">Link da imagem do produto (opcional)
+            <input id="cr-photo-url" type="url" placeholder="https://http2.mlstatic.com/...jpg" class="min-h-[38px] w-full min-w-0 px-3 py-1.5 rounded-xl bg-[var(--card)] border border-[var(--border)] font-mono text-xs focus:outline-none focus:border-[var(--primary)]" />
           </label>
-          <button id="cr-submit" type="submit" class="tap-btn px-4 py-2 bg-[var(--primary)] text-[var(--primary-foreground)] font-bold">
-            Adicionar link de teste
+          <label class="grid min-w-0 gap-1 text-xs font-semibold">Ou enviar foto do computador (opcional)
+            <input id="cr-photo" type="file" accept="image/jpeg,image/png,image/webp" class="min-h-[38px] block w-full min-w-0 text-xs pt-1.5" />
+          </label>
+        </div>
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+          <label class="grid min-w-0 gap-1 text-xs font-semibold flex-1 min-w-[170px]">Selo de destaque (opcional)<input id="cr-badge" type="text" placeholder="Ex.: Mais vendido · Frete Full · Cupom" class="min-h-[38px] w-full min-w-0 px-3 py-1.5 rounded-xl bg-[var(--card)] border border-[var(--border)] text-xs focus:outline-none focus:border-[var(--primary)]" /></label>
+          <label class="inline-flex items-center gap-1.5 text-xs font-semibold pt-4">
+            <input id="cr-active" type="checkbox" checked /> Ativo na vitrine
+          </label>
+          <button id="cr-submit" type="submit" class="tap-btn px-4 py-2 mt-3 bg-[var(--primary)] text-[var(--primary-foreground)] font-bold">
+            Publicar produto
           </button>
         </div>
       </form>
@@ -2104,11 +2166,11 @@
   <!-- CAMPO DE DADOS DO PACIENTE (PERFIL + CONTA)                       -->
   <!-- ================================================================= -->
   <div id="profile-modal" class="modal-backdrop" style="display:none" role="dialog" aria-modal="true" aria-labelledby="profile-title">
-    <div class="surface-card w-full max-w-lg p-5 space-y-4 my-4 text-xs">
+    <div class="surface-card w-full max-w-xl p-5 space-y-4 my-4 text-xs">
       <div class="flex items-center justify-between gap-2">
         <div>
-          <h2 id="profile-title" class="text-base font-bold">👤 Meus Dados (Perfil do Paciente)</h2>
-          <p class="text-[11px] text-[var(--muted-foreground)]">Salvo na sua conta e incluído automaticamente no Relatório PDF para consulta.</p>
+          <h2 id="profile-title" class="text-base font-bold">👤 Meus Dados &amp; Ficha Clínica DM1</h2>
+          <p class="text-[11px] text-[var(--muted-foreground)]">Calcula indicadores clínicos, gera seu Cartão de Emergência e preenche o Relatório PDF para consulta.</p>
         </div>
         <button id="profile-close" type="button" class="tap-btn px-3 py-1 bg-[var(--card-elev)] border border-[var(--border)] font-semibold">Fechar</button>
       </div>
@@ -2125,40 +2187,188 @@
         </div>
       </div>
 
+      <!-- Live Clinical Summary Strip (computed automatically from profile + basal + diary) -->
+      <div id="profile-clinical-kpis" class="grid grid-cols-3 gap-2 text-center">
+        <div class="surface-well p-2.5">
+          <span class="block text-[10px] uppercase tracking-wider text-[var(--muted-foreground)]">Idade · Tempo DM1</span>
+          <strong id="pf-kpi-age" class="font-mono text-xs text-[var(--foreground)]">—</strong>
+        </div>
+        <div class="surface-well p-2.5">
+          <span class="block text-[10px] uppercase tracking-wider text-[var(--muted-foreground)]">Dose Total (UI/kg)</span>
+          <strong id="pf-kpi-tdd" class="font-mono text-xs text-[var(--link)]">—</strong>
+        </div>
+        <div class="surface-well p-2.5">
+          <span class="block text-[10px] uppercase tracking-wider text-[var(--muted-foreground)]">Basal vs Rápida</span>
+          <strong id="pf-kpi-split" class="font-mono text-xs text-[var(--foreground)]">—</strong>
+        </div>
+      </div>
+
       <form id="profile-form" class="space-y-3">
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
           <label class="block">
             <span class="text-[11px] font-semibold text-[var(--muted-foreground)]">Nome completo</span>
             <input id="pf-name" type="text" placeholder="Ex.: Maria Silva" class="mt-1 w-full px-3 py-2 rounded-xl bg-[var(--card-elev)] border border-[var(--border)] text-xs focus:outline-none focus:border-[var(--primary)]" />
           </label>
+          <div class="grid grid-cols-2 gap-2">
+            <label class="block min-w-0">
+              <span class="text-[11px] font-semibold text-[var(--muted-foreground)]">Nascimento</span>
+              <input id="pf-dob" type="date" class="mt-1 w-full px-2.5 py-2 rounded-xl bg-[var(--card-elev)] border border-[var(--border)] font-mono text-xs focus:outline-none focus:border-[var(--primary)]" />
+            </label>
+            <label class="block min-w-0">
+              <span class="text-[11px] font-semibold text-[var(--muted-foreground)]">Ano diag. DM1</span>
+              <input id="pf-diag-year" type="number" min="1940" max="2030" inputmode="numeric" placeholder="Ex.: 2018" class="mt-1 w-full px-2.5 py-2 rounded-xl bg-[var(--card-elev)] border border-[var(--border)] font-mono text-xs focus:outline-none focus:border-[var(--primary)]" />
+            </label>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <label class="block min-w-0">
+              <span class="text-[11px] font-semibold text-[var(--muted-foreground)]">Peso atual (kg)</span>
+              <input id="pf-weight" type="number" min="5" max="300" step="0.1" inputmode="decimal" placeholder="Ex.: 72" class="mt-1 w-full px-2.5 py-2 rounded-xl bg-[var(--card-elev)] border border-[var(--border)] font-mono text-xs focus:outline-none focus:border-[var(--primary)]" />
+            </label>
+            <label class="block min-w-0">
+              <span class="text-[11px] font-semibold text-[var(--muted-foreground)]">Tipo sanguíneo</span>
+              <select id="pf-blood" class="mt-1 w-full px-2.5 py-2 rounded-xl bg-[var(--card-elev)] border border-[var(--border)] text-xs focus:outline-none focus:border-[var(--primary)]">
+                <option value="">Não informado</option>
+                <option value="O+">O+</option><option value="O-">O-</option>
+                <option value="A+">A+</option><option value="A-">A-</option>
+                <option value="B+">B+</option><option value="B-">B-</option>
+                <option value="AB+">AB+</option><option value="AB-">AB-</option>
+              </select>
+            </label>
+          </div>
+
           <label class="block">
-            <span class="text-[11px] font-semibold text-[var(--muted-foreground)]">Data de nascimento</span>
-            <input id="pf-dob" type="date" class="mt-1 w-full px-3 py-2 rounded-xl bg-[var(--card-elev)] border border-[var(--border)] font-mono text-xs focus:outline-none focus:border-[var(--primary)]" />
+            <span class="text-[11px] font-semibold text-[var(--muted-foreground)]">Sensor / Glicosímetro</span>
+            <input id="pf-sensor" type="text" list="list-sensors" placeholder="Ex.: FreeStyle Libre 2, Accu-Chek" class="mt-1 w-full px-3 py-2 rounded-xl bg-[var(--card-elev)] border border-[var(--border)] text-xs focus:outline-none focus:border-[var(--primary)]" />
           </label>
+
           <label class="block">
-            <span class="text-[11px] font-semibold text-[var(--muted-foreground)]">Insulina Rápida</span>
-            <input id="pf-rapid" type="text" placeholder="Ex.: NovoRapid, Fiasp, Humalog" class="mt-1 w-full px-3 py-2 rounded-xl bg-[var(--card-elev)] border border-[var(--border)] text-xs focus:outline-none focus:border-[var(--primary)]" />
+            <span class="text-[11px] font-semibold text-[var(--muted-foreground)]">Insulina Rápida (Caneta 1 U)</span>
+            <input id="pf-rapid" type="text" list="list-rapid-insulins" placeholder="Ex.: Fiasp, NovoRapid, Humalog, Apidra" class="mt-1 w-full px-3 py-2 rounded-xl bg-[var(--card-elev)] border border-[var(--border)] text-xs focus:outline-none focus:border-[var(--primary)]" />
           </label>
           <label class="block">
             <span class="text-[11px] font-semibold text-[var(--muted-foreground)]">Insulina Basal (Lenta)</span>
-            <input id="pf-basal" type="text" placeholder="Ex.: Tresiba, Lantus, Toujeo" class="mt-1 w-full px-3 py-2 rounded-xl bg-[var(--card-elev)] border border-[var(--border)] text-xs focus:outline-none focus:border-[var(--primary)]" />
+            <input id="pf-basal" type="text" list="list-basal-insulins" placeholder="Ex.: Tresiba, Glargina/Lantus, Toujeo" class="mt-1 w-full px-3 py-2 rounded-xl bg-[var(--card-elev)] border border-[var(--border)] text-xs focus:outline-none focus:border-[var(--primary)]" />
           </label>
           <label class="block">
             <span class="text-[11px] font-semibold text-[var(--muted-foreground)]">Médico / Endocrinologista</span>
             <input id="pf-doctor" type="text" placeholder="Ex.: Dra. Ana Costa (CRM ...)" class="mt-1 w-full px-3 py-2 rounded-xl bg-[var(--card-elev)] border border-[var(--border)] text-xs focus:outline-none focus:border-[var(--primary)]" />
           </label>
           <label class="block">
-            <span class="text-[11px] font-semibold text-[var(--muted-foreground)]">Contato de emergência</span>
+            <span class="text-[11px] font-semibold text-[var(--muted-foreground)]">Contato de emergência (Nome + Tel)</span>
             <input id="pf-emergency" type="text" placeholder="Ex.: João (11) 99999-0000" class="mt-1 w-full px-3 py-2 rounded-xl bg-[var(--card-elev)] border border-[var(--border)] text-xs focus:outline-none focus:border-[var(--primary)]" />
           </label>
         </div>
 
+        <!-- Banco de Dados Completo de Insulinas e Glicosímetros/Sensores comercializados no Brasil (ANVISA / SUS / Farmácias) -->
+        <datalist id="list-rapid-insulins">
+          <!-- Ultra-rápidas de 2ª geração (início ~2-5 min) -->
+          <option value="Fiasp FlexTouch (Faster Asparte — Ultra-rápida)"></option>
+          <option value="Fiasp Penfill (Faster Asparte — Refil 3mL)"></option>
+          <option value="Lyumjev KwikPen (Lispro-aabc — Ultra-rápida)"></option>
+          <!-- Análogos rápidos (início ~10-15 min) -->
+          <option value="NovoRapid FlexPen (Asparte)"></option>
+          <option value="NovoRapid Penfill (Asparte — Refil/SUS)"></option>
+          <option value="Humalog KwikPen U100 (Lispro)"></option>
+          <option value="Humalog KwikPen U200 (Lispro Concentrada)"></option>
+          <option value="Humalog Refil (Lispro — Cartucho 3mL)"></option>
+          <option value="Apidra SoloStar (Glulisina)"></option>
+          <option value="Apidra Cartucho (Glulisina — Refil 3mL)"></option>
+          <option value="Admelog SoloStar (Lispro Biossimilar)"></option>
+          <option value="Trurapi SoloStar (Asparte Biossimilar)"></option>
+          <option value="Kirsty (Asparte Biossimilar)"></option>
+          <!-- Insulinas Humanas Regulares (início ~30 min — SUS / Farmácia Popular) -->
+          <option value="Humulin R KwikPen / Frasco (Regular Humana)"></option>
+          <option value="Novolin R FlexPen / Penfill (Regular Humana)"></option>
+          <option value="Insulina Humana Regular SUS (caneta reutilizável / frasco)"></option>
+          <option value="Wosulin R (Regular Humana)"></option>
+          <option value="Insugen-R (Regular Humana)"></option>
+          <!-- Inalada -->
+          <option value="Afrezza (Insulina Humana Inalada — 4U / 8U / 12U)"></option>
+        </datalist>
+
+        <datalist id="list-basal-insulins">
+          <!-- Análogos Ultra-longos (>24h a 42h) -->
+          <option value="Tresiba FlexTouch U100 (Degludeca)"></option>
+          <option value="Tresiba FlexTouch U200 (Degludeca Concentrada)"></option>
+          <option value="Tresiba Penfill (Degludeca — Refil 3mL)"></option>
+          <option value="Toujeo SoloStar U300 (Glargina Concentrada 300 U/mL)"></option>
+          <option value="Toujeo Max SoloStar U300 (Glargina 300 U/mL)"></option>
+          <!-- Análogos Longos (~24h — Glargina U100 e Biossimilares) -->
+          <option value="Lantus SoloStar (Glargina U100)"></option>
+          <option value="Lantus Cartucho (Glargina U100 — Refil 3mL)"></option>
+          <option value="Basaglar KwikPen (Glargina U100)"></option>
+          <option value="Glargilin (Glargina U100 — Biomm / SUS)"></option>
+          <option value="Semglee (Glargina U100 Biossimilar)"></option>
+          <option value="Abasaglar / Veluxus (Glargina U100)"></option>
+          <option value="Glaritus (Glargina U100 — SUS)"></option>
+          <!-- Análogos Intermediários/Longos (Detemir — 12h a 24h) -->
+          <option value="Levemir FlexPen / Penfill (Detemir)"></option>
+          <!-- Insulinas Humanas NPH (12h a 18h — SUS / Farmácia Popular) -->
+          <option value="Insulina Humana NPH SUS (Caneta / Carpule 3mL)"></option>
+          <option value="Humulin N KwikPen / Frasco (NPH Humana)"></option>
+          <option value="Novolin N FlexPen / Penfill (NPH Humana)"></option>
+          <option value="Wosulin N / Insugen-N (NPH Humana)"></option>
+          <!-- Pré-misturas / Co-formulações -->
+          <option value="Ryzodeg FlexTouch (70% Degludeca + 30% Asparte)"></option>
+          <option value="Xultophy (Degludeca + Liraglutida)"></option>
+          <option value="Soliqua SoloStar (Glargina + Lixisenatida)"></option>
+        </datalist>
+
+        <datalist id="list-sensors">
+          <!-- Sensores Contínuos (CGM / Flash) -->
+          <option value="FreeStyle Libre 2 Plus (Sensor 15 dias — Abbott)"></option>
+          <option value="FreeStyle Libre 2 (Sensor 14 dias — Abbott)"></option>
+          <option value="FreeStyle Libre 1 (Leitor / NFC — Abbott)"></option>
+          <option value="Smart Meds / Sibionics GS1 (CGM Bluetooth 14 dias)"></option>
+          <option value="Dexcom G7 (CGM Tempo Real)"></option>
+          <option value="Dexcom G6 / Dexcom ONE"></option>
+          <option value="Medtronic Guardian Sensor 3 / 4"></option>
+          <option value="GlucoRx Aidex / LinX CGM"></option>
+          <!-- Glicosímetros Roche (Accu-Chek) -->
+          <option value="Accu-Chek Guide (Bluetooth — Roche)"></option>
+          <option value="Accu-Chek Guide Me (Roche)"></option>
+          <option value="Accu-Chek Active (Roche)"></option>
+          <option value="Accu-Chek Instant (Bluetooth — Roche)"></option>
+          <option value="Accu-Chek Performa (Roche)"></option>
+          <!-- Glicosímetros LifeScan (OneTouch) -->
+          <option value="OneTouch Select Plus Flex (Bluetooth — LifeScan)"></option>
+          <option value="OneTouch Ultra Plus Flex (LifeScan)"></option>
+          <option value="OneTouch Select Simple / UltraMini"></option>
+          <!-- Glicosímetros Abbott (Optium / Glicose + Cetonas) -->
+          <option value="FreeStyle Optium Neo (Glicose e Cetonas — Abbott)"></option>
+          <option value="FreeStyle Freedom Lite / Lite (Abbott)"></option>
+          <!-- Glicosímetros Ascensia / Bayer (Contour) -->
+          <option value="Contour Plus One (Bluetooth — Ascensia)"></option>
+          <option value="Contour Plus / Contour Plus Elite (Ascensia)"></option>
+          <option value="Contour TS (Ascensia)"></option>
+          <!-- Glicosímetros G-Tech (Accumed — Muito populares no Brasil/SUS) -->
+          <option value="G-Tech Free / G-Tech Free 1"></option>
+          <option value="G-Tech Free Smart (Bluetooth)"></option>
+          <option value="G-Tech Lite / G-Tech Vita"></option>
+          <!-- Glicosímetros On Call Plus (Acon — Padrão UBS / SUS) -->
+          <option value="On Call Plus / On Call Plus II (SUS / Farmácia)"></option>
+          <option value="On Call Extra / On Call Express"></option>
+          <!-- Outras marcas vendidas em redes de farmácia no Brasil -->
+          <option value="Bioland G-500 / G-425-2 / G-425-3"></option>
+          <option value="Descarpack DG-Tech / Plus"></option>
+          <option value="Multilaser Gluco / HC261"></option>
+          <option value="Incoterm Glicomed / SG110"></option>
+          <option value="AccuBioTech / Okmeter Match II (SUS)"></option>
+          <option value="Wellion Calla / Wellion Leonardo (Glicose + Cetonas)"></option>
+          <option value="True Metrix / True Metrix Air (Trividia)"></option>
+          <option value="GlucoLeader Enhance / CareSens N"></option>
+        </datalist>
+
         <label class="block">
-          <span class="text-[11px] font-semibold text-[var(--muted-foreground)]">Observações clínicas / Alergias</span>
-          <textarea id="pf-notes" rows="2" placeholder="Ex.: Uso sensor FreeStyle Libre, alergia a..." class="mt-1 w-full px-3 py-2 rounded-xl bg-[var(--card-elev)] border border-[var(--border)] text-xs focus:outline-none focus:border-[var(--primary)]"></textarea>
+          <span class="text-[11px] font-semibold text-[var(--muted-foreground)]">Alergias &amp; conduta em emergência / observações</span>
+          <textarea id="pf-notes" rows="2" placeholder="Ex.: Alergia a dipirona; em caso de hipoglicemia consciente oferecer 15g de glicose/suco..." class="mt-1 w-full px-3 py-2 rounded-xl bg-[var(--card-elev)] border border-[var(--border)] text-xs focus:outline-none focus:border-[var(--primary)]"></textarea>
         </label>
 
-        <div class="flex justify-end gap-2 pt-1">
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[var(--border)]">
+          <button id="btn-copy-emergency-card" type="button" class="tap-btn px-3 py-2 bg-[var(--card-elev)] border border-[var(--border)] text-[var(--foreground)] hover:border-[var(--primary)] font-semibold" title="Copia um cartão SOS completo com tipo sanguíneo, insulinas, alergias e contato para enviar no WhatsApp">
+            🆘 Copiar Cartão de Emergência
+          </button>
           <button id="profile-save" type="submit" class="tap-btn px-4 py-2 bg-[var(--primary)] text-[var(--primary-foreground)] font-bold">💾 Salvar meus dados</button>
         </div>
       </form>
@@ -2261,7 +2471,7 @@
       const STORAGE_KEY_TIMER2H = 'piloto_automatico_dm1_timer2h_v1';
       const STORAGE_KEY_AUTH_SKIP = 'piloto_automatico_dm1_auth_skip_v1';
 
-      const DEFAULT_PROFILE = { name: '', dob: '', rapid: '', basal: '', doctor: '', emergency: '', notes: '' };
+      const DEFAULT_PROFILE = { name: '', dob: '', diagYear: '', weight: '', blood: '', sensor: '', rapid: '', basal: '', doctor: '', emergency: '', notes: '' };
 
       const MEAL_KEYS = ['cafe', 'almoco', 'jantar', 'madrugada'];
       const SNACK_NAMES = {
@@ -3315,8 +3525,16 @@
         document.getElementById('basal-total-display').textContent = `${totBasal} U / dia`;
         document.getElementById('nav-basal-badge').textContent = `${totBasal}U`;
         document.getElementById('nav-hist-badge').textContent = records.length;
+        const rapidBrand = userProfile.rapid ? userProfile.rapid.split('(')[0].trim() : 'Rápida';
+        const basalBrand = userProfile.basal ? userProfile.basal.split('(')[0].trim() : 'Basal';
         document.getElementById('header-context-line').textContent =
-          `Caneta 1 U · Basal ${totBasal}U/dia (${d1.time} & ${d2.time}) · Refil Rápida: ${penStock.rapid.remainingU}U`;
+          `Caneta 1 U · ${basalBrand} ${totBasal}U/dia (${d1.time} & ${d2.time}) · Refil ${rapidBrand}: ${penStock.rapid.remainingU}U`;
+        const patBadge = document.getElementById('header-patient-badge');
+        if (patBadge) {
+          const firstName = (userProfile.name || '').trim().split(/\s+/)[0];
+          patBadge.textContent = firstName ? `👤 ${firstName}` : '';
+          patBadge.classList.toggle('hidden', !firstName);
+        }
 
         const recentContainer = document.getElementById('calc-recent-history-pills');
         if (recentContainer) {
@@ -4234,18 +4452,23 @@
             : 'screen-tab px-3 py-2 rounded-xl text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition flex items-center justify-center gap-1.5 whitespace-nowrap';
         });
         const club = document.getElementById('screen-club');
-        club.classList.toggle('hidden', target !== 'club');
-        if (target === 'club') renderAffiliatesPublic();
+        const homeSpotlight = document.getElementById('club-home-spotlight');
         if (target === 'all') {
           document.getElementById('screen-calc').classList.remove('hidden');
           document.getElementById('screen-basal').classList.add('hidden');
           document.getElementById('screen-dash').classList.remove('hidden');
+          club.classList.remove('hidden');
+          if (homeSpotlight) homeSpotlight.classList.add('hidden');
           renderDashboard();
+          renderAffiliatesPublic();
           return;
         }
+        club.classList.toggle('hidden', target !== 'club');
+        if (target === 'club') renderAffiliatesPublic();
         ['calc', 'basal', 'dash'].forEach(s => {
           document.getElementById(`screen-${s}`).classList.toggle('hidden', s !== target);
         });
+        if (target === 'calc') renderAffiliatesPublic();
         if (target === 'dash') renderDashboard();
       }
       const moreMenu = document.getElementById('menu-more-actions');
@@ -4324,6 +4547,23 @@
         if (event.key === 'Escape') setRetroOpen(false);
       });
 
+      function findDuplicateRecord(candidate) {
+        const candMin = Math.floor(Number(candidate.timestamp) / 60000);
+        return records.find(r => {
+          if (r.id === candidate.id) return false;
+          if (r.type !== candidate.type || r.meal !== candidate.meal) return false;
+          if (candidate.type !== 'basal' && Boolean(r.isSnack) !== Boolean(candidate.isSnack)) return false;
+          const rMin = Math.floor(Number(r.timestamp) / 60000);
+          // Bloqueia mesmo minuto (mesmo horário + mesma refeição) ou clique repetido em < 15 min com mesmos valores
+          if (candMin === rMin) return true;
+          const diffMs = Math.abs(Number(candidate.timestamp) - Number(r.timestamp));
+          if (diffMs <= 15 * 60000 && Number(r.glicemia) === Number(candidate.glicemia) && Number(r.carbs) === Number(candidate.carbs) && Number(r.appliedDose) === Number(candidate.appliedDose)) {
+            return true;
+          }
+          return false;
+        });
+      }
+
       document.getElementById('btn-save-retro').addEventListener('click', withStateLock(() => {
         updateRetroMax();
         const dtVal = retroDate.value;
@@ -4341,7 +4581,7 @@
           const mp = mealParams[m] || DEFAULT_PARAMS.cafe;
           totEx = (cho / mp.rci) + (bg >= 70 ? Math.max(0, (bg - mp.alvo) / mp.fs) : 0);
         }
-        records.push({
+        const retroEntry = {
           id: newId(),
           timestamp: ts,
           type: isB ? 'basal' : 'rapida',
@@ -4353,7 +4593,13 @@
           appliedDose: u,
           site: '',
           notes: 'Lançamento retroativo'
-        });
+        };
+        const dup = findDuplicateRecord(retroEntry);
+        if (dup) {
+          const dupTime = new Date(dup.timestamp).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+          return showToast(`⚠ Registro duplicado bloqueado: já existe ${MEAL_LABELS[m] || m} às ${dupTime}.`);
+        }
+        records.push(retroEntry);
         if (!saveAll()) return;
         renderUI();
         renderDashboard();
@@ -4374,9 +4620,17 @@
         const a1c = fmt((avg + 46.7) / 28.7, 1);
         const inT = Math.round((bgRecs.filter(r => r.glicemia >= 70 && r.glicemia <= 180).length / cnt) * 100);
         const mad = mealParams.madrugada || DEFAULT_PARAMS.madrugada;
+        const pfLine = [
+          userProfile.name && `Paciente: ${userProfile.name}`,
+          userProfile.weight && `Peso: ${userProfile.weight} kg`,
+          userProfile.diagYear && `DM1 desde: ${userProfile.diagYear}`,
+          userProfile.rapid && `Rápida: ${userProfile.rapid}`,
+          userProfile.basal && `Basal: ${userProfile.basal}`,
+          userProfile.sensor && `Monitoramento: ${userProfile.sensor}`
+        ].filter(Boolean).join(' | ');
         const report = [
           '=== RELATÓRIO CLÍNICO PILOTO AUTOMÁTICO DM1 v4.0 (CANETA 1 U) ===',
-          ...(userProfile.name ? [`Paciente: ${userProfile.name}`] : []),
+          ...(pfLine ? [pfLine] : []),
           `Leituras: ${bgRecs.length} | Média: ${avg} mg/dL | HbA1c est.: ${a1c}% | Leituras no alvo (70-180): ${inT}% | Variabilidade (%CV): ${cvPct}%`,
           `Esquema Basal: 1ª Dose ${basalConfig.dose1.units}U (${basalConfig.dose1.time}) | 2ª Dose ${basalConfig.dose2.units}U (${basalConfig.dose2.time})`,
           `Referências Rápida: Café RCI 1:${mealParams.cafe.rci}g FS ${mealParams.cafe.fs} | Almoço RCI 1:${mealParams.almoco.rci}g FS ${mealParams.almoco.fs} | Jantar RCI 1:${mealParams.jantar.rci}g FS ${mealParams.jantar.fs} | Madrugada RCI 1:${mad.rci}g FS ${mad.fs}`
@@ -4785,6 +5039,12 @@
         if (records.some(record => record.id === entry.id)) {
           clearRegistrationDraft(entry.id);
           return showToast('Este rascunho já foi registrado.');
+        }
+        const dup = findDuplicateRecord(entry);
+        if (dup) {
+          const dupTime = new Date(dup.timestamp).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+          const mealName = (MEAL_LABELS[entry.meal] || entry.meal) + (entry.isSnack ? ' (Lanche)' : '');
+          return showToast(`⚠ Registro duplicado bloqueado: ${mealName} já foi registrado às ${dupTime}.`);
         }
         if (!chargeCurrentPen(entry)) return;
         records.push(entry);
@@ -5523,6 +5783,10 @@
         const pfParts = [
           userProfile.name && `<strong>Paciente:</strong> ${esc(userProfile.name)}`,
           userProfile.dob && `<strong>Nasc.:</strong> ${esc(userProfile.dob.split('-').reverse().join('/'))}`,
+          userProfile.diagYear && `<strong>DM1 desde:</strong> ${esc(userProfile.diagYear)}`,
+          userProfile.weight && `<strong>Peso:</strong> ${esc(userProfile.weight)} kg`,
+          userProfile.blood && `<strong>Sangue:</strong> ${esc(userProfile.blood)}`,
+          userProfile.sensor && `<strong>Sensor/Glico.:</strong> ${esc(userProfile.sensor)}`,
           userProfile.rapid && `<strong>Rápida:</strong> ${esc(userProfile.rapid)}`,
           userProfile.basal && `<strong>Basal:</strong> ${esc(userProfile.basal)}`,
           userProfile.doctor && `<strong>Médico:</strong> ${esc(userProfile.doctor)}`,
@@ -5622,38 +5886,122 @@
       document.getElementById('update-later').addEventListener('click', () => { document.getElementById('update-banner').style.display = 'none'; });
 
       // =====================================================================
-      // 6. PERFIL DO PACIENTE (CAMPO DE DADOS)
+      // 6. PERFIL DO PACIENTE & FICHA CLÍNICA / EMERGÊNCIA
       // =====================================================================
       const profileModal = document.getElementById('profile-modal');
+
+      function computeProfileClinicalStats(draft) {
+        const now = new Date();
+        let ageStr = '';
+        if (draft.dob && /^\d{4}-\d{2}-\d{2}$/.test(draft.dob)) {
+          const [y, m, d] = draft.dob.split('-').map(Number);
+          let age = now.getFullYear() - y;
+          if (now.getMonth() + 1 < m || (now.getMonth() + 1 === m && now.getDate() < d)) age--;
+          if (age >= 0 && age <= 120) ageStr = `${age} anos`;
+        }
+        let dm1Str = '';
+        const dy = Number(draft.diagYear);
+        if (Number.isFinite(dy) && dy >= 1940 && dy <= now.getFullYear()) {
+          const yrs = now.getFullYear() - dy;
+          dm1Str = yrs === 0 ? 'Diag. este ano' : `${yrs}a de DM1`;
+        }
+        const ageDm1Label = [ageStr, dm1Str].filter(Boolean).join(' · ') || 'Preencha nasc./diag.';
+
+        const basalDaily = (basalConfig.dose1.enabled ? Number(basalConfig.dose1.units) : 0) +
+                           (basalConfig.dose2.enabled ? Number(basalConfig.dose2.units) : 0);
+        const since7d = Date.now() - 7 * 86400000;
+        const rapid7d = records.filter(r => r.type !== 'basal' && r.timestamp >= since7d);
+        const activeDays = new Set(rapid7d.map(r => new Date(r.timestamp).toDateString())).size;
+        const rapidDailyAvg = activeDays > 0
+          ? rapid7d.reduce((acc, r) => acc + Number(r.appliedDose || 0), 0) / activeDays
+          : 0;
+        const tdd = basalDaily + rapidDailyAvg;
+        const w = parseFloat(String(draft.weight || '').replace(',', '.'));
+        const tddLabel = tdd > 0
+          ? (Number.isFinite(w) && w >= 5 ? `${fmt(tdd, 0)} U/dia (${fmt(tdd / w, 2)} UI/kg)` : `${fmt(tdd, 0)} U/dia (informe peso)`)
+          : '—';
+
+        const bPct = tdd > 0 ? Math.round((basalDaily / tdd) * 100) : 0;
+        const rPct = tdd > 0 ? (100 - bPct) : 0;
+        const splitLabel = tdd > 0 ? `${bPct}% Basal / ${rPct}% Ráp.` : '—';
+
+        return { ageDm1Label, tddLabel, splitLabel, basalDaily, rapidDailyAvg, tdd };
+      }
+
+      function readProfileFormDraft() {
+        return {
+          name: document.getElementById('pf-name').value.trim().slice(0, 120),
+          dob: document.getElementById('pf-dob').value.trim(),
+          diagYear: document.getElementById('pf-diag-year').value.trim().slice(0, 4),
+          weight: document.getElementById('pf-weight').value.trim().slice(0, 10),
+          blood: document.getElementById('pf-blood').value.trim().slice(0, 5),
+          sensor: document.getElementById('pf-sensor').value.trim().slice(0, 80),
+          rapid: document.getElementById('pf-rapid').value.trim().slice(0, 80),
+          basal: document.getElementById('pf-basal').value.trim().slice(0, 80),
+          doctor: document.getElementById('pf-doctor').value.trim().slice(0, 120),
+          emergency: document.getElementById('pf-emergency').value.trim().slice(0, 120),
+          notes: document.getElementById('pf-notes').value.trim().slice(0, 300)
+        };
+      }
+
+      function refreshProfileKPIsUI() {
+        const stats = computeProfileClinicalStats(readProfileFormDraft());
+        document.getElementById('pf-kpi-age').textContent = stats.ageDm1Label;
+        document.getElementById('pf-kpi-tdd').textContent = stats.tddLabel;
+        document.getElementById('pf-kpi-split').textContent = stats.splitLabel;
+      }
+
       function openProfile() {
         document.getElementById('pf-name').value = userProfile.name || '';
         document.getElementById('pf-dob').value = userProfile.dob || '';
+        document.getElementById('pf-diag-year').value = userProfile.diagYear || '';
+        document.getElementById('pf-weight').value = userProfile.weight || '';
+        document.getElementById('pf-blood').value = userProfile.blood || '';
+        document.getElementById('pf-sensor').value = userProfile.sensor || '';
         document.getElementById('pf-rapid').value = userProfile.rapid || '';
         document.getElementById('pf-basal').value = userProfile.basal || '';
         document.getElementById('pf-doctor').value = userProfile.doctor || '';
         document.getElementById('pf-emergency').value = userProfile.emergency || '';
         document.getElementById('pf-notes').value = userProfile.notes || '';
+        refreshProfileKPIsUI();
         updateCloudUI();
         profileModal.style.display = 'flex';
       }
+
+      ['pf-dob', 'pf-diag-year', 'pf-weight'].forEach(id => {
+        document.getElementById(id)?.addEventListener('input', refreshProfileKPIsUI);
+      });
+
+      document.getElementById('btn-copy-emergency-card').addEventListener('click', () => {
+        const d = readProfileFormDraft();
+        const basalTotal = (basalConfig.dose1.enabled ? basalConfig.dose1.units : 0) + (basalConfig.dose2.enabled ? basalConfig.dose2.units : 0);
+        const cardLines = [
+          '🆘 CARTÃO DE EMERGÊNCIA — DIABETES TIPO 1 (DM1)',
+          `Paciente: ${d.name || 'Não informado'}${d.blood ? ` | Tipo Sanguíneo: ${d.blood}` : ''}`,
+          ...(d.dob ? [`Nascimento: ${d.dob.split('-').reverse().join('/')}${d.weight ? ` | Peso: ${d.weight} kg` : ''}`] : (d.weight ? [`Peso: ${d.weight} kg`] : [])),
+          `Insulina Rápida: ${d.rapid || 'Uso contínuo (caneta 1 U)'}`,
+          `Insulina Basal: ${d.basal || 'Uso contínuo'} (${basalTotal} U/dia: ${basalConfig.dose1.units}U às ${basalConfig.dose1.time} e ${basalConfig.dose2.units}U às ${basalConfig.dose2.time})`,
+          ...(d.sensor ? [`Monitoramento: ${d.sensor}`] : []),
+          ...(d.notes ? [`Alergias / Observações: ${d.notes}`] : []),
+          '⚠ EM CASO DE HIPOGLICEMIA (<70 mg/dL): Se consciente, oferecer 15g de açúcar/suco imediatamente. Se inconsciente, NÃO dar líquidos pela boca e acionar SAMU (192).',
+          ...(d.emergency ? [`📞 Contato de Emergência: ${d.emergency}`] : []),
+          ...(d.doctor ? [`🩺 Médico: ${d.doctor}`] : [])
+        ];
+        if (navigator.clipboard) navigator.clipboard.writeText(cardLines.join('\n'));
+        showToast('🆘 Cartão de Emergência copiado! Cole no WhatsApp ou Notas.');
+      });
+
       document.getElementById('btn-open-profile').addEventListener('click', openProfile);
       document.getElementById('profile-close').addEventListener('click', () => { profileModal.style.display = 'none'; });
       profileModal.addEventListener('click', (e) => { if (e.target === profileModal) profileModal.style.display = 'none'; });
       document.getElementById('profile-form').addEventListener('submit', event => {
         event.preventDefault();
         return writeState(() => {
-          userProfile = {
-            name: document.getElementById('pf-name').value.trim().slice(0, 120),
-            dob: document.getElementById('pf-dob').value.trim(),
-            rapid: document.getElementById('pf-rapid').value.trim().slice(0, 80),
-            basal: document.getElementById('pf-basal').value.trim().slice(0, 80),
-            doctor: document.getElementById('pf-doctor').value.trim().slice(0, 120),
-            emergency: document.getElementById('pf-emergency').value.trim().slice(0, 120),
-            notes: document.getElementById('pf-notes').value.trim().slice(0, 300)
-          };
+          userProfile = readProfileFormDraft();
           if (!saveAll()) return;
+          renderUI();
           profileModal.style.display = 'none';
-          showToast('✓ Dados do paciente salvos.');
+          showToast('✓ Ficha clínica do paciente atualizada.');
         });
       });
 
@@ -6140,9 +6488,31 @@
       // =====================================================================
       // 9. LINKS DE AFILIADOS (CLUBE DM1) & PAINEL EXCLUSIVO DO CRIADOR
       // =====================================================================
+      const STORAGE_KEY_AFFILIATES_CACHE = 'piloto_dm1_affiliates_cache_v1';
       let affiliatesCache = [];
+      try {
+        const cachedAff = JSON.parse(localStorage.getItem(STORAGE_KEY_AFFILIATES_CACHE) || '[]');
+        if (Array.isArray(cachedAff)) affiliatesCache = cachedAff;
+      } catch (e) {}
       const creatorModal = document.getElementById('creator-modal');
-      const CAT_ICONS = { Insumos: '💉', Sensores: '📡', Alimentos: '🥗', Livros: '📚', Geral: '⭐' };
+      const CAT_ICONS = {
+        Insumos: '💉',
+        Sensores: '📡',
+        Hipoglicemia: '⚡',
+        Transporte: '🧊',
+        Alimentos: '🥗',
+        Livros: '📚',
+        Geral: '⭐'
+      };
+
+      const CREATOR_STARTER_TEMPLATES = [
+        { title: 'Caixa 100 Agulhas 4mm Ultra-Fine p/ Caneta', category: 'Insumos', badge: 'Essencial 1 U', desc: 'Agulha 4mm × 0,23mm (32G) · Compatível com todas as canetas de insulina' },
+        { title: 'Adesivo Impermeável Fixador p/ FreeStyle Libre (Kit 25un)', category: 'Sensores', badge: 'Proteção 14 dias', desc: 'Evita descolar no banho, praia ou treino · Hipoalergênico' },
+        { title: 'Sachês / Pastilhas de Glicose 15g (Regra dos 15)', category: 'Hipoglicemia', badge: 'S.O.S. Hipo', desc: 'Dose exata de 15g de carboidrato de absorção rápida para bolso/mochila' },
+        { title: 'Estojo Térmico Portátil c/ Gel p/ Canetas de Insulina', category: 'Transporte', badge: 'Viagem & Calor', desc: 'Mantém as canetas protegidas do calor fora de casa' },
+        { title: 'Balança Digital Portátil de Precisão (Contagem de CHO)', category: 'Transporte', badge: 'Precisão RCI', desc: 'Pesa alimentos em gramas com função Tara para acertar o bolus' },
+        { title: 'Kit Tiras Reagentes Glicemia (Caixa Econômica 100 tiras)', category: 'Insumos', badge: 'Custo-benefício', desc: 'Reposição econômica para conferência capilar' }
+      ];
 
       function safeHttpUrl(u) {
         try {
@@ -6151,7 +6521,41 @@
         } catch (e) { return null; }
       }
 
+      function detectStoreName(urlStr) {
+        try {
+          const h = new URL(urlStr).hostname.toLowerCase();
+          if (h.includes('meli.la') || h.includes('mercadolivre') || h.includes('mercadolibre')) return 'Mercado Livre';
+          if (h.includes('amzn.to') || h.includes('amazon.')) return 'Amazon';
+          if (h.includes('shopee') || h.includes('shp.ee')) return 'Shopee';
+          if (h.includes('magalu') || h.includes('magazinevoce')) return 'Magalu';
+          if (h.includes('drogasil') || h.includes('raia')) return 'Droga Raia / Drogasil';
+          if (h.includes('paguemenos')) return 'Pague Menos';
+          if (h.includes('panvel')) return 'Panvel';
+          return 'Loja parceira';
+        } catch (e) { return 'Loja'; }
+      }
+
+      function formatStoreCta(store) {
+        if (store === 'Mercado Livre' || store === 'Magalu') return `Ver no ${store} ↗`;
+        if (store === 'Loja') return 'Ver oferta ↗';
+        return `Ver na ${store} ↗`;
+      }
+
+      // Permite embutir URL de imagem de forma compatível mesmo sem coluna photo no Supabase
+      function extractEmbeddedPhoto(item) {
+        if (item.photo && (/^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(item.photo) || safeHttpUrl(item.photo))) {
+          return { photo: item.photo, cleanDesc: item.description || '' };
+        }
+        const rawDesc = String(item.description || '');
+        const m = rawDesc.match(/\[img:(https?:\/\/[^\]\s]+)\]/i);
+        if (m && safeHttpUrl(m[1])) {
+          return { photo: safeHttpUrl(m[1]), cleanDesc: rawDesc.replace(m[0], '').trim() };
+        }
+        return { photo: '', cleanDesc: rawDesc };
+      }
+
       async function loadAffiliates() {
+        if (affiliatesCache.length) renderAffiliatesPublic();
         const cfg = getSbConfig();
         if (!cfg.ready) {
           renderAffiliatesPublic();
@@ -6168,9 +6572,12 @@
           const rows = await r.json();
           if (!Array.isArray(rows)) return;
           affiliatesCache = rows;
+          try {
+            localStorage.setItem(STORAGE_KEY_AFFILIATES_CACHE, JSON.stringify(rows.filter(x => x && x.active)));
+          } catch (e) {}
           renderAffiliatesPublic();
           if (creatorModal.style.display === 'flex') renderCreatorList();
-        } catch (e) { /* offline: mantém silencioso */ }
+        } catch (e) { /* offline: mantém cache local visível */ }
       }
 
       function trackAffiliateClick(id) {
@@ -6185,8 +6592,17 @@
       }
 
       const clubFilters = document.getElementById('club-filters');
+      const clubSearchInput = document.getElementById('club-search');
       let clubCategory = '';
+      let clubSearchQuery = '';
       let renderedClubCategories = null;
+
+      if (clubSearchInput) {
+        clubSearchInput.addEventListener('input', () => {
+          clubSearchQuery = clubSearchInput.value.trim().toLowerCase();
+          renderAffiliatesPublic();
+        });
+      }
 
       clubFilters.addEventListener('click', event => {
         const button = event.target.closest('button[data-club-category]');
@@ -6201,10 +6617,134 @@
         if (window.scrollY !== scrollTop) window.scrollTo({ top: scrollTop, behavior: 'instant' });
       });
 
+      document.getElementById('club-profile-filter-btn')?.addEventListener('click', () => {
+        const sensorBrand = (userProfile.sensor || '').split('(')[0].trim().split(/\s+/).slice(0, 2).join(' ');
+        if (!sensorBrand || !clubSearchInput) return;
+        clubSearchInput.value = sensorBrand;
+        clubSearchQuery = sensorBrand.toLowerCase();
+        clubCategory = '';
+        renderAffiliatesPublic();
+      });
+
+      document.addEventListener('click', ev => {
+        const gotoBtn = ev.target.closest('[data-goto-club]');
+        if (!gotoBtn) return;
+        const desiredCat = gotoBtn.getAttribute('data-goto-club') || '';
+        const activeCats = new Set(
+          affiliatesCache.filter(x => x && x.active && safeHttpUrl(x.url)).map(x => x.category || 'Geral')
+        );
+        clubCategory = (desiredCat && activeCats.has(desiredCat)) ? desiredCat : '';
+        clubSearchQuery = '';
+        if (clubSearchInput) clubSearchInput.value = '';
+        switchMainScreen('club');
+        document.getElementById('public-links-title')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+
+      function buildClubCardHtml(item, compact = false) {
+        const href = safeHttpUrl(item.url);
+        const category = item.category || 'Geral';
+        const store = detectStoreName(href);
+        const { photo, cleanDesc } = extractEmbeddedPhoto(item);
+        if (compact) {
+          const thumb = photo
+            ? `<img src="${esc(photo)}" alt="" loading="lazy" class="w-14 h-14 rounded-xl object-cover border border-[var(--border)] shrink-0 bg-[var(--tint-pri)]" />`
+            : `<div class="w-14 h-14 rounded-xl grid place-items-center border border-[var(--border)] shrink-0 bg-[var(--tint-pri)] text-xl" aria-hidden="true">${CAT_ICONS[category] || '⭐'}</div>`;
+          return `<article class="surface-well p-3 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5 min-w-0">
+              ${thumb}
+              <div class="min-w-0 space-y-0.5">
+                <div class="flex flex-wrap items-center gap-1">
+                  <span class="rounded-full bg-[var(--tint-pri)] px-2 py-0.2 text-[10px] font-semibold text-[var(--link)]">${esc(category)}</span>
+                  <span class="text-[10px] font-mono text-[var(--muted-foreground)]">${esc(store)}</span>
+                </div>
+                <h3 class="text-xs font-bold text-[var(--foreground)] truncate" title="${esc(item.title)}">${esc(item.title)}</h3>
+                ${cleanDesc ? `<p class="text-[11px] text-[var(--muted-foreground)] truncate">${esc(cleanDesc)}</p>` : ''}
+              </div>
+            </div>
+            <a href="${esc(href)}" target="_blank" rel="noopener sponsored" class="tap-btn shrink-0 px-3 py-1.5 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-[11px] font-bold whitespace-nowrap hover:opacity-95" data-aff-click="${esc(item.id)}">${esc(formatStoreCta(store))}</a>
+          </article>`;
+        }
+        const artwork = photo
+          ? '<img class="club-art" src="' + esc(photo) + '" alt="" loading="lazy" />'
+          : '<div class="club-art club-example" aria-hidden="true"><span>' + (CAT_ICONS[category] || '⭐') + '</span></div>';
+        return '<article class="club-card">' + artwork +
+          '<div class="min-w-0 flex flex-col justify-between gap-1.5"><div>' +
+          '<div class="flex flex-wrap items-center gap-1.5 mb-1">' +
+          '<span class="rounded-full bg-[var(--tint-pri)] px-2 py-0.5 text-[11px] font-semibold text-[var(--link)]">' + esc(category) + '</span>' +
+          '<span class="rounded-full bg-[var(--card)] border border-[var(--border)] px-2 py-0.5 text-[10px] font-mono text-[var(--muted-foreground)]">' + esc(store) + '</span>' +
+          (item.badge ? '<span class="rounded-full bg-[var(--tint-warn)] px-2 py-0.5 text-[10px] font-semibold text-[var(--warning)]">' + esc(item.badge) + '</span>' : '') +
+          '</div><h3 class="text-xs sm:text-sm font-bold leading-snug text-[var(--foreground)] break-words">' + esc(item.title) + '</h3>' +
+          (cleanDesc ? '<p class="mt-0.5 text-[11px] text-[var(--muted-foreground)] leading-relaxed break-words">' + esc(cleanDesc) + '</p>' : '') +
+          '</div><div class="pt-1">' +
+          '<a href="' + esc(href) + '" target="_blank" rel="noopener sponsored" class="tap-btn inline-flex items-center justify-center px-3 py-1.5 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-bold hover:opacity-95" data-aff-click="' + esc(item.id) + '">' + esc(formatStoreCta(store)) + '</a>' +
+          '</div></div></article>';
+      }
+
       function renderAffiliatesPublic() {
         const grid = document.getElementById('affiliates-grid');
         if (!grid) return;
         const active = affiliatesCache.filter(item => item && item.active && safeHttpUrl(item.url));
+        const hasActive = active.length > 0;
+
+        // Atualiza badge de quantidade no botão Clube DM1 do topo
+        const navClubBadge = document.getElementById('nav-club-badge');
+        if (navClubBadge) {
+          navClubBadge.textContent = active.length;
+          navClubBadge.classList.toggle('hidden', !hasActive);
+        }
+
+        // Mostra/oculta atalhos contextuais e vitrine enxuta da tela inicial
+        document.querySelectorAll('.club-ctx-link').forEach(el => el.classList.toggle('hidden', !hasActive));
+        document.getElementById('basal-club-banner')?.classList.toggle('hidden', !hasActive);
+
+        const homeSpotlight = document.getElementById('club-home-spotlight');
+        const spotlightGrid = document.getElementById('club-spotlight-grid');
+        const isAllView = document.querySelector('.screen-tab.is-active')?.getAttribute('data-screen') === 'all';
+        if (homeSpotlight && spotlightGrid) {
+          if (hasActive && !isAllView) {
+            // Prioriza itens compatíveis com o sensor/glicosímetro do paciente se preenchido
+            const sensorKey = ((userProfile.sensor || '').split('(')[0].trim().split(/\s+/)[0] || '').toLowerCase();
+            const sortedForUser = [...active].sort((a, b) => {
+              if (sensorKey.length >= 3) {
+                const aMatch = (`${a.title} ${a.description}`).toLowerCase().includes(sensorKey) ? 1 : 0;
+                const bMatch = (`${b.title} ${b.description}`).toLowerCase().includes(sensorKey) ? 1 : 0;
+                if (aMatch !== bMatch) return bMatch - aMatch;
+              }
+              return (Number(a.sort_order) || 0) - (Number(b.sort_order) || 0);
+            });
+            const topItems = sortedForUser.slice(0, 2);
+            const spBadge = document.getElementById('club-spotlight-badge');
+            if (spBadge) spBadge.textContent = active.length === 1 ? '1 oferta' : `${active.length} ofertas`;
+            spotlightGrid.innerHTML = topItems.map(item => buildClubCardHtml(item, true)).join('');
+            spotlightGrid.querySelectorAll('[data-aff-click]').forEach(el => {
+              el.addEventListener('click', () => trackAffiliateClick(el.dataset.affClick));
+            });
+            homeSpotlight.classList.remove('hidden');
+          } else {
+            homeSpotlight.classList.add('hidden');
+          }
+        }
+
+        const countPill = document.getElementById('club-count-pill');
+        if (countPill) countPill.textContent = active.length === 1 ? '1 oferta ativa' : `${active.length} ofertas ativas`;
+
+        // Dica cruzada com o sensor/glicosímetro salvo em Meus Dados
+        const hintBox = document.getElementById('club-profile-hint');
+        const hintText = document.getElementById('club-profile-hint-text');
+        if (hintBox && hintText) {
+          const sensorRaw = (userProfile.sensor || '').split('(')[0].trim();
+          const keyword = sensorRaw.split(/\s+/)[0]?.toLowerCase() || '';
+          const hasMatch = keyword.length >= 3 && active.some(item =>
+            (String(item.title || '') + ' ' + String(item.description || '')).toLowerCase().includes(keyword)
+          );
+          if (sensorRaw && hasMatch && clubSearchQuery !== sensorRaw.split(/\s+/).slice(0, 2).join(' ').toLowerCase()) {
+            hintText.innerHTML = `🎯 Encontramos insumos compatíveis com seu <strong>${esc(sensorRaw)}</strong>.`;
+            hintBox.classList.remove('hidden');
+          } else {
+            hintBox.classList.add('hidden');
+          }
+        }
+
         const categories = [...new Set(active.map(item => item.category || 'Geral'))].sort((a, b) => a.localeCompare(b, 'pt-BR'));
         if (clubCategory && !categories.includes(clubCategory)) clubCategory = '';
         const categoryKey = JSON.stringify(categories);
@@ -6215,37 +6755,34 @@
             button.type = 'button';
             button.className = 'club-filter';
             button.dataset.clubCategory = category;
-            button.textContent = category || 'Todos';
+            button.textContent = category ? `${CAT_ICONS[category] || '•'} ${category}` : 'Todos';
             return button;
           }));
         }
         [...clubFilters.children].forEach(button => {
           button.setAttribute('aria-pressed', String(button.dataset.clubCategory === clubCategory));
         });
-        const visible = active.filter(item => !clubCategory || (item.category || 'Geral') === clubCategory);
+
+        const visible = active.filter(item => {
+          if (clubCategory && (item.category || 'Geral') !== clubCategory) return false;
+          if (clubSearchQuery) {
+            const hay = `${item.title || ''} ${item.description || ''} ${item.category || ''} ${item.badge || ''}`.toLowerCase();
+            if (!hay.includes(clubSearchQuery)) return false;
+          }
+          return true;
+        });
+
         const rc = document.getElementById('club-result-count');
         if (rc) rc.textContent = visible.length === 1 ? '1 item' : visible.length + ' itens';
 
         if (!visible.length) {
-          grid.innerHTML = '<p class="text-sm text-[var(--muted-foreground)]">Nenhuma oferta publicada no Clube DM1 no momento.</p>';
+          grid.innerHTML = clubSearchQuery
+            ? '<div class="col-span-full surface-well p-4 text-xs text-[var(--muted-foreground)]">Nenhum item encontrado para essa busca. Limpe o campo de pesquisa para ver todas as ofertas.</div>'
+            : '<p class="text-sm text-[var(--muted-foreground)]">Nenhuma oferta publicada no Clube DM1 no momento.</p>';
           return;
         }
 
-        grid.innerHTML = visible.map(item => {
-          const href = safeHttpUrl(item.url);
-          const category = item.category || 'Geral';
-          const photo = /^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(item.photo || '') ? item.photo : '';
-          const artwork = photo
-            ? '<img class="club-art" src="' + photo + '" alt="" />'
-            : '<div class="club-art club-example" aria-hidden="true"><span>' + (CAT_ICONS[category] || '⭐') + '</span></div>';
-          return '<article class="club-card surface-well">' + artwork +
-            '<div class="min-w-0 space-y-1"><div class="flex flex-wrap items-center gap-1">' +
-            '<span class="rounded-full bg-[var(--tint-pri)] px-2 py-0.5 text-xs text-[var(--link)]">' + esc(category) + '</span>' +
-            (item.badge ? '<span class="text-xs text-[var(--muted-foreground)]">' + esc(item.badge) + '</span>' : '') +
-            '</div><h3 class="font-bold break-words">' + esc(item.title) + '</h3>' +
-            (item.description ? '<p class="text-xs text-[var(--muted-foreground)] break-words">' + esc(item.description) + '</p>' : '') +
-            '<a href="' + esc(href) + '" target="_blank" rel="noopener sponsored" class="tap-btn inline-flex items-center min-h-[44px] px-2 text-xs font-semibold text-[var(--link)] underline" data-aff-click="' + esc(item.id) + '">Ver oferta ↗</a></div></article>';
-        }).join('');
+        grid.innerHTML = visible.map(item => buildClubCardHtml(item, false)).join('');
         grid.querySelectorAll('[data-aff-click]').forEach(el => {
           el.addEventListener('click', () => trackAffiliateClick(el.dataset.affClick));
         });
@@ -6259,7 +6796,33 @@
         el.classList.remove('hidden');
       }
 
+      function ensureCreatorTemplatesBar() {
+        const form = document.getElementById('creator-form');
+        if (!form || document.getElementById('cr-templates-bar')) return;
+        const bar = document.createElement('div');
+        bar.id = 'cr-templates-bar';
+        bar.className = 'space-y-1.5 pb-2 border-b border-[var(--border)]';
+        bar.innerHTML = '<span class="block text-[11px] font-semibold text-[var(--muted-foreground)]">⚡ Modelos rápidos de alta conversão (1 clique preenche, só cole seu link):</span>' +
+          '<div class="flex flex-wrap gap-1.5">' +
+          CREATOR_STARTER_TEMPLATES.map((t, idx) =>
+            `<button type="button" data-cr-tpl="${idx}" class="px-2.5 py-1 rounded-lg bg-[var(--card)] border border-[var(--border)] hover:border-[var(--primary)] text-[11px] font-medium text-[var(--foreground)]">+ ${esc(t.title.split('(')[0].trim())}</button>`
+          ).join('') + '</div>';
+        form.insertBefore(bar, form.children[1]);
+        bar.addEventListener('click', ev => {
+          const btn = ev.target.closest('[data-cr-tpl]');
+          if (!btn) return;
+          const tpl = CREATOR_STARTER_TEMPLATES[Number(btn.dataset.crTpl)];
+          if (!tpl) return;
+          document.getElementById('cr-title').value = tpl.title;
+          document.getElementById('cr-category').value = tpl.category;
+          document.getElementById('cr-badge').value = tpl.badge;
+          document.getElementById('cr-desc').value = tpl.desc;
+          document.getElementById('cr-url').focus();
+        });
+      }
+
       function showCreatorForm(open, returnFocus = false) {
+        ensureCreatorTemplatesBar();
         document.getElementById('creator-form').classList.toggle('hidden', !open);
         const button = document.getElementById('cr-new');
         button.setAttribute('aria-expanded', String(open));
@@ -6276,12 +6839,38 @@
         document.getElementById('cr-category').value = 'Insumos';
         document.getElementById('cr-order').value = '0';
         document.getElementById('cr-badge').value = '';
+        const phUrl = document.getElementById('cr-photo-url');
+        if (phUrl) phUrl.value = '';
         const ph = document.getElementById('cr-photo');
         if (ph) ph.value = '';
         document.getElementById('cr-active').checked = true;
-        document.getElementById('cr-form-heading').textContent = '+ Novo link de afiliado';
-        document.getElementById('cr-submit').textContent = 'Publicar link';
+        document.getElementById('cr-form-heading').textContent = '+ Novo produto no Clube DM1';
+        document.getElementById('cr-submit').textContent = 'Publicar produto';
         setCreatorMsg('');
+      }
+
+      async function readCompressedCreatorPhoto(file) {
+        if (!file) return null;
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onerror = () => reject(new Error('Falha ao ler imagem.'));
+          reader.onload = () => {
+            const img = new Image();
+            img.onerror = () => reject(new Error('Imagem inválida.'));
+            img.onload = () => {
+              const maxSide = 280;
+              const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
+              const cv = document.createElement('canvas');
+              cv.width = Math.max(1, Math.round(img.width * scale));
+              cv.height = Math.max(1, Math.round(img.height * scale));
+              const ctx = cv.getContext('2d');
+              ctx.drawImage(img, 0, 0, cv.width, cv.height);
+              resolve(cv.toDataURL('image/webp', 0.82));
+            };
+            img.src = reader.result;
+          };
+          reader.readAsDataURL(file);
+        });
       }
 
       function renderCreatorList() {
@@ -6293,14 +6882,17 @@
         document.getElementById('cr-kpi-clicks').textContent = totalClicks;
 
         if (!affiliatesCache.length) {
-          list.innerHTML = '<div class="surface-well p-4 text-center text-[var(--muted-foreground)]">Nenhum link cadastrado ainda. Clique em "Novo link" para publicar!</div>';
+          list.innerHTML = '<div class="surface-well p-4 text-center text-[var(--muted-foreground)]">Nenhum produto cadastrado ainda. Clique em "+ Novo produto" para usar os modelos prontos!</div>';
           return;
         }
-        list.innerHTML = affiliatesCache.map(a => `
+        list.innerHTML = affiliatesCache.map(a => {
+          const store = detectStoreName(a.url || '');
+          return `
           <div class="surface-well p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div class="min-w-0">
               <div class="flex flex-wrap items-center gap-1.5">
                 <strong class="text-[var(--foreground)]">${esc(a.title)}</strong>
+                <span class="font-mono text-[10px] px-1.5 py-0.5 rounded-md bg-[var(--card)] border border-[var(--border)] text-[var(--muted-foreground)]">${esc(a.category || 'Geral')} · ${esc(store)}</span>
                 <span class="font-mono text-[10px] px-1.5 py-0.5 rounded-md border border-[var(--border)] ${a.active ? 'text-[var(--success)]' : 'text-[var(--muted-foreground)]'}">
                   ${a.active ? 'Ativo' : 'Pausado'}
                 </span>
@@ -6320,22 +6912,26 @@
               </button>
             </div>
           </div>
-        `).join('');
+        `;
+        }).join('');
 
         list.querySelectorAll('[data-cr-edit]').forEach(b => b.addEventListener('click', () => {
           const item = affiliatesCache.find(x => x.id === b.getAttribute('data-cr-edit'));
           if (!item) return;
+          const { photo, cleanDesc } = extractEmbeddedPhoto(item);
           document.getElementById('cr-id').value = item.id;
           document.getElementById('cr-title').value = item.title || '';
           document.getElementById('cr-url').value = item.url || '';
-          document.getElementById('cr-desc').value = item.description || '';
+          document.getElementById('cr-desc').value = cleanDesc;
           document.getElementById('cr-category').value = item.category || 'Insumos';
           document.getElementById('cr-order').value = String(item.sort_order ?? 0);
           document.getElementById('cr-badge').value = item.badge || '';
+          const phUrl = document.getElementById('cr-photo-url');
+          if (phUrl) phUrl.value = (photo && photo.startsWith('http')) ? photo : '';
           const ph = document.getElementById('cr-photo');
           if (ph) ph.value = '';
           document.getElementById('cr-active').checked = Boolean(item.active);
-          document.getElementById('cr-form-heading').textContent = '✏️ Editando link';
+          document.getElementById('cr-form-heading').textContent = '✏️ Editando produto';
           document.getElementById('cr-submit').textContent = 'Salvar alterações';
           showCreatorForm(true);
         }));
@@ -6352,13 +6948,13 @@
             headers: { apikey: cfg.anonKey, Authorization: `Bearer ${authSession.access_token}`, 'Content-Type': 'application/json' },
             body: JSON.stringify({ active: !item.active })
           });
-          if (r.ok) { await loadAffiliates(); showToast(item.active ? 'Link pausado.' : '✓ Link ativado para todos!'); }
+          if (r.ok) { await loadAffiliates(); showToast(item.active ? 'Produto pausado.' : '✓ Produto ativado para todos!'); }
         }));
 
         list.querySelectorAll('[data-cr-del]').forEach(b => b.addEventListener('click', async () => {
           if (!isCreatorUser()) return;
           const id = b.getAttribute('data-cr-del');
-          if (!confirm('Excluir este link de afiliado para todos os usuários?')) return;
+          if (!confirm('Excluir este produto do Clube DM1 para todos os usuários?')) return;
           const cfg = getSbConfig();
           if (!(await sbRefreshIfNeeded())) return;
           const r = await fetch(`${cfg.url}/rest/v1/dm1_affiliates?id=eq.${encodeURIComponent(id)}`, {
@@ -6368,7 +6964,7 @@
           if (r.ok) {
             if (document.getElementById('cr-id').value === id) resetCreatorForm();
             await loadAffiliates();
-            showToast('Link excluído.');
+            showToast('Produto excluído.');
           }
         }));
       }
@@ -6406,36 +7002,65 @@
         if (!cfg.ready || !(await sbRefreshIfNeeded())) return setCreatorMsg('Conecte-se ao Supabase primeiro.', true);
         const url = safeHttpUrl(document.getElementById('cr-url').value);
         if (!url) return setCreatorMsg('Informe uma URL válida começando com https://', true);
-        const payload = {
+
+        let photoValue = safeHttpUrl(document.getElementById('cr-photo-url')?.value || '') || '';
+        const photoFile = document.getElementById('cr-photo')?.files?.[0];
+        if (photoFile) {
+          try {
+            photoValue = await readCompressedCreatorPhoto(photoFile);
+          } catch (err) {
+            return setCreatorMsg('Não foi possível processar a imagem selecionada.', true);
+          }
+        }
+
+        let cleanDesc = document.getElementById('cr-desc').value.replace(/\[img:[^\]]+\]/gi, '').trim().slice(0, 180);
+        const descWithUrlFallback = (photoValue && photoValue.startsWith('http'))
+          ? `${cleanDesc} [img:${photoValue}]`.trim().slice(0, 260)
+          : cleanDesc;
+
+        const basePayload = {
           title: document.getElementById('cr-title').value.trim().slice(0, 100),
           url,
-          description: document.getElementById('cr-desc').value.trim().slice(0, 180),
+          description: cleanDesc,
           category: document.getElementById('cr-category').value,
           sort_order: Number(document.getElementById('cr-order').value) || 0,
           badge: document.getElementById('cr-badge').value.trim().slice(0, 24),
           active: document.getElementById('cr-active').checked
         };
         const editId = document.getElementById('cr-id').value.trim();
-        if (!payload.title) return setCreatorMsg('Informe o título do link.', true);
+        if (!basePayload.title) return setCreatorMsg('Informe o título do produto.', true);
         const endpoint = editId
           ? `${cfg.url}/rest/v1/dm1_affiliates?id=eq.${encodeURIComponent(editId)}`
           : `${cfg.url}/rest/v1/dm1_affiliates`;
         try {
-          const r = await fetch(endpoint, {
+          const tryPayload = photoValue ? { ...basePayload, photo: photoValue } : basePayload;
+          let r = await fetch(endpoint, {
             method: editId ? 'PATCH' : 'POST',
             headers: {
               apikey: cfg.anonKey,
               Authorization: `Bearer ${authSession.access_token}`,
               'Content-Type': 'application/json'
             },
-            body: JSON.stringify(payload)
+            body: JSON.stringify(tryPayload)
           });
+          // Fallback automático caso a tabela dm1_affiliates no Supabase ainda não tenha a coluna `photo`
+          if (!r.ok && photoValue) {
+            r = await fetch(endpoint, {
+              method: editId ? 'PATCH' : 'POST',
+              headers: {
+                apikey: cfg.anonKey,
+                Authorization: `Bearer ${authSession.access_token}`,
+                'Content-Type': 'application/json'
+              },
+              body: JSON.stringify({ ...basePayload, description: descWithUrlFallback })
+            });
+          }
           if (!r.ok) {
-            return setCreatorMsg('Erro ao salvar no Supabase. Verifique o supabase_setup.sql (' + r.status + ')', true);
+            return setCreatorMsg('Erro ao salvar no Supabase (' + r.status + ').', true);
           }
           resetCreatorForm();
           await loadAffiliates();
-          setCreatorMsg(editId ? '✓ Link atualizado para todos!' : '✓ Link publicado para todos os usuários!', false);
+          setCreatorMsg(editId ? '✓ Produto atualizado para todos!' : '✓ Produto publicado para todos os usuários!', false);
           showCreatorForm(false, true);
         } catch (err) {
           setCreatorMsg('Sem conexão com o Supabase.', true);
@@ -6458,15 +7083,15 @@
         loadAffiliates();
       });
 
-      // Alternador de Identidade Visual 60-30-10 (Modo Diurno / Modo Noturno)
+      // Alternador de Identidade Visual 60-30-10 (Ícone Diurno / Noturno no canto superior)
       const STORAGE_KEY_THEME = 'piloto_dm1_theme_v1';
       function syncThemeUI() {
         const isDark = document.documentElement.classList.contains('dark');
-        document.querySelectorAll('[data-theme-label]').forEach(el => {
-          el.textContent = isDark ? '☀️ Modo Diurno' : '🌙 Modo Noturno';
-        });
+        document.querySelectorAll('[data-icon-sun]').forEach(el => el.classList.toggle('hidden', !isDark));
+        document.querySelectorAll('[data-icon-moon]').forEach(el => el.classList.toggle('hidden', isDark));
         document.querySelectorAll('[data-theme-toggle]').forEach(btn => {
           btn.setAttribute('aria-pressed', String(!isDark));
+          btn.setAttribute('title', isDark ? 'Ativar Modo Diurno (Claro)' : 'Ativar Modo Noturno (Escuro)');
         });
         const metaTheme = document.querySelector('meta[name="theme-color"]');
         if (metaTheme) metaTheme.setAttribute('content', isDark ? '#0f172a' : '#0969da');
