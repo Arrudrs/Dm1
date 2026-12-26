@@ -678,6 +678,20 @@
       </nav>
     </header>
 
+    <!-- Alerta de Horário da Basal & Confirmação de Desconto Automático -->
+    <div id="basal-time-alert" role="region" aria-label="Alerta de horário da insulina basal" class="hidden surface-card px-4 py-3 text-xs" style="border-color: var(--warning); background: var(--tint-high);">
+      <div class="flex flex-wrap items-center justify-between gap-2.5">
+        <div class="flex items-start gap-2 min-w-0 flex-1">
+          <span id="basal-alert-icon" class="text-base leading-none shrink-0 mt-0.5" aria-hidden="true">⏰</span>
+          <div class="min-w-0 space-y-0.5">
+            <strong id="basal-alert-title" class="block font-bold text-[var(--foreground)]">Horário da Insulina Basal</strong>
+            <p id="basal-alert-desc" class="text-[var(--foreground)] leading-snug"></p>
+          </div>
+        </div>
+        <div id="basal-alert-actions" class="flex flex-wrap items-center gap-1.5 shrink-0"></div>
+      </div>
+    </div>
+
     <!-- Persistent 2h Post-Meal Check Reminder Strip -->
     <div id="postmeal-timer-bar" class="hidden surface-card px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs" style="border-color: var(--primary);">
       <div class="flex items-center gap-2">
@@ -1158,6 +1172,18 @@
             </div>
           </div>
 
+          <div id="register-site-overuse-warn" role="alert" class="hidden rounded-xl border border-[var(--warning)] p-3 text-xs space-y-2" style="background: var(--tint-high);">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="min-w-0 flex-1">
+                <strong class="block font-bold text-[var(--dm1-high)]">⚠️ Local muito utilizado recentemente</strong>
+                <p id="register-site-overuse-text" class="mt-0.5 text-[var(--foreground)] leading-snug"></p>
+              </div>
+              <button id="btn-switch-recommended-site" type="button" class="tap-btn min-h-[36px] px-3 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--warning)] text-xs font-bold text-[var(--foreground)] hover:border-[var(--primary)] whitespace-nowrap">
+                Alternar local
+              </button>
+            </div>
+          </div>
+
           <div class="flex flex-wrap gap-2 pt-1">
             <details id="site-map" class="group open:w-full">
               <summary class="tap-btn inline-flex min-h-[40px] cursor-pointer items-center gap-1.5 rounded-xl bg-[var(--card)] border border-[var(--border)] px-3 py-1.5 text-xs font-semibold text-[var(--foreground)] hover:border-[var(--primary)] transition select-none">
@@ -1308,6 +1334,17 @@
           <div class="surface-well px-3.5 py-2 text-xs font-mono">
             Total Basal Ativa: <strong id="basal-total-display" class="text-sm text-[var(--foreground)]">30 U / dia</strong>
           </div>
+        </div>
+
+        <div class="surface-well px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <label class="inline-flex items-start sm:items-center gap-2.5 cursor-pointer min-w-0 flex-1">
+            <input id="chk-basal-auto-deduct" type="checkbox" checked class="mt-0.5 sm:mt-0 w-4 h-4 shrink-0 accent-[var(--primary)]" />
+            <span class="leading-snug">
+              <strong class="text-[var(--foreground)]">⏰ Alerta de horário &amp; Desconto automático na caneta</strong>
+              <span class="block sm:inline text-[11px] text-[var(--muted-foreground)] sm:ml-1">— lembra o horário e desconta a dose obrigatória automaticamente após a hora programada.</span>
+            </span>
+          </label>
+          <span id="basal-next-chip" class="font-mono text-[11px] px-2.5 py-1 rounded-full bg-[var(--card)] border border-[var(--border)] text-[var(--link)] whitespace-nowrap">Próxima: —</span>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -1704,12 +1741,12 @@
         </div>
       </div>
 
-      <!-- Glycemic Curve & TIR Bar -->
-      <div class="surface-card p-4 sm:p-5 space-y-4">
+      <!-- Painel Agrupado de Gráficos Clínicos: Curva Glicêmica, Média de Doses Aplicadas e Áreas de Aplicação -->
+      <div id="charts-group-panel" class="surface-card p-4 sm:p-5 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 class="text-sm font-bold">Curva Glicêmica &amp; Faixa Alvo (70–180 mg/dL)</h2>
-            <p class="text-xs text-[var(--muted-foreground)]">Visualização cronológica das leituras registradas</p>
+            <h2 class="text-sm font-bold">Painel de Gráficos · Glicemia, Doses &amp; Locais de Aplicação</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">Curva glicêmica (70–180 mg/dL), pico de requisição de insulina e rodízio de áreas</p>
           </div>
           <button id="btn-copy-medical-report" type="button" class="tap-btn text-xs px-3 py-1.5 bg-[var(--card-elev)] border border-[var(--border)] text-[var(--link)] font-semibold hover:border-[var(--primary)]">
             📋 Copiar Resumo p/ Médico
@@ -1744,6 +1781,59 @@
             <div class="surface-well px-3 py-1.5 flex justify-between">
               <span class="text-[var(--muted-foreground)]">&gt;250 Severa:</span>
               <strong id="tir-txt-severe" class="text-[var(--error)]">0%</strong>
+            </div>
+          </div>
+        </div>
+
+        <!-- Gráficos Agrupados: Média de Doses Aplicadas + Áreas de Aplicação & Alerta de Rodízio -->
+        <div class="pt-4 border-t border-[var(--border)] grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <!-- Gráfico 2: Média de Doses de Insulina Aplicada -->
+          <div id="dose-avg-card" class="surface-well p-3.5 space-y-2.5 flex flex-col justify-between">
+            <div class="space-y-2">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="min-w-0">
+                  <h3 class="text-xs font-bold text-[var(--foreground)]">💉 Média de Doses de Insulina Aplicada</h3>
+                  <p class="text-[11px] text-[var(--muted-foreground)]">Identifica quando foi requisitada mais insulina rápida</p>
+                </div>
+                <label class="text-[11px] font-semibold text-[var(--muted-foreground)] flex items-center gap-1">
+                  <span class="sr-only">Agrupar doses por</span>
+                  <select id="dose-chart-mode" class="min-h-[32px] rounded-lg bg-[var(--card)] border border-[var(--border)] px-2 text-[11px] font-semibold text-[var(--foreground)]">
+                    <option value="period" selected>Por Período</option>
+                    <option value="daily">Últimos 7 dias</option>
+                  </select>
+                </label>
+              </div>
+              <div id="dose-peak-insight" class="rounded-lg bg-[var(--card)] border border-[var(--border)] px-2.5 py-1.5 text-[11px] flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5">
+                <span id="dose-peak-label" class="font-medium text-[var(--foreground)]">Maior requisição: —</span>
+                <strong id="dose-overall-avg" class="font-mono text-[var(--link)] whitespace-nowrap">Média: —</strong>
+              </div>
+            </div>
+            <div class="w-full h-44 rounded-xl bg-[var(--card)] border border-[var(--border)] p-2.5">
+              <canvas id="dose-avg-chart" role="img" aria-label="Gráfico de média de doses de insulina aplicada" class="w-full h-full block"></canvas>
+            </div>
+          </div>
+
+          <!-- Gráfico 3: Áreas de Aplicação & Alerta de Local Muito Utilizado -->
+          <div id="site-usage-card" class="surface-well p-3.5 space-y-2.5 flex flex-col justify-between">
+            <div class="space-y-2">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="min-w-0">
+                  <h3 class="text-xs font-bold text-[var(--foreground)]">📍 Áreas de Aplicação &amp; Rodízio</h3>
+                  <p class="text-[11px] text-[var(--muted-foreground)]">Distribuição por região corporal (evita lipo-hipertrofia)</p>
+                </div>
+                <span id="site-usage-count" class="font-mono text-[10px] px-2 py-0.5 rounded-full bg-[var(--card)] border border-[var(--border)] text-[var(--muted-foreground)] whitespace-nowrap">0 aplicações</span>
+              </div>
+
+              <div id="site-overuse-alert" role="alert" class="hidden rounded-lg border border-[var(--warning)] px-2.5 py-2 text-[11px] leading-snug" style="background: var(--tint-high);">
+                <strong class="text-[var(--dm1-high)]">⚠️ Local muito utilizado:</strong>
+                <span id="site-overuse-text" class="text-[var(--foreground)]"></span>
+              </div>
+              <div id="site-rotation-ok" class="rounded-lg bg-[var(--card)] border border-[var(--border)] px-2.5 py-1.5 text-[11px] text-[var(--success)] font-medium">
+                ✓ Rodízio equilibrado entre as áreas registradas
+              </div>
+            </div>
+            <div class="w-full h-44 rounded-xl bg-[var(--card)] border border-[var(--border)] p-2.5">
+              <canvas id="site-usage-chart" role="img" aria-label="Gráfico de uso por área de aplicação" class="w-full h-full block"></canvas>
             </div>
           </div>
         </div>
@@ -2489,8 +2579,11 @@
       };
 
       const DEFAULT_BASAL = {
+        autoDeduct: true,
         dose1: { enabled: true, units: 15, time: '10:00' },
-        dose2: { enabled: true, units: 15, time: '22:00' }
+        dose2: { enabled: true, units: 15, time: '22:00' },
+        autoSkip: {},
+        ackAlert: {}
       };
 
       const DEFAULT_PENS = {
@@ -3235,19 +3328,105 @@
         siteMapGroups.append(group);
       });
 
+      function analyzeSiteUsage(source = records) {
+        const mapped = [...source]
+          .filter(r => INJECTION_SITES.includes(r.site))
+          .sort((a, b) => b.timestamp - a.timestamp)
+          .slice(0, 24);
+        const total = mapped.length;
+        const counts = Object.fromEntries(INJECTION_SITES.map(s => [s, 0]));
+        mapped.forEach(r => { counts[r.site] = (counts[r.site] || 0) + 1; });
+
+        // Verifica repetição consecutiva nas últimas aplicações rápidas
+        const rapidMapped = mapped.filter(r => r.type !== 'basal');
+        let consecutiveSite = rapidMapped[0]?.site || null;
+        let streak = 0;
+        for (const r of rapidMapped) {
+          if (r.site === consecutiveSite) streak++;
+          else break;
+        }
+
+        const stats = INJECTION_SITES.map(site => {
+          const count = counts[site] || 0;
+          const share = total > 0 ? count / total : 0;
+          const isConsecutive = streak >= 2 && site === consecutiveSite && count >= 2;
+          const isHighShare = (count >= 3 && share >= 0.34) || (count >= 4 && share >= 0.28);
+          return { site, count, share, isConsecutive, isHighShare, isOverused: isConsecutive || isHighShare };
+        });
+
+        const overused = stats
+          .filter(s => s.isOverused)
+          .sort((a, b) => b.count - a.count || b.share - a.share);
+
+        const overRegions = new Set(overused.map(o => o.site.split(' ')[0]));
+        const lastSite = rapidMapped[0]?.site || mapped[0]?.site || '';
+        const candidates = [...stats]
+          .filter(s => !s.isOverused && s.site !== lastSite)
+          .sort((a, b) => {
+            const aDiffReg = overRegions.has(a.site.split(' ')[0]) ? 1 : 0;
+            const bDiffReg = overRegions.has(b.site.split(' ')[0]) ? 1 : 0;
+            if (aDiffReg !== bDiffReg) return aDiffReg - bDiffReg;
+            return a.count - b.count;
+          });
+        const recommendedSite = candidates[0]?.site || [...stats].sort((a, b) => a.count - b.count)[0]?.site || INJECTION_SITES[0];
+
+        return { total, stats, overused, streak, consecutiveSite, recommendedSite };
+      }
+
       function renderInjectionSites() {
         const last = latestRecord(record => record.type !== 'basal' && INJECTION_SITES.includes(record.site));
+        const analysis = analyzeSiteUsage(records);
+        const overSet = new Set(analysis.overused.map(o => o.site));
+
         if (!injectionSiteEdited) {
-          const i = last ? INJECTION_SITES.indexOf(last.site) : -1;
-          injectionSiteSelect.value = INJECTION_SITES[(i + 1) % INJECTION_SITES.length];
+          const startIdx = last ? INJECTION_SITES.indexOf(last.site) : -1;
+          let picked = INJECTION_SITES[(startIdx + 1) % INJECTION_SITES.length];
+          for (let step = 1; step <= INJECTION_SITES.length; step++) {
+            const candidate = INJECTION_SITES[(startIdx + step) % INJECTION_SITES.length];
+            if (!overSet.has(candidate)) { picked = candidate; break; }
+          }
+          injectionSiteSelect.value = picked;
         }
-        document.getElementById('site-map-selection').textContent = 'Selecionado: ' + injectionSiteSelect.value;
+
+        const currentSite = injectionSiteSelect.value;
+        document.getElementById('site-map-selection').textContent = 'Selecionado: ' + currentSite;
         document.getElementById('site-map-last').textContent = last ? 'Último local registrado: ' + last.site : 'Nenhum local registrado.';
         siteMapGroups.querySelectorAll('[data-site]').forEach(button => {
-          button.setAttribute('aria-pressed', String(button.dataset.site === injectionSiteSelect.value));
-          button.toggleAttribute('data-last', button.dataset.site === last?.site);
+          const s = button.dataset.site;
+          button.setAttribute('aria-pressed', String(s === currentSite));
+          button.toggleAttribute('data-last', s === last?.site);
+          button.textContent = overSet.has(s) ? `⚠ ${s}` : s;
         });
+
+        const warnBox = document.getElementById('register-site-overuse-warn');
+        const warnTxt = document.getElementById('register-site-overuse-text');
+        const switchBtn = document.getElementById('btn-switch-recommended-site');
+        if (warnBox && warnTxt && switchBtn) {
+          const currentStat = analysis.stats.find(s => s.site === currentSite);
+          const isCurrentRisky = Boolean(
+            (currentStat && currentStat.isOverused) ||
+            (last && last.site === currentSite && (currentStat?.count || 0) >= 1)
+          );
+          warnBox.classList.toggle('hidden', !isCurrentRisky);
+          if (isCurrentRisky) {
+            const pct = analysis.total > 0 ? Math.round((currentStat?.share || 0) * 100) : 0;
+            warnTxt.textContent = currentStat?.isOverused
+              ? `${currentSite} concentrou ${currentStat.count} aplicações (${pct}%). Aplicar repetidamente na mesma área pode causar lipo-hipertrofia e atrasar a insulina. Recomendado: ${analysis.recommendedSite}.`
+              : `${currentSite} já foi usado na última aplicação. Alterne para ${analysis.recommendedSite} para manter o rodízio ideal.`;
+            switchBtn.dataset.recommendedSite = analysis.recommendedSite;
+            switchBtn.textContent = `Usar ${analysis.recommendedSite}`;
+          }
+        }
       }
+
+      document.getElementById('btn-switch-recommended-site')?.addEventListener('click', (e) => {
+        const rec = e.currentTarget.dataset.recommendedSite;
+        if (!rec || !INJECTION_SITES.includes(rec)) return;
+        injectionSiteSelect.value = rec;
+        injectionSiteEdited = true;
+        renderInjectionSites();
+        saveRegistrationDraft();
+      });
 
       injectionSiteSelect.addEventListener('change', () => {
         injectionSiteEdited = true;
@@ -3500,6 +3679,8 @@
         // Basal Screen Sync
         const d1 = basalConfig.dose1;
         const d2 = basalConfig.dose2;
+        const autoChk = document.getElementById('chk-basal-auto-deduct');
+        if (autoChk) autoChk.checked = isBasalAutoDeductEnabled();
         document.getElementById('chk-basal-1').checked = !!d1.enabled;
         document.getElementById('val-basal-1').textContent = d1.units;
         document.getElementById('time-basal-1').value = d1.time || '10:00';
@@ -3512,15 +3693,27 @@
 
         [d1, d2].forEach((slot, index) => {
           const number = index + 1;
-          const logged = basalLoggedToday('basal_' + number);
+          const meal = 'basal_' + number;
+          const todayRec = findTodayBasalRecord(meal);
+          const autoPendingConfirm = Boolean(todayRec && todayRec.autoApplied && !todayRec.userConfirmed);
+          const fullyLogged = Boolean(todayRec && !autoPendingConfirm);
           const status = document.getElementById('basal-status-' + number);
-          status.textContent = logged ? '✓ Aplicação registrada hoje' : slot.enabled ? 'Programada para ' + slot.time : 'Desativada';
+          status.textContent = autoPendingConfirm
+            ? `⚡ ${todayRec.appliedDose} U descontadas auto. (${slot.time})`
+            : fullyLogged
+              ? '✓ Aplicação registrada hoje'
+              : slot.enabled ? 'Programada para ' + slot.time : 'Desativada';
           const button = document.getElementById('btn-log-basal-' + number);
-          button.disabled = !slot.enabled || logged;
-          button.textContent = logged ? '✓ Registrada hoje' : !slot.enabled
-            ? 'Aplicação desativada'
-            : number === 1 ? 'Confirmar aplicação da manhã' : 'Confirmar aplicação da noite';
+          button.disabled = !slot.enabled || fullyLogged;
+          button.textContent = autoPendingConfirm
+            ? `✓ Confirmar que apliquei (${todayRec.appliedDose} U já debitadas)`
+            : fullyLogged
+              ? '✓ Registrada hoje'
+              : !slot.enabled
+                ? 'Aplicação desativada'
+                : number === 1 ? 'Confirmar aplicação da manhã' : 'Confirmar aplicação da noite';
         });
+        renderBasalScheduleAlert();
         const totBasal = (d1.enabled ? d1.units : 0) + (d2.enabled ? d2.units : 0);
         document.getElementById('basal-total-display').textContent = `${totBasal} U / dia`;
         document.getElementById('nav-basal-badge').textContent = `${totBasal}U`;
@@ -4357,7 +4550,13 @@
           });
         });
 
+        drawAllDashboardCharts();
+      }
+
+      function drawAllDashboardCharts() {
         drawChart();
+        drawDoseAverageChart();
+        drawSiteUsageChart();
       }
 
       function drawChart(canvas = document.getElementById('chart-canvas'), source = records, limit = 14) {
@@ -4437,6 +4636,278 @@
           ctx.fillText(String(c.v), c.x, c.y - 7);
         });
       }
+
+      function computeDoseDemandBuckets(source = records, mode = 'period') {
+        const rapidRecs = source.filter(r => r.type !== 'basal' && Number.isFinite(Number(r.appliedDose)) && Number(r.appliedDose) >= 0);
+        const overallAvg = rapidRecs.length
+          ? rapidRecs.reduce((s, r) => s + Number(r.appliedDose), 0) / rapidRecs.length
+          : 0;
+
+        if (mode === 'daily') {
+          const now = new Date();
+          const buckets = [];
+          for (let offset = -6; offset <= 0; offset++) {
+            const d = new Date(now);
+            d.setDate(d.getDate() + offset);
+            const key = localDateTime(d).slice(0, 10);
+            const shortLabel = d.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' });
+            const dayRecs = rapidRecs.filter(r => localDateTime(new Date(r.timestamp)).slice(0, 10) === key);
+            const total = dayRecs.reduce((s, r) => s + Number(r.appliedDose), 0);
+            const count = dayRecs.length;
+            const avg = count ? total / count : 0;
+            buckets.push({ key, shortLabel, fullLabel: shortLabel, avg, total, count, metric: avg });
+          }
+          const active = buckets.filter(b => b.count > 0);
+          const peak = active.reduce((best, b) => !best || b.avg > best.avg || (b.avg === best.avg && b.total > best.total) ? b : best, null);
+          return { rapidRecs, overallAvg, buckets, peak, mode };
+        }
+
+        const defs = [
+          { key: 'cafe', shortLabel: 'Café', fullLabel: 'Café da manhã' },
+          { key: 'almoco', shortLabel: 'Almoço', fullLabel: 'Almoço' },
+          { key: 'jantar', shortLabel: 'Jantar', fullLabel: 'Jantar' },
+          { key: 'madrugada', shortLabel: 'Madrug.', fullLabel: 'Madrugada' },
+          { key: 'correcao', shortLabel: 'Só Corr.', fullLabel: 'Só Correção' }
+        ];
+        const map = Object.fromEntries(defs.map(d => [d.key, []]));
+        rapidRecs.forEach(r => {
+          const isCorr = /^(Só Correção \(Resgate\)$|Só Correção · )/.test(r.notes ?? '');
+          const k = isCorr ? 'correcao' : (map[r.meal] ? r.meal : 'cafe');
+          map[k].push(r);
+        });
+        const buckets = defs
+          .filter(d => d.key !== 'correcao' || map.correcao.length > 0)
+          .map(d => {
+            const list = map[d.key];
+            const total = list.reduce((s, r) => s + Number(r.appliedDose), 0);
+            const count = list.length;
+            const avg = count ? total / count : 0;
+            return { ...d, avg, total, count, metric: avg };
+          });
+        const active = buckets.filter(b => b.count > 0);
+        const peak = active.reduce((best, b) => !best || b.avg > best.avg || (b.avg === best.avg && b.total > best.total) ? b : best, null);
+        return { rapidRecs, overallAvg, buckets, peak, mode };
+      }
+
+      function drawDoseAverageChart() {
+        const modeEl = document.getElementById('dose-chart-mode');
+        const mode = modeEl ? modeEl.value : 'period';
+        const peakLabelEl = document.getElementById('dose-peak-label');
+        const overallEl = document.getElementById('dose-overall-avg');
+        const { rapidRecs, overallAvg, buckets, peak } = computeDoseDemandBuckets(records, mode);
+
+        if (peakLabelEl && overallEl) {
+          if (!peak) {
+            peakLabelEl.textContent = 'Maior requisição: registre doses rápidas para analisar';
+            overallEl.textContent = 'Média: —';
+          } else {
+            peakLabelEl.innerHTML = `📈 Maior requisição: <strong>${esc(peak.fullLabel)}</strong> (${fmt(peak.avg, 1)} U méd. · ${peak.total} U em ${peak.count}x)`;
+            overallEl.textContent = `Média: ${fmt(overallAvg, 1)} U`;
+          }
+        }
+
+        const canvas = document.getElementById('dose-avg-chart');
+        if (!canvas) return;
+        const rect = canvas.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        const dpr = window.devicePixelRatio || 1;
+        canvas.width = Math.round(rect.width * dpr);
+        canvas.height = Math.round(rect.height * dpr);
+        const ctx = canvas.getContext('2d');
+        ctx.scale(dpr, dpr);
+        const w = rect.width, h = rect.height;
+        ctx.clearRect(0, 0, w, h);
+
+        const styles = getComputedStyle(document.documentElement);
+        const fg = styles.getPropertyValue('--foreground').trim() || '#0f172a';
+        const muted = styles.getPropertyValue('--muted-foreground').trim() || '#64748b';
+        const border = styles.getPropertyValue('--border').trim() || '#cbd5e1';
+        const accent = styles.getPropertyValue('--primary').trim() || '#0969da';
+        const peakColor = styles.getPropertyValue('--dm1-high').trim() || styles.getPropertyValue('--warning').trim() || '#d97706';
+
+        if (!rapidRecs.length) {
+          ctx.fillStyle = muted;
+          ctx.font = '11px system-ui, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('Nenhuma dose rápida registrada para calcular médias.', w / 2, h / 2);
+          return;
+        }
+
+        const padL = 28, padR = 10, padT = 22, padB = 30;
+        const pw = w - padL - padR, ph = h - padT - padB;
+        const maxVal = Math.max(4, overallAvg * 1.25, ...buckets.map(b => b.avg * 1.18));
+        const yOf = v => padT + ph - (Math.max(0, Math.min(maxVal, v)) / maxVal) * ph;
+
+        // Linhas guia horizontais + linha tracejada da média geral
+        [0, maxVal / 2, maxVal].forEach(val => {
+          const y = yOf(val);
+          ctx.strokeStyle = border;
+          ctx.globalAlpha = 0.45;
+          ctx.beginPath();
+          ctx.moveTo(padL, y);
+          ctx.lineTo(w - padR, y);
+          ctx.stroke();
+          ctx.globalAlpha = 1;
+          ctx.fillStyle = muted;
+          ctx.font = '9.5px monospace';
+          ctx.textAlign = 'right';
+          ctx.fillText(Math.round(val) + 'U', padL - 4, y + 3);
+        });
+
+        if (overallAvg > 0) {
+          const yAvg = yOf(overallAvg);
+          ctx.save();
+          ctx.setLineDash([4, 3]);
+          ctx.strokeStyle = accent;
+          ctx.globalAlpha = 0.65;
+          ctx.beginPath();
+          ctx.moveTo(padL, yAvg);
+          ctx.lineTo(w - padR, yAvg);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        const colW = pw / buckets.length;
+        const barW = Math.max(14, Math.min(38, colW * 0.56));
+
+        buckets.forEach((b, i) => {
+          const cx = padL + colW * i + colW / 2;
+          const x = cx - barW / 2;
+          const isPeak = Boolean(peak && b.key === peak.key && b.count > 0);
+          if (b.count > 0 && b.avg > 0) {
+            const yTop = yOf(b.avg);
+            const barH = Math.max(4, padT + ph - yTop);
+            ctx.fillStyle = isPeak ? peakColor : accent;
+            ctx.globalAlpha = isPeak ? 0.95 : 0.82;
+            const r = Math.min(5, barW / 3, barH / 2);
+            ctx.beginPath();
+            ctx.moveTo(x, padT + ph);
+            ctx.lineTo(x, yTop + r);
+            ctx.quadraticCurveTo(x, yTop, x + r, yTop);
+            ctx.lineTo(x + barW - r, yTop);
+            ctx.quadraticCurveTo(x + barW, yTop, x + barW, yTop + r);
+            ctx.lineTo(x + barW, padT + ph);
+            ctx.closePath();
+            ctx.fill();
+            ctx.globalAlpha = 1;
+
+            ctx.fillStyle = isPeak ? peakColor : fg;
+            ctx.font = 'bold 10px monospace';
+            ctx.textAlign = 'center';
+            ctx.fillText(fmt(b.avg, 1) + 'U', cx, yTop - 5);
+          } else {
+            ctx.fillStyle = border;
+            ctx.fillRect(x, padT + ph - 2, barW, 2);
+          }
+
+          ctx.fillStyle = isPeak ? fg : muted;
+          ctx.font = isPeak ? 'bold 10px system-ui, sans-serif' : '10px system-ui, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(b.shortLabel, cx, padT + ph + 13);
+          ctx.fillStyle = muted;
+          ctx.font = '9px monospace';
+          ctx.fillText(b.count ? `(${b.count}x)` : '—', cx, padT + ph + 24);
+        });
+      }
+
+      function drawSiteUsageChart() {
+        const analysis = analyzeSiteUsage(records);
+        const countBadge = document.getElementById('site-usage-count');
+        const alertBox = document.getElementById('site-overuse-alert');
+        const alertTxt = document.getElementById('site-overuse-text');
+        const okBox = document.getElementById('site-rotation-ok');
+
+        if (countBadge) {
+          countBadge.textContent = `${analysis.total} ${analysis.total === 1 ? 'aplicação mapeada' : 'aplicações mapeadas'}`;
+        }
+        if (alertBox && alertTxt && okBox) {
+          if (analysis.overused.length > 0) {
+            const names = analysis.overused.map(o => {
+              const pct = Math.round(o.share * 100);
+              const reason = o.isConsecutive && o.count < 3 ? `${analysis.streak}x seguidas` : `${o.count}x · ${pct}%`;
+              return `${o.site} (${reason})`;
+            }).join(', ');
+            alertTxt.textContent = ` ${names}. Alterne para ${analysis.recommendedSite} para proteger o tecido subcutâneo e manter a absorção estável.`;
+            alertBox.classList.remove('hidden');
+            okBox.classList.add('hidden');
+          } else {
+            alertBox.classList.add('hidden');
+            okBox.classList.remove('hidden');
+            okBox.textContent = analysis.total > 0
+              ? `✓ Rodízio equilibrado — sugestão p/ próxima: ${analysis.recommendedSite}`
+              : '✓ Selecione o local ao registrar doses para monitorar o rodízio';
+          }
+        }
+
+        const canvas = document.getElementById('site-usage-chart');
+        if (!canvas) return;
+        const rect = canvas.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        const dpr = window.devicePixelRatio || 1;
+        canvas.width = Math.round(rect.width * dpr);
+        canvas.height = Math.round(rect.height * dpr);
+        const ctx = canvas.getContext('2d');
+        ctx.scale(dpr, dpr);
+        const w = rect.width, h = rect.height;
+        ctx.clearRect(0, 0, w, h);
+
+        const styles = getComputedStyle(document.documentElement);
+        const fg = styles.getPropertyValue('--foreground').trim() || '#0f172a';
+        const muted = styles.getPropertyValue('--muted-foreground').trim() || '#64748b';
+        const track = styles.getPropertyValue('--dm1-surface-muted').trim() || styles.getPropertyValue('--border').trim() || '#e2e8f0';
+        const accent = styles.getPropertyValue('--primary').trim() || '#0969da';
+        const warn = styles.getPropertyValue('--dm1-high').trim() || styles.getPropertyValue('--warning').trim() || '#d97706';
+
+        const shortNames = {
+          'Abdômen Esq.': 'Abdômen E.',
+          'Abdômen Dir.': 'Abdômen D.',
+          'Coxa Esq.': 'Coxa E.',
+          'Coxa Dir.': 'Coxa D.',
+          'Braço Esq.': 'Braço E.',
+          'Braço Dir.': 'Braço D.',
+          'Nádega Esq.': 'Nádega E.',
+          'Nádega Dir.': 'Nádega D.'
+        };
+        const overSet = new Set(analysis.overused.map(o => o.site));
+        const maxCount = Math.max(1, ...analysis.stats.map(s => s.count));
+        const padL = 88, padR = 54, padT = 6, padB = 6;
+        const rowH = (h - padT - padB) / analysis.stats.length;
+        const barMaxW = Math.max(30, w - padL - padR);
+
+        analysis.stats.forEach((s, idx) => {
+          const yCenter = padT + rowH * idx + rowH / 2;
+          const barH = Math.min(11, Math.max(7, rowH * 0.56));
+          const yBar = yCenter - barH / 2;
+          const isOver = overSet.has(s.site);
+
+          ctx.fillStyle = isOver ? warn : fg;
+          ctx.font = isOver ? 'bold 10px system-ui, sans-serif' : '10px system-ui, sans-serif';
+          ctx.textAlign = 'right';
+          ctx.fillText((isOver ? '⚠ ' : '') + (shortNames[s.site] || s.site), padL - 6, yCenter + 3.5);
+
+          // Trilho de fundo
+          ctx.fillStyle = track;
+          ctx.beginPath();
+          ctx.roundRect ? ctx.roundRect(padL, yBar, barMaxW, barH, 4) : ctx.rect(padL, yBar, barMaxW, barH);
+          ctx.fill();
+
+          if (s.count > 0) {
+            const fillW = Math.max(6, (s.count / maxCount) * barMaxW);
+            ctx.fillStyle = isOver ? warn : accent;
+            ctx.beginPath();
+            ctx.roundRect ? ctx.roundRect(padL, yBar, fillW, barH, 4) : ctx.rect(padL, yBar, fillW, barH);
+            ctx.fill();
+          }
+
+          const pct = analysis.total > 0 ? Math.round(s.share * 100) : 0;
+          ctx.fillStyle = isOver ? warn : muted;
+          ctx.font = isOver ? 'bold 9.5px monospace' : '9.5px monospace';
+          ctx.textAlign = 'left';
+          ctx.fillText(`${s.count}x (${pct}%)`, padL + barMaxW + 6, yCenter + 3.5);
+        });
+      }
+
+      document.getElementById('dose-chart-mode')?.addEventListener('change', () => drawDoseAverageChart());
 
       function switchMainScreen(target) {
         document.querySelectorAll('.screen-tab').forEach(t => {
@@ -4628,10 +5099,19 @@
           userProfile.basal && `Basal: ${userProfile.basal}`,
           userProfile.sensor && `Monitoramento: ${userProfile.sensor}`
         ].filter(Boolean).join(' | ');
+        const rapidDoses = records.filter(r => r.type !== 'basal' && Number.isFinite(Number(r.appliedDose)));
+        const avgRapidDose = rapidDoses.length
+          ? fmt(rapidDoses.reduce((s, r) => s + Number(r.appliedDose), 0) / rapidDoses.length, 1) + ' U'
+          : '—';
+        const siteReport = analyzeSiteUsage(records);
+        const siteSummary = siteReport.overused.length
+          ? `Alerta de rodízio em ${siteReport.overused.map(o => `${o.site} (${o.count}x)`).join(', ')}`
+          : 'Rodízio equilibrado';
         const report = [
-          '=== RELATÓRIO CLÍNICO PILOTO AUTOMÁTICO DM1 v4.0 (CANETA 1 U) ===',
+          '=== RELATÓRIO CLÍNICO PILOTO AUTOMÁTICO DM1 v4.1 (CANETA 1 U) ===',
           ...(pfLine ? [pfLine] : []),
           `Leituras: ${bgRecs.length} | Média: ${avg} mg/dL | HbA1c est.: ${a1c}% | Leituras no alvo (70-180): ${inT}% | Variabilidade (%CV): ${cvPct}%`,
+          `Doses Rápidas: média ${avgRapidDose}/aplicação (${rapidDoses.length} registros) | Locais de aplicação: ${siteSummary}`,
           `Esquema Basal: 1ª Dose ${basalConfig.dose1.units}U (${basalConfig.dose1.time}) | 2ª Dose ${basalConfig.dose2.units}U (${basalConfig.dose2.time})`,
           `Referências Rápida: Café RCI 1:${mealParams.cafe.rci}g FS ${mealParams.cafe.fs} | Almoço RCI 1:${mealParams.almoco.rci}g FS ${mealParams.almoco.fs} | Jantar RCI 1:${mealParams.jantar.rci}g FS ${mealParams.jantar.fs} | Madrugada RCI 1:${mad.rci}g FS ${mad.fs}`
         ].join('\n');
@@ -4727,20 +5207,43 @@
         });
       });
 
-      document.getElementById('chk-basal-1').addEventListener('change', withStateLock((e) => { basalConfig.dose1.enabled = e.target.checked; saveAll(); renderUI(); }));
-      document.getElementById('chk-basal-2').addEventListener('change', withStateLock((e) => { basalConfig.dose2.enabled = e.target.checked; saveAll(); renderUI(); }));
-      document.getElementById('time-basal-1').addEventListener('input', withStateLock((e) => { basalConfig.dose1.time = e.target.value || '10:00'; saveAll(); renderUI(); }));
-      document.getElementById('time-basal-2').addEventListener('input', withStateLock((e) => { basalConfig.dose2.time = e.target.value || '22:00'; saveAll(); renderUI(); }));
+      const BASAL_SITES = ['Coxa Esq.', 'Coxa Dir.', 'Nádega Esq.', 'Nádega Dir.'];
 
-      document.querySelectorAll('button[data-b-step]').forEach(btn => {
-        btn.addEventListener('click', withStateLock(() => {
-          const slot = btn.getAttribute('data-b-step') === '1' ? 'dose1' : 'dose2';
-          const d = Number(btn.getAttribute('data-d')) || 0;
-          basalConfig[slot].units = Math.max(0, Math.min(100, basalConfig[slot].units + d));
-          if (!saveAll()) return;
-          renderUI();
-        }));
-      });
+      function todayDateKey(now = new Date()) {
+        return localDateTime(now).slice(0, 10);
+      }
+
+      function parseTimeToMinutes(hhmm) {
+        const m = /^(\d{1,2}):(\d{2})$/.exec(String(hhmm || '').trim());
+        if (!m) return null;
+        const h = Number(m[1]), min = Number(m[2]);
+        return (h >= 0 && h <= 23 && min >= 0 && min <= 59) ? (h * 60 + min) : null;
+      }
+
+      function isBasalAutoDeductEnabled() {
+        return basalConfig.autoDeduct !== false;
+      }
+
+      function findTodayBasalRecord(meal, now = new Date()) {
+        const dayKey = todayDateKey(now);
+        return records.find(r => r.type === 'basal' && r.meal === meal && localDateTime(new Date(r.timestamp)).slice(0, 10) === dayKey) || null;
+      }
+
+      function pickNextBasalSite() {
+        const lastB = latestRecord(r => r.type === 'basal' && BASAL_SITES.includes(r.site));
+        const idx = lastB ? BASAL_SITES.indexOf(lastB.site) : -1;
+        return BASAL_SITES[(idx + 1) % BASAL_SITES.length];
+      }
+
+      function pruneBasalDailyFlags(dayKey) {
+        for (const field of ['autoSkip', 'ackAlert']) {
+          const map = basalConfig[field];
+          if (!map || typeof map !== 'object') continue;
+          for (const k of Object.keys(map)) {
+            if (!k.startsWith(dayKey + ':')) delete map[k];
+          }
+        }
+      }
 
       function adjustLinkedPen(record, newDose, action = 'edit') {
         const kind = record.type === 'basal' ? 'basal' : 'rapid';
@@ -4768,36 +5271,302 @@
         return true;
       }
 
-      function basalLoggedToday(meal) {
-        const today = new Date().toDateString();
-        return records.some(r => r.type === 'basal' && r.meal === meal && new Date(r.timestamp).toDateString() === today);
+      function basalLoggedToday(meal, now = new Date()) {
+        return Boolean(findTodayBasalRecord(meal, now));
       }
 
-      function confirmBasal(slotKey) {
+      function confirmBasal(slotKey, now = new Date()) {
         const slot = basalConfig[slotKey];
-        if (!slot.enabled) return;
+        if (!slot || !slot.enabled) return;
         const meal = slotKey === 'dose1' ? 'basal_1' : 'basal_2';
-        if (basalLoggedToday(meal)) {
+        const dayKey = todayDateKey(now);
+        const daySlotKey = `${dayKey}:${meal}`;
+        const existing = findTodayBasalRecord(meal, now);
+        if (existing) {
+          if (existing.autoApplied && !existing.userConfirmed) {
+            existing.userConfirmed = true;
+            existing.notes = `Basal confirmada (${slot.time})`;
+            (basalConfig.ackAlert ||= {})[daySlotKey] = true;
+            if (!saveAll()) return;
+            renderUI();
+            if (!document.getElementById('screen-dash').classList.contains('hidden')) renderDashboard();
+            return showToast('✓ Aplicação basal confirmada (saldo já havia sido descontado).');
+          }
           renderUI();
           return showToast('Esta aplicação já foi registrada hoje.');
         }
         const entry = {
           id: newId(),
-          timestamp: Date.now(),
+          timestamp: now.getTime(),
           type: 'basal',
           meal,
+          userConfirmed: true,
           glicemia: null,
           carbs: 0,
           totalExato: slot.units,
           appliedDose: slot.units,
-          site: 'Coxa / Glúteo',
+          site: pickNextBasalSite(),
           notes: `Basal confirmada (${slot.time})`
         };
         if (!chargeCurrentPen(entry)) return;
         records.push(entry);
+        if (basalConfig.autoSkip) delete basalConfig.autoSkip[daySlotKey];
+        (basalConfig.ackAlert ||= {})[daySlotKey] = true;
         if (!saveAll()) return;
         renderUI();
+        if (!document.getElementById('screen-dash').classList.contains('hidden')) renderDashboard();
+        showToast(`✓ ${slot.units} U de Basal registradas e descontadas da caneta.`);
       }
+
+      function undoAutoBasal(meal, now = new Date()) {
+        const existing = findTodayBasalRecord(meal, now);
+        if (!existing) return;
+        const dayKey = todayDateKey(now);
+        const daySlotKey = `${dayKey}:${meal}`;
+        if (!adjustLinkedPen(existing, 0, 'delete')) return;
+        records = records.filter(r => r.id !== existing.id);
+        (basalConfig.autoSkip ||= {})[daySlotKey] = true;
+        if (basalConfig.ackAlert) delete basalConfig.ackAlert[daySlotKey];
+        if (!saveAll()) return;
+        renderUI();
+        if (!document.getElementById('screen-dash').classList.contains('hidden')) renderDashboard();
+        showToast(`↩ ${existing.appliedDose} U estornadas p/ a Caneta Basal. O alerta permanecerá ativo até você aplicar.`);
+      }
+
+      function checkBasalScheduleAndAutoDeduct({ now = new Date(), forceCheck = false } = {}) {
+        const setupDone = Boolean(localStorage.getItem(STORAGE_KEY_SETUP));
+        const appShellEl = document.getElementById('app-shell');
+        const setupModalEl = document.getElementById('setup-modal');
+        const appVisible = appShellEl && !appShellEl.classList.contains('hidden');
+        const setupOpen = setupModalEl && setupModalEl.style.display !== 'none';
+        if (!forceCheck && (!setupDone || !appVisible || setupOpen)) {
+          renderBasalScheduleAlert(now);
+          return false;
+        }
+        const dayKey = todayDateKey(now);
+        pruneBasalDailyFlags(dayKey);
+        const nowMins = now.getHours() * 60 + now.getMinutes();
+        const slots = [
+          ['dose1', 'basal_1', '1ª Dose Basal (Manhã)'],
+          ['dose2', 'basal_2', '2ª Dose Basal (Noite)']
+        ];
+        let mutated = false;
+        if (isBasalAutoDeductEnabled()) {
+          for (const [slotKey, meal] of slots) {
+            const slot = basalConfig[slotKey];
+            if (!slot || !slot.enabled || !(Number(slot.units) > 0)) continue;
+            const schedMins = parseTimeToMinutes(slot.time);
+            if (schedMins === null || nowMins < schedMins) continue;
+            const daySlotKey = `${dayKey}:${meal}`;
+            if (basalConfig.autoSkip?.[daySlotKey]) continue;
+            if (findTodayBasalRecord(meal, now)) continue;
+            const avail = Number(penStock.basal.remainingU) || 0;
+            if (avail < slot.units) continue;
+
+            const schedDate = new Date(now);
+            schedDate.setHours(Math.floor(schedMins / 60), schedMins % 60, 0, 0);
+            const entry = {
+              id: newId(),
+              timestamp: Math.min(now.getTime(), schedDate.getTime()),
+              type: 'basal',
+              meal,
+              autoApplied: true,
+              userConfirmed: false,
+              glicemia: null,
+              carbs: 0,
+              totalExato: slot.units,
+              appliedDose: slot.units,
+              site: pickNextBasalSite(),
+              notes: `Basal automática após horário (${slot.time})`
+            };
+            if (chargeCurrentPen(entry)) {
+              records.push(entry);
+              mutated = true;
+            }
+          }
+        }
+        if (mutated) {
+          saveAll();
+          renderUI();
+          if (!document.getElementById('screen-dash').classList.contains('hidden')) renderDashboard();
+        } else {
+          renderBasalScheduleAlert(now);
+        }
+        return mutated;
+      }
+
+      function renderBasalScheduleAlert(now = new Date()) {
+        const banner = document.getElementById('basal-time-alert');
+        const nextChip = document.getElementById('basal-next-chip');
+        if (!banner) return;
+        const setupEl = document.getElementById('setup-modal');
+        if (setupEl && setupEl.dataset.firstRun === '1' && setupEl.style.display !== 'none') {
+          banner.classList.add('hidden');
+          return;
+        }
+
+        const dayKey = todayDateKey(now);
+        const nowMins = now.getHours() * 60 + now.getMinutes();
+        const slots = [
+          ['dose1', 'basal_1', '1ª Dose Basal (Manhã)'],
+          ['dose2', 'basal_2', '2ª Dose Basal (Noite)']
+        ];
+
+        // Calcula próxima basal ativa para o chip da aba Basal
+        if (nextChip) {
+          const upcoming = [];
+          for (const [slotKey, meal] of slots) {
+            const slot = basalConfig[slotKey];
+            if (!slot || !slot.enabled || !(Number(slot.units) > 0)) continue;
+            const sm = parseTimeToMinutes(slot.time);
+            if (sm === null) continue;
+            const rec = findTodayBasalRecord(meal, now);
+            if (!rec && sm >= nowMins) {
+              upcoming.push({ time: slot.time, units: slot.units, diff: sm - nowMins });
+            } else {
+              upcoming.push({ time: slot.time + ' (amanhã)', units: slot.units, diff: sm + 1440 - nowMins });
+            }
+          }
+          upcoming.sort((a, b) => a.diff - b.diff);
+          nextChip.textContent = upcoming.length
+            ? `Próxima: ${upcoming[0].time} (${upcoming[0].units} U)`
+            : 'Basais desativadas';
+        }
+
+        let alertConfig = null;
+        for (const [slotKey, meal, label] of slots) {
+          const slot = basalConfig[slotKey];
+          if (!slot || !slot.enabled || !(Number(slot.units) > 0)) continue;
+          const schedMins = parseTimeToMinutes(slot.time);
+          if (schedMins === null) continue;
+          const daySlotKey = `${dayKey}:${meal}`;
+          const existing = findTodayBasalRecord(meal, now);
+          const avail = Number(penStock.basal.remainingU) || 0;
+
+          if (nowMins >= schedMins && !existing && avail < slot.units) {
+            alertConfig = {
+              icon: '🚨',
+              severity: 'error',
+              title: `Horário da Basal (${slot.time}) — Saldo insuficiente na caneta!`,
+              desc: `${label}: dose obrigatória de ${slot.units} U, mas a Caneta Basal tem apenas ${avail} U restantes. Troque o refil para descontar.`,
+              actions: `<button type="button" data-basal-goto="1" class="tap-btn min-h-[36px] px-3 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] font-bold">Trocar Caneta Basal →</button>`
+            };
+            break;
+          }
+          if (existing && existing.autoApplied && !existing.userConfirmed && !basalConfig.ackAlert?.[daySlotKey]) {
+            alertConfig = {
+              icon: '⏰',
+              severity: 'warn',
+              title: `Horário da Basal (${slot.time}) — ${existing.appliedDose} U descontadas automaticamente`,
+              desc: `${label}: horário atingido e saldo da Caneta Basal atualizado (${avail} U restantes). Confirme que você aplicou a dose física para evitar esquecimento!`,
+              actions:
+                `<button type="button" data-basal-ack="${meal}" class="tap-btn min-h-[36px] px-3 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] font-bold">✓ Já apliquei</button>` +
+                `<button type="button" data-basal-undo="${meal}" class="tap-btn min-h-[36px] px-2.5 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)] font-semibold">↩ Estornar</button>`
+            };
+            break;
+          }
+          if (nowMins >= schedMins && !existing && !basalConfig.ackAlert?.[daySlotKey + ':overdue']) {
+            alertConfig = {
+              icon: '⏰',
+              severity: 'warn',
+              title: `Alerta de Horário Basal (${slot.time}) — ${slot.units} U pendentes hoje`,
+              desc: `${label} passou do horário programado e ainda não foi descontada. A basal diária é obrigatória!`,
+              actions:
+                `<button type="button" data-basal-apply="${slotKey}" class="tap-btn min-h-[36px] px-3 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] font-bold">✓ Aplicar ${slot.units} U agora</button>` +
+                `<button type="button" data-basal-snooze="${daySlotKey}:overdue" class="tap-btn min-h-[36px] px-2 py-1.5 text-[var(--muted-foreground)] underline">Ocultar</button>`
+            };
+            break;
+          }
+          if (nowMins >= schedMins - 45 && nowMins < schedMins && !existing && !basalConfig.ackAlert?.[daySlotKey + ':pre']) {
+            const minsLeft = schedMins - nowMins;
+            alertConfig = {
+              icon: '🔔',
+              severity: 'info',
+              title: `Horário da Basal em ${minsLeft} min (${slot.time}) — ${slot.units} U`,
+              desc: `Prepare sua ${label} (${slot.units} U). Após ${slot.time}, a dose será descontada automaticamente da Caneta Basal.`,
+              actions:
+                `<button type="button" data-basal-apply="${slotKey}" class="tap-btn min-h-[36px] px-3 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] font-bold">✓ Já apliquei</button>` +
+                `<button type="button" data-basal-snooze="${daySlotKey}:pre" class="tap-btn min-h-[36px] px-2 py-1.5 text-[var(--muted-foreground)] underline">Lembrar às ${slot.time}</button>`
+            };
+            break;
+          }
+        }
+
+        banner.classList.toggle('hidden', !alertConfig);
+        if (!alertConfig) return;
+        document.getElementById('basal-alert-icon').textContent = alertConfig.icon;
+        document.getElementById('basal-alert-title').textContent = alertConfig.title;
+        document.getElementById('basal-alert-desc').textContent = alertConfig.desc;
+        document.getElementById('basal-alert-actions').innerHTML = alertConfig.actions;
+        banner.style.borderColor = alertConfig.severity === 'error' ? 'var(--dm1-hypo)' : 'var(--warning)';
+        banner.style.background = alertConfig.severity === 'error' ? 'var(--tint-hypo)' : 'var(--tint-high)';
+      }
+
+      document.getElementById('basal-alert-actions')?.addEventListener('click', withStateLock((event) => {
+        const btn = event.target.closest('button');
+        if (!btn) return;
+        if (btn.dataset.basalGoto) {
+          switchMainScreen('basal');
+          return;
+        }
+        if (btn.dataset.basalAck) {
+          const slotKey = btn.dataset.basalAck === 'basal_1' ? 'dose1' : 'dose2';
+          confirmBasal(slotKey);
+          return;
+        }
+        if (btn.dataset.basalUndo) {
+          undoAutoBasal(btn.dataset.basalUndo);
+          return;
+        }
+        if (btn.dataset.basalApply) {
+          confirmBasal(btn.dataset.basalApply);
+          return;
+        }
+        if (btn.dataset.basalSnooze) {
+          (basalConfig.ackAlert ||= {})[btn.dataset.basalSnooze] = true;
+          if (!saveAll()) return;
+          renderBasalScheduleAlert();
+        }
+      }));
+
+      document.getElementById('chk-basal-auto-deduct')?.addEventListener('change', withStateLock((e) => {
+        basalConfig.autoDeduct = Boolean(e.target.checked);
+        if (!saveAll()) return;
+        if (!checkBasalScheduleAndAutoDeduct({ forceCheck: true })) renderUI();
+      }));
+      document.getElementById('chk-basal-1').addEventListener('change', withStateLock((e) => {
+        basalConfig.dose1.enabled = e.target.checked;
+        if (!saveAll()) return;
+        if (!checkBasalScheduleAndAutoDeduct({ forceCheck: true })) renderUI();
+      }));
+      document.getElementById('chk-basal-2').addEventListener('change', withStateLock((e) => {
+        basalConfig.dose2.enabled = e.target.checked;
+        if (!saveAll()) return;
+        if (!checkBasalScheduleAndAutoDeduct({ forceCheck: true })) renderUI();
+      }));
+      document.getElementById('time-basal-1').addEventListener('input', withStateLock((e) => { basalConfig.dose1.time = e.target.value || '10:00'; saveAll(); renderUI(); }));
+      document.getElementById('time-basal-2').addEventListener('input', withStateLock((e) => { basalConfig.dose2.time = e.target.value || '22:00'; saveAll(); renderUI(); }));
+      document.getElementById('time-basal-1').addEventListener('change', withStateLock((e) => {
+        basalConfig.dose1.time = e.target.value || '10:00';
+        if (!saveAll()) return;
+        if (!checkBasalScheduleAndAutoDeduct({ forceCheck: true })) renderUI();
+      }));
+      document.getElementById('time-basal-2').addEventListener('change', withStateLock((e) => {
+        basalConfig.dose2.time = e.target.value || '22:00';
+        if (!saveAll()) return;
+        if (!checkBasalScheduleAndAutoDeduct({ forceCheck: true })) renderUI();
+      }));
+
+      document.querySelectorAll('button[data-b-step]').forEach(btn => {
+        btn.addEventListener('click', withStateLock(() => {
+          const slot = btn.getAttribute('data-b-step') === '1' ? 'dose1' : 'dose2';
+          const d = Number(btn.getAttribute('data-d')) || 0;
+          basalConfig[slot].units = Math.max(0, Math.min(100, basalConfig[slot].units + d));
+          if (!saveAll()) return;
+          renderUI();
+        }));
+      });
+
       document.getElementById('btn-log-basal-1').addEventListener('click', withStateLock(() => confirmBasal('dose1')));
       document.getElementById('btn-log-basal-2').addEventListener('click', withStateLock(() => confirmBasal('dose2')));
 
@@ -5176,7 +5945,7 @@
       }
       const MEAL_LABELS = { cafe: 'Café', almoco: 'Almoço', jantar: 'Jantar', madrugada: '🌙 Madrugada', basal_1: 'Basal 1ª', basal_2: 'Basal 2ª' };
 
-      // Subcategoria do período (Refeição principal vs. Lanche) + Relógio automático
+      // Subcategoria do período (Refeição principal vs. Lanche) + Relógio automático + Vigilância de Horário Basal
       function updateLiveClock(syncPeriod, now = new Date()) {
         const hhmm = now.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
         const autoMeal = detectPeriodByHour(now);
@@ -5192,6 +5961,9 @@
             ? `🕐 ${hhmm} (auto)`
             : `🕐 ${hhmm}`;
           if (autoBtn) autoBtn.classList.toggle('hidden', isAuto);
+        }
+        if (syncPeriod && typeof checkBasalScheduleAndAutoDeduct === 'function') {
+          checkBasalScheduleAndAutoDeduct({ now });
         }
       }
 
@@ -5284,6 +6056,7 @@
         if (!saveAll()) return;
         localStorage.setItem(STORAGE_KEY_SETUP, JSON.stringify({ ackAt: Date.now() }));
         setupModal.style.display = 'none';
+        checkBasalScheduleAndAutoDeduct({ forceCheck: true });
         renderUI();
         renderDashboard();
         requestPersistentStorage();
@@ -5359,6 +6132,8 @@
         const g = r.glicemia === null || r.glicemia === '' || r.glicemia === undefined ? null : numIn(r.glicemia, 0, 1000);
         return {
           ...(typeof r.penId === 'string' && { penId: r.penId.slice(0, 40) }),
+          ...(r.autoApplied && { autoApplied: true }),
+          ...(r.userConfirmed && { userConfirmed: true }),
           id: String(r.id || `imp-${ts}-${i}`).replace(/[^\w-]/g, '').slice(0, 40) || `imp-${ts}-${i}`,
           timestamp: ts,
           type: r.type === 'basal' || meal.startsWith('basal') ? 'basal' : 'rapida',
@@ -6057,6 +6832,7 @@
         if (!localStorage.getItem(STORAGE_KEY_SETUP)) {
           openSetup(true);
         } else {
+          checkBasalScheduleAndAutoDeduct();
           requestPersistentStorage();
           backupReminder();
         }
@@ -7104,7 +7880,7 @@
           try { localStorage.setItem(STORAGE_KEY_THEME, isDark ? 'dark' : 'light'); } catch (e) {}
         }
         syncThemeUI();
-        drawChart();
+        drawAllDashboardCharts();
         if (typeof renderLabHistory === 'function') renderLabHistory();
       }
       document.querySelectorAll('[data-theme-toggle]').forEach(btn => {
@@ -7122,7 +7898,7 @@
       }
       syncThemeUI();
 
-      window.addEventListener('resize', () => drawChart());
+      window.addEventListener('resize', () => drawAllDashboardCharts());
       renderFoodChips();
       renderUI();
       update2hTimerUI();
