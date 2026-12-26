@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <a href="https://arrudrs.github.io/Dm1/"><strong>🌐 Acessar o Site Oficial (PWA)</strong></a>
+  <a href="https://arrudrs.github.io/Dm1/dm1 "><strong>🌐 Acessar o Site Oficial (PWA)</strong></a>
 </p>
 
 ---
