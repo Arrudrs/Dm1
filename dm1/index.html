@@ -436,14 +436,15 @@
     #screen-calc input[aria-invalid="true"] { outline: 1px solid var(--error); border-radius: 0.25rem; }
 
     @media screen and (max-width: 639px) {
-      #app-navigation { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      #app-navigation { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
 
       #app-navigation .screen-tab {
-        min-height: 44px;
+        min-height: 40px;
         min-width: 0;
-        padding-inline: 6px;
-        white-space: normal;
-        line-height: 1.2;
+        padding-inline: 4px;
+        white-space: nowrap;
+        font-size: 11px;
+        line-height: 1.15;
       }
 
       .meal-pill, #btn-sub-main, #btn-sub-snack, #btn-rescue-mode, #btn-save-log, #retro-meal, #btn-toggle-retro, #btn-save-retro, [id^="btn-log-basal-"] {
@@ -527,6 +528,32 @@
     details > summary::-webkit-details-marker { display: none; }
     #diary-history > summary::after { content: "▸"; margin-inline-start: auto; color: var(--muted-foreground); }
     #diary-history[open] > summary::after { content: "▾"; }
+
+    @media (min-width: 1024px) {
+      .calc-desktop-grid {
+        display: grid;
+        grid-template-columns: repeat(12, minmax(0, 1fr));
+        grid-template-rows: auto 1fr;
+        gap: 1.25rem;
+        align-items: start;
+      }
+      .calc-desktop-grid > * + * {
+        margin-top: 0 !important;
+      }
+      .calc-col-inputs {
+        grid-column: 1 / span 6;
+        grid-row: 1;
+      }
+      .calc-col-decision {
+        grid-column: 7 / span 6;
+        grid-row: 1 / span 2;
+      }
+      .calc-col-overview {
+        grid-column: 1 / span 6;
+        grid-row: 2;
+      }
+    }
+
   </style>
 </head>
 <body class="bg-[var(--background)] text-[var(--foreground)] antialiased min-h-screen py-5 px-4 md:py-8">
@@ -545,7 +572,7 @@
           <div class="min-w-0">
             <div class="flex items-center gap-2">
               <h2 class="text-base font-bold tracking-tight">Piloto Automático DM1</h2>
-              <span class="font-mono text-[10px] font-semibold px-1.5 py-0.5 rounded-md bg-[var(--tint-pri)] text-[var(--link)] border border-[var(--border)]">v4.0</span>
+              <span data-app-version="v4.8-alfa" title="Versão atual do app: v4.8-alfa" class="font-mono text-[10px] font-semibold px-1.5 py-0.5 rounded-md bg-[var(--tint-pri)] text-[var(--link)] border border-[var(--border)]">v4.8-alfa</span>
             </div>
             <p class="text-xs text-[var(--muted-foreground)]">Entre para sincronizar seus dados entre celular e PC</p>
           </div>
@@ -604,24 +631,24 @@
     </div>
   </div>
 
-  <div id="app-shell" class="max-w-3xl mx-auto space-y-6">
+  <div id="app-shell" class="max-w-3xl lg:max-w-6xl mx-auto space-y-5">
     <section id="sync-conflicts" hidden class="surface-well p-3 text-xs space-y-2"></section>
 
     <!-- =================================================================== -->
     <!-- 1. MINIMALIST HEADER & SEGMENTED NAVIGATION                         -->
     <!-- =================================================================== -->
-    <header class="flex flex-col gap-2.5">
-      <div class="flex items-start justify-between gap-3 min-w-0">
-        <div class="flex items-center gap-3 min-w-0">
+    <header class="flex flex-col gap-2">
+      <div class="flex items-center justify-between gap-2.5 min-w-0">
+        <div class="flex items-center gap-2.5 min-w-0">
           <span class="brand-mark">
             <img src="logo.png" class="brand-logo-light" alt="" width="72" height="72" />
             <img src="logobranca.png" class="brand-logo-dark" alt="" width="72" height="72" />
           </span>
           <div class="min-w-0">
-            <div class="flex items-center gap-2">
-              <h1 class="text-base font-bold tracking-tight text-[var(--foreground)] leading-tight">Piloto Automático<span class="sr-only"> DM1</span></h1>
-              <span class="font-mono text-[10px] font-semibold px-1.5 py-0.5 rounded-md bg-[var(--tint-pri)] text-[var(--link)] border border-[var(--border)]">v4.0</span>
-              <span id="header-patient-badge" class="hidden text-[11px] font-medium px-2 py-0.5 rounded-full bg-[var(--card)] border border-[var(--border)] text-[var(--muted-foreground)] truncate max-w-[140px]"></span>
+            <div class="flex items-center gap-1.5">
+              <h1 class="text-sm sm:text-base font-bold tracking-tight text-[var(--foreground)] leading-tight truncate">Piloto Automático<span class="sr-only"> DM1</span></h1>
+              <span data-app-version="v4.8-alfa" title="Versão atual do app: v4.8-alfa" class="font-mono text-[10px] font-semibold px-1.5 py-0.5 rounded-md bg-[var(--tint-pri)] text-[var(--link)] border border-[var(--border)] shrink-0">v4.8-alfa</span>
+              <span id="header-patient-badge" class="hidden text-[11px] font-medium px-2 py-0.5 rounded-full bg-[var(--card)] border border-[var(--border)] text-[var(--muted-foreground)] truncate max-w-[120px] sm:max-w-[150px]"></span>
             </div>
             <p id="header-context-line" class="text-[11px] text-[var(--muted-foreground)] font-mono truncate">
               Caneta 1 U · Basal 30U/dia (10:00 & 22:00)
@@ -635,52 +662,52 @@
         </button>
       </div>
 
-      <div class="flex max-w-full min-w-0 flex-wrap items-center gap-1.5">
-        <div class="inline-flex shrink-0 items-center gap-1.5">
-          <button id="btn-open-profile" type="button" class="tap-btn px-2.5 py-1.5 text-xs font-semibold bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)] hover:border-[var(--primary)]" title="Meus dados pessoais, insulinas, sensor e cartão de emergência">
+      <div class="flex max-w-full min-w-0 flex-nowrap overflow-x-auto sm:flex-wrap sm:overflow-visible items-center gap-1 sm:gap-1.5 pb-0.5 sm:pb-0">
+        <div class="inline-flex shrink-0 items-center gap-1 sm:gap-1.5">
+          <button id="btn-open-profile" type="button" class="tap-btn px-2 sm:px-2.5 py-1 sm:py-1.5 text-[11px] sm:text-xs font-semibold bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)] hover:border-[var(--primary)]" title="Meus dados pessoais, insulinas, sensor e cartão de emergência">
             👤 Meus Dados
           </button>
-          <button id="btn-open-club" type="button" data-screen="club" aria-controls="screen-club" class="screen-tab tap-btn px-2.5 py-1.5 text-xs font-semibold whitespace-nowrap bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)] hover:border-[var(--primary)] inline-flex items-center gap-1.5">
+          <button id="btn-open-club" type="button" data-screen="club" aria-controls="screen-club" class="screen-tab tap-btn px-2 sm:px-2.5 py-1 sm:py-1.5 text-[11px] sm:text-xs font-semibold whitespace-nowrap bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)] hover:border-[var(--primary)] inline-flex items-center gap-1">
             <span>🛍️ Clube DM1</span>
             <span id="nav-club-badge" class="hidden font-mono text-[10px] px-1.5 py-0.2 rounded-full bg-[var(--card-elev)] border border-[var(--border)] text-[var(--warning)]">0</span>
           </button>
         </div>
-        <button id="btn-cloud-account" type="button" class="tap-btn px-2.5 py-1.5 text-xs font-semibold bg-[var(--card)] border border-[var(--border)] text-[var(--link)] hover:border-[var(--primary)]" title="Conta e sincronização na nuvem">
+        <button id="btn-cloud-account" type="button" class="tap-btn px-2 sm:px-2.5 py-1 sm:py-1.5 text-[11px] sm:text-xs font-semibold bg-[var(--card)] border border-[var(--border)] text-[var(--link)] hover:border-[var(--primary)]" title="Conta e sincronização na nuvem">
           ☁️ Entrar
         </button>
-        <button id="btn-open-help" type="button" class="tap-btn px-2.5 py-1.5 text-xs font-semibold bg-[var(--card)] border border-[var(--border)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:border-[var(--primary)]" title="Guia rápido para entender o app">
+        <button id="btn-open-help" type="button" class="tap-btn px-2 sm:px-2.5 py-1 sm:py-1.5 text-[11px] sm:text-xs font-semibold bg-[var(--card)] border border-[var(--border)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:border-[var(--primary)]" title="Guia rápido para entender o app">
           ? Ajuda
         </button>
-        <a id="btn-send-feedback" href="https://github.com/Arrudrs/Dm1/issues/new" target="_blank" rel="noopener" class="tap-btn inline-flex items-center px-2.5 py-1.5 text-xs font-semibold bg-[var(--card)] border border-[var(--border)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:border-[var(--primary)]" title="Reportar erro ou sugestão desta versão">
+        <a id="btn-send-feedback" href="https://github.com/Arrudrs/Dm1/issues/new" target="_blank" rel="noopener" class="tap-btn inline-flex items-center px-2 sm:px-2.5 py-1 sm:py-1.5 text-[11px] sm:text-xs font-semibold bg-[var(--card)] border border-[var(--border)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:border-[var(--primary)]" title="Reportar erro ou sugestão desta versão">
           💬 Feedback
         </a>
-        <button data-pwa-install hidden type="button" class="tap-btn px-2.5 py-1.5 text-xs font-semibold bg-[var(--tint-pri)] border border-[var(--primary)] text-[var(--link)] hover:opacity-90" title="Instalar o Piloto DM1 como aplicativo no seu aparelho">
+        <button data-pwa-install hidden type="button" class="tap-btn px-2 sm:px-2.5 py-1 sm:py-1.5 text-[11px] sm:text-xs font-semibold bg-[var(--tint-pri)] border border-[var(--primary)] text-[var(--link)] hover:opacity-90" title="Instalar o Piloto DM1 como aplicativo no seu aparelho">
           📲 Instalar app
         </button>
       </div>
 
       <!-- Segmented Control: Original Tabs + Ver Tudo Junto -->
-      <nav id="app-navigation" aria-label="Telas do aplicativo" class="flex flex-wrap p-1 rounded-2xl bg-[var(--card)] border border-[var(--border)] text-xs font-medium gap-1 w-full sm:w-auto">
-        <button type="button" data-screen="calc" class="screen-tab is-active px-3 py-2 rounded-xl transition flex items-center justify-center gap-1.5 whitespace-nowrap">
-          <span>Calcular dose</span>
+      <nav id="app-navigation" aria-label="Telas do aplicativo" class="grid grid-cols-4 sm:flex p-1 rounded-2xl bg-[var(--card)] border border-[var(--border)] text-[11px] sm:text-xs font-medium gap-1 w-full sm:w-auto">
+        <button type="button" data-screen="calc" class="screen-tab is-active px-1.5 sm:px-3 py-1.5 sm:py-2 rounded-xl transition flex items-center justify-center gap-1 whitespace-nowrap">
+          <span>Calcular</span>
         </button>
-        <button type="button" data-screen="basal" class="screen-tab px-3 py-2 rounded-xl text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition flex items-center justify-center gap-1.5 whitespace-nowrap">
-          <span>Basal e canetas</span>
-          <span id="nav-basal-badge" class="nav-badge">30U</span>
+        <button type="button" data-screen="basal" class="screen-tab px-1.5 sm:px-3 py-1.5 sm:py-2 rounded-xl text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition flex items-center justify-center gap-1 whitespace-nowrap">
+          <span>Basal</span>
+          <span id="nav-basal-badge" class="nav-badge hidden sm:inline">30U</span>
         </button>
-        <button type="button" data-screen="dash" class="screen-tab px-3 py-2 rounded-xl text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition flex items-center justify-center gap-1.5 whitespace-nowrap">
+        <button type="button" data-screen="dash" class="screen-tab px-1.5 sm:px-3 py-1.5 sm:py-2 rounded-xl text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition flex items-center justify-center gap-1 whitespace-nowrap">
           <span>Histórico</span>
           <span id="nav-hist-badge" class="nav-badge">4</span>
         </button>
-        <button type="button" data-screen="all" class="screen-tab px-3 py-2 rounded-xl text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition flex items-center justify-center gap-1.5 whitespace-nowrap">
+        <button type="button" data-screen="all" class="screen-tab px-1.5 sm:px-3 py-1.5 sm:py-2 rounded-xl text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition flex items-center justify-center gap-1 whitespace-nowrap">
           <span>Ver tudo</span>
         </button>
       </nav>
     </header>
 
     <!-- Alerta de Horário da Basal & Confirmação de Desconto Automático -->
-    <div id="basal-time-alert" role="region" aria-label="Alerta de horário da insulina basal" class="hidden surface-card px-4 py-3 text-xs" style="border-color: var(--warning); background: var(--tint-high);">
-      <div class="flex flex-wrap items-center justify-between gap-2.5">
+    <div id="basal-time-alert" role="region" aria-label="Alerta de horário da insulina basal" class="hidden surface-card px-3.5 sm:px-4 py-2.5 sm:py-3 text-xs" style="border-color: var(--warning); background: var(--tint-high);">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
         <div class="flex items-start gap-2 min-w-0 flex-1">
           <span id="basal-alert-icon" class="text-base leading-none shrink-0 mt-0.5" aria-hidden="true">⏰</span>
           <div class="min-w-0 space-y-0.5">
@@ -688,7 +715,7 @@
             <p id="basal-alert-desc" class="text-[var(--foreground)] leading-snug"></p>
           </div>
         </div>
-        <div id="basal-alert-actions" class="flex flex-wrap items-center gap-1.5 shrink-0"></div>
+        <div id="basal-alert-actions" class="grid grid-cols-2 sm:flex sm:flex-wrap sm:items-center gap-1.5 w-full sm:w-auto shrink-0"></div>
       </div>
     </div>
 
@@ -770,8 +797,18 @@
         </p>
       </div>
 
+      <!-- Clinical Context Guard Banner: Exercise + Ketones/Hypo Risk & Sick-Day Protocol (SBD / ISPAD) -->
+      <div id="banner-context-guard" role="alert" class="hidden surface-card p-3.5 border-2 space-y-1.5 text-xs">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <strong id="context-guard-title" class="text-xs font-bold uppercase tracking-wider"></strong>
+          <span id="context-guard-tag" class="font-mono text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[var(--card)] border border-[var(--border)]"></span>
+        </div>
+        <p id="context-guard-desc" class="text-[var(--foreground)] leading-relaxed"></p>
+      </div>
+
+      <div class="calc-desktop-grid space-y-4">
       <!-- STEP 1: MEAL / RESCUE CORRECTION BAR & REFERENCE -->
-      <section class="surface-card p-4 sm:p-5 space-y-4">
+      <section class="calc-col-inputs surface-card p-4 sm:p-5 space-y-4">
         <!-- Row 1: Full-width balanced Period Selector -->
         <div id="meal-selector" role="group" aria-label="Horário da refeição" class="grid grid-cols-2 sm:grid-cols-5 p-1 rounded-2xl bg-[var(--background)] border border-[var(--border)] gap-1 w-full">
           <span id="meal-indicator" class="selection-indicator" aria-hidden="true"></span>
@@ -907,18 +944,18 @@
               <span class="text-sm font-mono text-[var(--muted-foreground)]">mg/dL</span>
             </div>
             <p id="in-glicemia-error" class="hidden pb-2 text-xs font-semibold text-[var(--error)]" role="alert"></p>
-            <div class="flex items-center justify-between text-xs text-[var(--muted-foreground)] font-mono pt-2 border-t border-[var(--border)]">
+            <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-xs text-[var(--muted-foreground)] font-mono pt-2 border-t border-[var(--border)]">
               <span id="sub-corr-preview">Correção: +1,83 U</span>
               <span id="sub-prebolus-preview">⏱ Pré-bolus: 15 min</span>
             </div>
           </div>
 
           <div id="well-carbs" class="surface-well p-4 flex flex-col justify-between transition">
-            <div class="flex items-center justify-between">
-              <label for="in-carbs" class="text-xs font-semibold text-[var(--muted-foreground)]">
-                Carboidratos da Refeição
+            <div class="flex items-center justify-between gap-2">
+              <label for="in-carbs" class="text-xs font-semibold text-[var(--muted-foreground)] truncate">
+                Carboidratos
               </label>
-              <button id="btn-toggle-plate" type="button" class="text-xs font-mono text-[var(--link)] hover:underline">
+              <button id="btn-toggle-plate" type="button" class="text-xs font-mono text-[var(--link)] hover:underline whitespace-nowrap shrink-0">
                 + Meus Pratos ▾
               </button>
             </div>
@@ -935,28 +972,67 @@
               <span class="text-sm font-mono text-[var(--muted-foreground)]">gramas</span>
             </div>
             <p id="in-carbs-error" class="hidden pb-2 text-xs font-semibold text-[var(--error)]" role="alert"></p>
-            <div class="flex items-center justify-between text-xs text-[var(--muted-foreground)] font-mono pt-2 border-t border-[var(--border)]">
+            <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-xs text-[var(--muted-foreground)] font-mono pt-2 border-t border-[var(--border)]">
               <span id="sub-bolus-preview">Bolus: +4,00 U</span>
-              <button id="btn-clear-carbs" type="button" class="text-[var(--muted-foreground)] hover:text-[var(--error)]">
+              <button id="btn-clear-carbs" type="button" class="text-[var(--muted-foreground)] hover:text-[var(--error)] whitespace-nowrap">
                 Zerar (0 g)
               </button>
             </div>
           </div>
         </div>
 
-        <!-- Collapsible Quick Food Adder + Custom Favorite Meals Creator -->
+        <!-- Collapsible Quick Food Adder + Tabela Brasileira SBD/TACO Offline -->
         <div id="drawer-plate" class="hidden surface-well p-4 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
             <span class="font-bold text-[var(--foreground)]">
-              Toque para somar ao prato (ou salve um prato favorito seu):
+              🍽 Meus Pratos &amp; Combos (toque p/ somar):
             </span>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button id="btn-save-plate-combo" type="button" class="tap-btn px-2.5 py-1 rounded-lg bg-[var(--tint-pri)] border border-[var(--primary)]/40 text-[11px] font-semibold text-[var(--link)] hover:border-[var(--primary)]" title="Salvar a soma atual de carboidratos como um combo favorito">
+                ⭐ Salvar prato atual
+              </button>
+              <button id="btn-manage-custom-foods" type="button" aria-pressed="false" class="tap-btn px-2.5 py-1 rounded-lg bg-[var(--card)] border border-[var(--border)] text-[11px] font-medium text-[var(--muted-foreground)] hover:text-[var(--foreground)]">
+                ✏️ Gerenciar
+              </button>
+            </div>
           </div>
           <div id="food-chips-list" class="flex flex-wrap gap-1.5"></div>
+          <div id="custom-foods-manager" class="hidden rounded-xl bg-[var(--card)] border border-[var(--border)] p-2.5 space-y-1.5 text-xs"></div>
+
+          <!-- Tabela Brasileira de Carboidratos (SBD / TACO — 100% Offline) -->
+          <div class="pt-3 border-t border-[var(--border)] space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-1.5 text-xs">
+              <span class="font-bold text-[var(--foreground)]">🇧🇷 Tabela de Carboidratos (SBD / TACO · Offline)</span>
+              <span id="food-catalog-count" class="font-mono text-[10px] text-[var(--muted-foreground)]">155 alimentos</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-1.5 text-xs">
+              <input id="food-catalog-search" type="search" placeholder="Buscar (ex.: arroz, cuscuz, açaí, inhame, pamonha...)" class="sm:col-span-2 px-2.5 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)] focus:outline-none focus:border-[var(--primary)]" />
+              <select id="food-catalog-cat" aria-label="Filtrar categoria de alimento" class="px-2.5 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)]">
+                <option value="">Todas categorias</option>
+                <option value="cafe">Café &amp; Pães</option>
+                <option value="refeicao">Almoço &amp; Jantar</option>
+                <option value="tuberculos">Raízes &amp; Regionais</option>
+                <option value="frutas">Frutas</option>
+                <option value="lanches">Lanches &amp; Salgados</option>
+                <option value="bebidas">Bebidas &amp; Doces</option>
+              </select>
+            </div>
+            <div id="food-catalog-list" class="max-h-48 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 gap-1.5 pr-0.5"></div>
+            <p class="text-[10px] text-[var(--muted-foreground)]">Valores médios de referência (SBD/TACO). Itens com 🍕 ativam aviso de gordura/2 tempos.</p>
+          </div>
+
           <div class="pt-2 border-t border-[var(--border)] flex flex-wrap items-center gap-2 text-xs">
-            <input id="custom-food-name" type="text" placeholder="Nome (ex.: Meu Café Padrão)" class="px-2.5 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)] flex-1 min-w-[140px]" />
-            <input id="custom-food-carbs" type="number" min="1" max="300" placeholder="Gramas (g)" class="w-24 px-2.5 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)] font-mono" />
+            <input id="custom-food-name" type="text" placeholder="Salvar prato/combo meu (ex.: Meu Café Padrão)" class="px-2.5 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)] flex-1 min-w-[140px]" />
+            <input id="custom-food-carbs" type="number" min="1" max="500" placeholder="Gramas (g)" class="w-24 px-2.5 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)] font-mono" />
+            <label class="inline-flex items-center gap-1.5 px-2 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)] cursor-pointer select-none" title="Marcar se o prato tiver bastante gordura/proteína (sugere 2 tempos)">
+              <input id="chk-custom-food-fat" type="checkbox" class="accent-[var(--primary)]" />
+              <span class="text-[11px] font-mono">🍕 2 tempos</span>
+            </label>
             <button id="btn-add-custom-food" type="button" class="tap-btn px-3 py-1.5 bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold">
               + Salvar Prato
+            </button>
+            <button id="btn-cancel-edit-food" type="button" class="hidden tap-btn px-2.5 py-1.5 bg-[var(--card)] border border-[var(--border)] text-[var(--muted-foreground)]">
+              Cancelar
             </button>
           </div>
         </div>
@@ -1021,9 +1097,12 @@
                 </select>
                 <select id="sel-activity" class="w-full px-3 py-2 rounded-xl bg-[var(--card)] border border-[var(--border)] font-mono text-xs">
                   <option value="1">Atividade: Rotina / Repouso (100%)</option>
-                  <option value="0.8">Atividade: Caminhada / Treino Leve (−20%)</option>
-                  <option value="0.65">Atividade: Treino Intenso / Aeróbico (−35%)</option>
-                  <option value="1.15">Contexto: Estresse / Doença (+15%)</option>
+                  <option value="0.8">Exercício: Caminhada / Treino Leve (−20%)</option>
+                  <option value="0.65">Exercício: Treino Intenso / Aeróbico (−35%)</option>
+                  <option value="0.5">Exercício: Longa Duração &gt;60min / Pós-Treino (−50%)</option>
+                  <option value="1.1">Contexto: Estresse / Treino Anaeróbico (+10%)</option>
+                  <option value="1.15">Doença: Febre Leve / Resfriado (+15%)</option>
+                  <option value="1.25">Doença: Infecção / Corticoide — c/ orientação (+25%)</option>
                 </select>
               </div>
               <div class="space-y-1 pt-1">
@@ -1046,7 +1125,7 @@
       </section>
 
       <!-- STEP 3: THE DECISION STAGE -->
-      <section class="surface-card p-4 sm:p-5 space-y-4">
+      <section class="calc-col-decision surface-card p-4 sm:p-5 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 class="text-sm font-bold text-[var(--foreground)]">Recomendação para Caneta de 1 U</h2>
@@ -1072,7 +1151,7 @@
             </div>
 
             <div class="my-2.5 flex items-baseline justify-between gap-2">
-              <span id="val-primary-u" class="text-5xl font-extrabold font-mono tabular tracking-tight text-[var(--foreground)]">
+              <span id="val-primary-u" class="text-5xl font-extrabold font-mono tabular tracking-tight text-[var(--foreground)] whitespace-nowrap shrink-0">
                 6 U
               </span>
               <div class="text-right font-mono text-xs">
@@ -1102,7 +1181,7 @@
             </div>
 
             <div class="my-2.5 flex items-baseline justify-between gap-2">
-              <span id="val-floor-u" class="text-5xl font-extrabold font-mono tabular tracking-tight text-[var(--muted-foreground)]">
+              <span id="val-floor-u" class="text-5xl font-extrabold font-mono tabular tracking-tight text-[var(--muted-foreground)] whitespace-nowrap shrink-0">
                 5 U
               </span>
               <div class="text-right font-mono text-xs">
@@ -1236,73 +1315,135 @@
           <strong id="txt-fat-split" class="font-mono text-[var(--link)]">4 U agora + 2 U após 1h30</strong>
         </div>
 
-        <!-- Simple 3-Step Visual Breakdown in Plain Portuguese -->
-        <div class="grid grid-cols-3 gap-2 text-center">
-          <div class="surface-well p-2.5">
-            <span class="text-[10px] text-[var(--muted-foreground)] block">1. Para a Comida</span>
-            <strong id="step-food-u" class="text-sm font-mono font-extrabold text-[var(--foreground)]">4,0 U</strong>
-            <span id="step-food-sub" class="text-[10px] text-[var(--muted-foreground)] block truncate">44g ÷ 11g</span>
-          </div>
-          <div class="surface-well p-2.5">
-            <span class="text-[10px] text-[var(--muted-foreground)] block">2. Para a Glicemia</span>
-            <strong id="step-corr-u" class="text-sm font-mono font-extrabold text-[var(--foreground)]">+1,8 U</strong>
-            <span id="step-corr-sub" class="text-[10px] text-[var(--muted-foreground)] block truncate">145 → 90</span>
-          </div>
-          <div class="surface-well p-2.5" style="border-color: var(--primary);">
-            <span class="text-[10px] text-[var(--muted-foreground)] block">3. Na Caneta (1 U)</span>
-            <strong id="step-pen-u" class="text-sm font-mono font-extrabold text-[var(--link)]">6 U</strong>
-            <span id="step-pen-sub" class="text-[10px] text-[var(--muted-foreground)] block truncate">Soma 5,8 U</span>
-          </div>
-        </div>
-
-        <!-- Plain-Portuguese 1-Sentence Explanation -->
-        <div id="plain-summary-box" class="surface-well p-3 text-xs text-[var(--foreground)] leading-relaxed">
-          💡 <strong>Como chegamos nessa dose:</strong> Você precisa de <strong>4,0 U</strong> para a comida (44g) e <strong>+1,8 U</strong> para baixar a glicemia de 145 até 90 (soma exata: <strong>5,8 U</strong>). Como sua caneta vai de 1 em 1 unidade, a sugestão é <strong>6 U</strong>.
-        </div>
-
-        <!-- Expandable Formula Audit Strip -->
+        <!-- Explicação passo a passo + Conta detalhada (recolhida por padrão para reduzir rolagem) -->
         <details class="surface-well text-xs">
-          <summary class="px-3.5 py-2.5 cursor-pointer flex flex-wrap items-center justify-between gap-1 select-none">
-            <span class="font-semibold text-[var(--muted-foreground)]">Ver conta detalhada ▾</span>
+          <summary class="px-3.5 py-2.5 cursor-pointer flex flex-wrap items-center justify-between gap-1.5 select-none">
+            <span class="font-semibold text-[var(--muted-foreground)]">💡 Como chegamos nessa dose · Ver conta ▾</span>
             <span id="txt-formula-summary" class="font-mono text-[var(--foreground)]">
               4,00 U (Comida) + 1,83 U (Glicemia) = 5,83 U
             </span>
           </summary>
-          <div class="px-3.5 pb-3 pt-2 border-t border-[var(--border)] divide-y divide-[var(--border)] font-mono text-xs">
-            <div class="py-1.5 flex justify-between gap-2">
-              <span class="text-[var(--muted-foreground)]">1. Bolus Alimentar (<span id="f-bolus">44g / 11 g/U</span>)</span>
-              <strong id="v-bolus" class="shrink-0">4,00 U</strong>
+          <div class="px-3.5 pb-3.5 pt-2.5 border-t border-[var(--border)] space-y-3">
+            <div class="grid grid-cols-3 gap-2 text-center">
+              <div class="rounded-xl bg-[var(--card)] border border-[var(--border)] p-2">
+                <span class="text-[10px] text-[var(--muted-foreground)] block">1. Comida</span>
+                <strong id="step-food-u" class="text-sm font-mono font-extrabold text-[var(--foreground)]">4,0 U</strong>
+                <span id="step-food-sub" class="text-[10px] text-[var(--muted-foreground)] block truncate">44g ÷ 11g</span>
+              </div>
+              <div class="rounded-xl bg-[var(--card)] border border-[var(--border)] p-2">
+                <span class="text-[10px] text-[var(--muted-foreground)] block">2. Glicemia</span>
+                <strong id="step-corr-u" class="text-sm font-mono font-extrabold text-[var(--foreground)]">+1,8 U</strong>
+                <span id="step-corr-sub" class="text-[10px] text-[var(--muted-foreground)] block truncate">145 → 90</span>
+              </div>
+              <div class="rounded-xl bg-[var(--card)] border p-2" style="border-color: var(--primary);">
+                <span class="text-[10px] text-[var(--muted-foreground)] block">3. Caneta (1 U)</span>
+                <strong id="step-pen-u" class="text-sm font-mono font-extrabold text-[var(--link)]">6 U</strong>
+                <span id="step-pen-sub" class="text-[10px] text-[var(--muted-foreground)] block truncate">Soma 5,8 U</span>
+              </div>
             </div>
-            <div class="py-1.5 flex justify-between gap-2">
-              <span class="text-[var(--muted-foreground)]">2. Correção Bruta (<span id="f-corr-bruta">max(0, (145 - 90) / 30)</span>)</span>
-              <strong id="v-corr-bruta" class="shrink-0">1,83 U</strong>
+
+            <div id="plain-summary-box" class="rounded-xl bg-[var(--card)] border border-[var(--border)] p-2.5 text-xs text-[var(--foreground)] leading-relaxed">
+              💡 <strong>Como chegamos nessa dose:</strong> Você precisa de <strong>4,0 U</strong> para a comida (44g) e <strong>+1,8 U</strong> para baixar a glicemia de 145 até 90 (soma exata: <strong>5,8 U</strong>). Como sua caneta vai de 1 em 1 unidade, a sugestão é <strong>6 U</strong>.
             </div>
-            <div class="py-1.5 flex justify-between gap-2">
-              <span class="text-[var(--muted-foreground)]">3. Insulina Ativa IOB (<span id="f-iob">0 U × fator 0,00</span>)</span>
-              <span id="v-iob" class="shrink-0">− 0,00 U</span>
-            </div>
-            <div class="py-1.5 flex justify-between gap-2">
-              <span class="text-[var(--muted-foreground)]">4. Correção Líquida (<span id="f-corr-liq">max(0, 1,83 - 0,00)</span>)</span>
-              <strong id="v-corr-liq" class="shrink-0">1,83 U</strong>
-            </div>
-            <div class="pt-1.5 flex justify-between gap-2 text-[var(--link)]">
-              <span>5. Total Exato (<span id="f-total">4,00 U + 1,83 U</span>)</span>
-              <strong id="v-total" class="shrink-0">5,83 U</strong>
+
+            <div class="divide-y divide-[var(--border)] font-mono text-xs">
+              <div class="py-1.5 flex justify-between gap-2">
+                <span class="text-[var(--muted-foreground)]">1. Bolus Alimentar (<span id="f-bolus">44g / 11 g/U</span>)</span>
+                <strong id="v-bolus" class="shrink-0">4,00 U</strong>
+              </div>
+              <div class="py-1.5 flex justify-between gap-2">
+                <span class="text-[var(--muted-foreground)]">2. Correção Bruta (<span id="f-corr-bruta">max(0, (145 - 90) / 30)</span>)</span>
+                <strong id="v-corr-bruta" class="shrink-0">1,83 U</strong>
+              </div>
+              <div class="py-1.5 flex justify-between gap-2">
+                <span class="text-[var(--muted-foreground)]">3. Insulina Ativa IOB (<span id="f-iob">0 U × fator 0,00</span>)</span>
+                <span id="v-iob" class="shrink-0">− 0,00 U</span>
+              </div>
+              <div class="py-1.5 flex justify-between gap-2">
+                <span class="text-[var(--muted-foreground)]">4. Correção Líquida (<span id="f-corr-liq">max(0, 1,83 - 0,00)</span>)</span>
+                <strong id="v-corr-liq" class="shrink-0">1,83 U</strong>
+              </div>
+              <div class="pt-1.5 flex justify-between gap-2 text-[var(--link)]">
+                <span>5. Total Exato (<span id="f-total">4,00 U + 1,83 U</span>)</span>
+                <strong id="v-total" class="shrink-0">5,83 U</strong>
+              </div>
             </div>
           </div>
         </details>
+      </section>
 
-        <!-- Quick Recent History Bar -->
-        <div class="pt-2.5 border-t border-[var(--border)] flex flex-wrap items-center justify-between gap-2 text-xs">
-          <div class="flex items-center gap-2 overflow-x-auto font-mono max-w-full">
-            <span class="font-sans font-semibold text-[var(--muted-foreground)] shrink-0">Últimos:</span>
-            <div id="calc-recent-history-pills" class="flex items-center gap-1.5"></div>
+      <!-- PANORAMA DE HOJE (24h): Mini-curva Glicemia/IOB + Barras das 2 Canetas + Últimos 3 Registros s/ Scrollbar -->
+      <section id="calc-today-overview" aria-labelledby="calc-overview-title" class="calc-col-overview surface-card p-4 sm:p-5 space-y-3.5 text-xs">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2 min-w-0">
+            <h2 id="calc-overview-title" class="text-sm font-bold text-[var(--foreground)]">📊 Panorama de Hoje (24h)</h2>
+            <span id="ov-24h-badge" class="font-mono text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[var(--tint-pri)] border border-[var(--border)] text-[var(--link)]">Ao vivo</span>
           </div>
           <button type="button" id="btn-goto-history" class="text-[var(--link)] font-semibold hover:underline shrink-0">
             Ver Painel (<span id="lbl-total-records-count">4</span>) ➔
           </button>
         </div>
+
+        <!-- 3 Mini-KPIs do Dia -->
+        <div class="grid grid-cols-3 gap-2">
+          <div class="rounded-xl bg-[var(--background)] border border-[var(--border)] px-2.5 py-2 min-w-0">
+            <span class="text-[10px] uppercase tracking-wider text-[var(--muted-foreground)] block truncate">Glicemia 24h</span>
+            <strong id="ov-24h-bg" class="font-mono text-xs sm:text-sm font-bold text-[var(--foreground)] block truncate mt-0.5">—</strong>
+            <span id="ov-24h-tir" class="font-mono text-[10px] text-[var(--muted-foreground)] block truncate">Alvo 70–180</span>
+          </div>
+          <div class="rounded-xl bg-[var(--background)] border border-[var(--border)] px-2.5 py-2 min-w-0">
+            <span class="text-[10px] uppercase tracking-wider text-[var(--muted-foreground)] block truncate">Insulina Ativa</span>
+            <strong id="ov-24h-iob" class="font-mono text-xs sm:text-sm font-bold text-[var(--link)] block truncate mt-0.5">0,0 U</strong>
+            <span id="ov-24h-iob-end" class="font-mono text-[10px] text-[var(--muted-foreground)] block truncate">Livre</span>
+          </div>
+          <div class="rounded-xl bg-[var(--background)] border border-[var(--border)] px-2.5 py-2 min-w-0">
+            <span class="text-[10px] uppercase tracking-wider text-[var(--muted-foreground)] block truncate">Aplicado Hoje</span>
+            <strong id="ov-24h-doses" class="font-mono text-xs sm:text-sm font-bold text-[var(--foreground)] block truncate mt-0.5">0 U</strong>
+            <span id="ov-24h-doses-sub" class="font-mono text-[10px] text-[var(--muted-foreground)] block truncate">Rápida + Basal</span>
+          </div>
+        </div>
+
+        <!-- Mini-Curva Glicêmica 24h + Decaimento IOB 4h -->
+        <div class="rounded-xl bg-[var(--background)] border border-[var(--border)] p-2.5 space-y-1">
+          <div class="flex items-center justify-between text-[10px] font-mono text-[var(--muted-foreground)]">
+            <span id="ov-chart-caption">Curva Glicêmica Recente · Faixa 70–180 mg/dL</span>
+            <span id="ov-iob-curve-caption" class="text-[var(--link)]">Projeção IOB 4h</span>
+          </div>
+          <canvas id="calc-mini-24h-canvas" width="520" height="92" class="w-full h-[92px] block rounded-lg"></canvas>
+        </div>
+
+        <!-- Barras Compactas das 2 Canetas -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <button type="button" data-ov-goto-basal="1" class="tap-btn text-left rounded-xl bg-[var(--background)] border border-[var(--border)] hover:border-[var(--primary)] p-2.5 space-y-1.5 transition">
+            <div class="flex items-center justify-between gap-1.5">
+              <span id="ov-pen-rapid-name" class="font-semibold text-[11px] text-[var(--foreground)] truncate">💉 Caneta Rápida</span>
+              <strong id="ov-pen-rapid-u" class="font-mono text-[11px] text-[var(--link)] shrink-0">260 U</strong>
+            </div>
+            <div class="w-full h-1.5 rounded-full bg-[var(--card)] overflow-hidden">
+              <div id="ov-pen-rapid-bar" class="h-full rounded-full bg-[var(--primary)] transition-all" style="width: 86%"></div>
+            </div>
+          </button>
+          <button type="button" data-ov-goto-basal="1" class="tap-btn text-left rounded-xl bg-[var(--background)] border border-[var(--border)] hover:border-[var(--primary)] p-2.5 space-y-1.5 transition">
+            <div class="flex items-center justify-between gap-1.5">
+              <span id="ov-pen-basal-name" class="font-semibold text-[11px] text-[var(--foreground)] truncate">🕒 Caneta Basal</span>
+              <strong id="ov-pen-basal-u" class="font-mono text-[11px] text-[var(--foreground)] shrink-0">210 U</strong>
+            </div>
+            <div class="w-full h-1.5 rounded-full bg-[var(--card)] overflow-hidden">
+              <div id="ov-pen-basal-bar" class="h-full rounded-full bg-[var(--dm1-target)] transition-all" style="width: 70%"></div>
+            </div>
+          </button>
+        </div>
+
+        <!-- Últimos 3 Registros (Lista Limpa vertical — Zero Barra de Rolagem Horizontal) -->
+        <div class="space-y-1.5 pt-1 border-t border-[var(--border)]">
+          <div class="flex items-center justify-between text-[11px]">
+            <span class="font-semibold text-[var(--muted-foreground)]">Últimos registros do diário</span>
+            <span id="ov-next-basal-hint" class="font-mono text-[10px] text-[var(--muted-foreground)]"></span>
+          </div>
+          <div id="calc-recent-history-pills" class="space-y-1.5"></div>
+        </div>
       </section>
+      </div>
 
       <!-- Vitrine pública enxuta do Clube DM1 direto na tela inicial (visível para todos quando há produtos ativos) -->
       <section id="club-home-spotlight" class="hidden surface-card p-4 space-y-3" aria-labelledby="club-spotlight-title">
@@ -1336,7 +1477,7 @@
           </div>
         </div>
 
-        <div class="surface-well px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div class="surface-well px-3.5 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
           <label class="inline-flex items-start sm:items-center gap-2.5 cursor-pointer min-w-0 flex-1">
             <input id="chk-basal-auto-deduct" type="checkbox" checked class="mt-0.5 sm:mt-0 w-4 h-4 shrink-0 accent-[var(--primary)]" />
             <span class="leading-snug">
@@ -1344,7 +1485,10 @@
               <span class="block sm:inline text-[11px] text-[var(--muted-foreground)] sm:ml-1">— lembra o horário e desconta a dose obrigatória automaticamente após a hora programada.</span>
             </span>
           </label>
-          <span id="basal-next-chip" class="font-mono text-[11px] px-2.5 py-1 rounded-full bg-[var(--card)] border border-[var(--border)] text-[var(--link)] whitespace-nowrap">Próxima: —</span>
+          <div class="flex flex-wrap items-center gap-1.5 self-start sm:self-center">
+            <span id="basal-next-chip" class="font-mono text-[11px] px-2.5 py-1 rounded-full bg-[var(--card)] border border-[var(--border)] text-[var(--link)] whitespace-nowrap">Próxima: —</span>
+            <button id="btn-enable-notifications" type="button" class="tap-btn px-2.5 py-1 rounded-full bg-[var(--card)] border border-[var(--border)] text-[11px] font-semibold text-[var(--foreground)] hover:border-[var(--primary)] whitespace-nowrap">🔔 Ativar alertas</button>
+          </div>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -1552,36 +1696,7 @@
     <!-- SCREEN 3: HISTÓRICO, TIR & AVALIADOR AUTOMÁTICO DE CORREÇÕES        -->
     <!-- =================================================================== -->
     <section id="screen-dash" class="hidden space-y-5">
-      <section class="surface-card p-4 space-y-3" aria-labelledby="weekly-summary-title">
-        <h2 id="weekly-summary-title" class="text-base font-bold">Resumo semanal</h2>
-        <dl class="grid grid-cols-2 gap-2 text-xs">
-          <div class="surface-well min-w-0 p-2.5 space-y-1">
-            <dt class="font-semibold">Últimos 7 dias</dt>
-            <dd id="weekly-current-period" class="text-[var(--muted-foreground)]"></dd>
-            <dd id="weekly-current-coverage"></dd>
-            <dd id="weekly-current-mean" class="font-semibold tabular"></dd>
-          </div>
-          <div class="surface-well min-w-0 p-2.5 space-y-1">
-            <dt class="font-semibold">7 dias anteriores</dt>
-            <dd id="weekly-previous-period" class="text-[var(--muted-foreground)]"></dd>
-            <dd id="weekly-previous-coverage"></dd>
-            <dd id="weekly-previous-mean" class="font-semibold tabular"></dd>
-          </div>
-        </dl>
-        <div class="flex flex-wrap gap-2">
-          <button type="button" id="weekly-explain" aria-expanded="false" aria-controls="weekly-explanation"
-            class="tap-btn min-h-[44px] px-3 text-sm font-semibold text-[var(--link)] border border-[var(--border)]">Explicar este resumo</button>
-          <button type="button" id="weekly-show-readings" aria-expanded="false" aria-controls="weekly-readings"
-            class="tap-btn min-h-[44px] px-3 text-sm font-semibold text-[var(--link)] border border-[var(--border)]">Ver registros usados</button>
-        </div>
-        <div id="weekly-explanation" class="hidden surface-well p-3 text-sm space-y-2">
-          <p id="weekly-explanation-coverage"></p>
-          <p id="weekly-explanation-mean" class="text-[var(--muted-foreground)]"></p>
-        </div>
-        <div id="weekly-readings" class="hidden surface-well p-3 text-xs space-y-3"></div>
-      </section>
-
-      <!-- 3 Clean KPI Summary Cards -->
+      <!-- 3 Clean KPI Summary Cards (Prioridade visual no topo do Histórico) -->
       <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <div class="surface-card p-4 flex items-center justify-between">
           <div>
@@ -1635,6 +1750,35 @@
           <span id="kpi-readings-count" class="text-xs text-[var(--success)] font-mono">✓ 15/15 Fórmulas Auditadas</span>
         </div>
       </div>
+
+      <section class="surface-card p-4 space-y-3" aria-labelledby="weekly-summary-title">
+        <h2 id="weekly-summary-title" class="text-sm font-bold">Resumo semanal</h2>
+        <dl class="grid grid-cols-2 gap-2 text-xs">
+          <div class="surface-well min-w-0 p-2.5 space-y-1">
+            <dt class="font-semibold">Últimos 7 dias</dt>
+            <dd id="weekly-current-period" class="text-[var(--muted-foreground)]"></dd>
+            <dd id="weekly-current-coverage"></dd>
+            <dd id="weekly-current-mean" class="font-semibold tabular"></dd>
+          </div>
+          <div class="surface-well min-w-0 p-2.5 space-y-1">
+            <dt class="font-semibold">7 dias anteriores</dt>
+            <dd id="weekly-previous-period" class="text-[var(--muted-foreground)]"></dd>
+            <dd id="weekly-previous-coverage"></dd>
+            <dd id="weekly-previous-mean" class="font-semibold tabular"></dd>
+          </div>
+        </dl>
+        <div class="grid grid-cols-2 sm:flex sm:flex-wrap gap-2">
+          <button type="button" id="weekly-explain" aria-expanded="false" aria-controls="weekly-explanation"
+            class="tap-btn min-h-[38px] px-2.5 text-xs font-semibold text-[var(--link)] border border-[var(--border)]">Explicar resumo</button>
+          <button type="button" id="weekly-show-readings" aria-expanded="false" aria-controls="weekly-readings"
+            class="tap-btn min-h-[38px] px-2.5 text-xs font-semibold text-[var(--link)] border border-[var(--border)]">Ver registros</button>
+        </div>
+        <div id="weekly-explanation" class="hidden surface-well p-3 text-xs space-y-2">
+          <p id="weekly-explanation-coverage"></p>
+          <p id="weekly-explanation-mean" class="text-[var(--muted-foreground)]"></p>
+        </div>
+        <div id="weekly-readings" class="hidden surface-well p-3 text-xs space-y-3"></div>
+      </section>
 
       <details id="lab-compare" class="surface-card px-4 py-2.5 group">
         <summary class="min-h-[40px] flex flex-wrap items-center justify-between gap-2 cursor-pointer select-none">
@@ -2910,6 +3054,259 @@
       document.getElementById('btn-activate-rescue').addEventListener('click', () => setRescueMode(true));
       document.getElementById('btn-exit-rescue').addEventListener('click', () => setRescueMode(false));
 
+      const BR_CARB_CATALOG = [
+        // Café & Pães (28 itens)
+        { name: 'Pão francês (1 un · 50g)', carbs: 28, cat: 'cafe' },
+        { name: 'Pão francês sem miolo (1 un)', carbs: 16, cat: 'cafe' },
+        { name: 'Pão francês integral (1 un · 50g)', carbs: 25, cat: 'cafe' },
+        { name: 'Pão de forma tradicional (1 fatia · 25g)', carbs: 12, cat: 'cafe' },
+        { name: 'Pão de forma integral (1 fatia · 25g)', carbs: 11, cat: 'cafe' },
+        { name: 'Pão sírio / pita médio (1 un · 60g)', carbs: 33, cat: 'cafe' },
+        { name: 'Pão australiano (1 fatia · 35g)', carbs: 17, cat: 'cafe' },
+        { name: 'Pão de milho / sovado (1 fatia · 50g)', carbs: 27, cat: 'cafe' },
+        { name: 'Bisnaguinha tradicional (2 un · 40g)', carbs: 22, cat: 'cafe' },
+        { name: 'Croissant simples (1 un · 60g)', carbs: 26, cat: 'cafe', fat: true },
+        { name: 'Pão de queijo médio (1 un · 30g)', carbs: 13, cat: 'cafe', fat: true },
+        { name: 'Pão de queijo grande padaria (1 un · 70g)', carbs: 30, cat: 'cafe', fat: true },
+        { name: 'Tapioca (3 col. sopa goma · 50g)', carbs: 27, cat: 'cafe' },
+        { name: 'Crepioca (1 ovo + 2 col. sopa goma)', carbs: 18, cat: 'cafe' },
+        { name: 'Cuscuz de milho cozido (1 fatia · 100g)', carbs: 25, cat: 'cafe' },
+        { name: 'Aveia em flocos (2 col. sopa · 30g)', carbs: 17, cat: 'cafe' },
+        { name: 'Mingau de aveia com leite (1 tigela · 200g)', carbs: 28, cat: 'cafe' },
+        { name: 'Granola tradicional (3 col. sopa · 40g)', carbs: 26, cat: 'cafe' },
+        { name: 'Flocos de milho sem açúcar (1 xícara · 30g)', carbs: 24, cat: 'cafe' },
+        { name: 'Biscoito água e sal / cream cracker (4 un)', carbs: 18, cat: 'cafe' },
+        { name: 'Biscoito maisena (5 un · 25g)', carbs: 19, cat: 'cafe' },
+        { name: 'Biscoito de polvilho azedo (1 pacote · 25g)', carbs: 20, cat: 'cafe' },
+        { name: 'Torrada industrializada (2 un)', carbs: 14, cat: 'cafe' },
+        { name: 'Bolo simples / fubá / laranja (1 fatia · 60g)', carbs: 30, cat: 'cafe' },
+        { name: 'Bolo de cenoura c/ cobertura (1 fatia · 80g)', carbs: 42, cat: 'cafe', fat: true },
+        { name: 'Leite integral ou desnatado (1 copo · 200ml)', carbs: 10, cat: 'cafe' },
+        { name: 'Iogurte natural integral (1 pote · 170g)', carbs: 9, cat: 'cafe' },
+        { name: 'Requeijão / Queijo minas / Ovo (porção)', carbs: 1, cat: 'cafe' },
+
+        // Almoço & Jantar (32 itens)
+        { name: 'Arroz branco cozido (4 col. sopa · 100g)', carbs: 28, cat: 'refeicao' },
+        { name: 'Arroz branco cozido (2 col. sopa · 50g)', carbs: 14, cat: 'refeicao' },
+        { name: 'Arroz integral cozido (4 col. sopa · 100g)', carbs: 26, cat: 'refeicao' },
+        { name: 'Arroz carreteiro / galinhada (4 col. sopa · 120g)', carbs: 29, cat: 'refeicao', fat: true },
+        { name: 'Risoto de queijo/funghi (1 concha · 150g)', carbs: 34, cat: 'refeicao', fat: true },
+        { name: 'Feijão carioca/preto cozido (1 concha · 100g)', carbs: 14, cat: 'refeicao' },
+        { name: 'Feijão tropeiro mineiro (3 col. sopa · 100g)', carbs: 24, cat: 'refeicao', fat: true },
+        { name: 'Baião de dois (1 escumadeira · 150g)', carbs: 34, cat: 'refeicao', fat: true },
+        { name: 'Lentilha / Grão-de-bico cozido (1 concha · 100g)', carbs: 18, cat: 'refeicao' },
+        { name: 'Ervilha cozida (3 col. sopa · 75g)', carbs: 11, cat: 'refeicao' },
+        { name: 'Soja cozida em grãos (1 concha · 100g)', carbs: 9, cat: 'refeicao' },
+        { name: 'Macarrão cozido alho e óleo/sugo (1 pegador · 100g)', carbs: 25, cat: 'refeicao' },
+        { name: 'Macarrão integral cozido (1 pegador · 100g)', carbs: 23, cat: 'refeicao' },
+        { name: 'Macarrão instantâneo miojo (1 pacote · 85g)', carbs: 50, cat: 'refeicao', fat: true },
+        { name: 'Nhoque de batata ao sugo (1 escumadeira · 150g)', carbs: 33, cat: 'refeicao' },
+        { name: 'Lasanha à bolonhesa (1 pedaço · 200g)', carbs: 32, cat: 'refeicao', fat: true },
+        { name: 'Panqueca de carne/frango (1 un média · 90g)', carbs: 15, cat: 'refeicao', fat: true },
+        { name: 'Escondidinho de mandioca c/ carne (1 pedaço · 200g)', carbs: 31, cat: 'refeicao', fat: true },
+        { name: 'Farofa / Farinha de mandioca (2 col. sopa · 30g)', carbs: 25, cat: 'refeicao' },
+        { name: 'Polenta / Angu cozido (1 pedaço · 100g)', carbs: 17, cat: 'refeicao' },
+        { name: 'Polenta frita (4 palitos · 100g)', carbs: 29, cat: 'refeicao', fat: true },
+        { name: 'Milho verde cozido (3 col. sopa · 60g)', carbs: 12, cat: 'refeicao' },
+        { name: 'Creme de milho (2 col. sopa · 80g)', carbs: 14, cat: 'refeicao', fat: true },
+        { name: 'Feijoada completa (1 concha · 200g)', carbs: 20, cat: 'refeicao', fat: true },
+        { name: 'Strogonoff de frango/carne (1 concha · 120g)', carbs: 6, cat: 'refeicao', fat: true },
+        { name: 'Bife / Frango à milanesa (1 filé médio · 120g)', carbs: 12, cat: 'refeicao', fat: true },
+        { name: 'Parmegiana de carne/frango (1 porção · 180g)', carbs: 16, cat: 'refeicao', fat: true },
+        { name: 'Batata palha (2 col. sopa · 20g)', carbs: 10, cat: 'refeicao', fat: true },
+        { name: 'Salada de maionese de batata (2 col. sopa · 80g)', carbs: 13, cat: 'refeicao', fat: true },
+        { name: 'Sushi tradicional uramaki/hossomaki (4 peças)', carbs: 24, cat: 'refeicao' },
+        { name: 'Sushi / Hot roll frito (4 peças)', carbs: 28, cat: 'refeicao', fat: true },
+        { name: 'Yakisoba misto (1 tigela média · 250g)', carbs: 46, cat: 'refeicao', fat: true },
+
+        // Raízes & Regionais (20 itens)
+        { name: 'Batata inglesa cozida (1 un média · 100g)', carbs: 12, cat: 'tuberculos' },
+        { name: 'Purê de batata (2 col. sopa · 90g)', carbs: 15, cat: 'tuberculos' },
+        { name: 'Batata assada / airfryer (100g)', carbs: 19, cat: 'tuberculos' },
+        { name: 'Batata-doce cozida (1 fatia grande · 100g)', carbs: 18, cat: 'tuberculos' },
+        { name: 'Mandioca / Aipim / Macaxeira cozida (100g)', carbs: 30, cat: 'tuberculos' },
+        { name: 'Mandioca frita (3 pedaços · 100g)', carbs: 36, cat: 'tuberculos', fat: true },
+        { name: 'Mandioquinha / Batata-baroa cozida (100g)', carbs: 19, cat: 'tuberculos' },
+        { name: 'Inhame / Cará cozido (1 pedaço médio · 100g)', carbs: 23, cat: 'tuberculos' },
+        { name: 'Abóbora cabotiá / moranga cozida (100g)', carbs: 11, cat: 'tuberculos' },
+        { name: 'Beterraba cozida (3 col. sopa · 75g)', carbs: 6, cat: 'tuberculos' },
+        { name: 'Cenoura cozida (3 col. sopa · 75g)', carbs: 5, cat: 'tuberculos' },
+        { name: 'Pamonha tradicional de milho (1 un · 160g)', carbs: 46, cat: 'tuberculos' },
+        { name: 'Curau de milho (1 potinho · 150g)', carbs: 34, cat: 'tuberculos' },
+        { name: 'Canjica / Mungunzá doce (1 concha · 150g)', carbs: 36, cat: 'tuberculos' },
+        { name: 'Acarajé completo c/ vatapá (1 un média · 150g)', carbs: 32, cat: 'tuberculos', fat: true },
+        { name: 'Moqueca baiana/capixaba (1 concha · 180g)', carbs: 6, cat: 'tuberculos', fat: true },
+        { name: 'Pirão de peixe/carne (2 col. sopa · 80g)', carbs: 16, cat: 'tuberculos' },
+        { name: 'Pinhão cozido (6 unidades · 60g)', carbs: 22, cat: 'tuberculos' },
+        { name: ' Caldo verde c/ batata (1 concha · 200ml)', carbs: 15, cat: 'tuberculos' },
+        { name: 'Canja de galinha c/ arroz (1 concha · 250ml)', carbs: 18, cat: 'tuberculos' },
+
+        // Frutas Brasileiras (26 itens)
+        { name: 'Banana prata (1 un média · 70g)', carbs: 18, cat: 'frutas' },
+        { name: 'Banana nanica / caturra (1 un média · 90g)', carbs: 22, cat: 'frutas' },
+        { name: 'Banana-da-terra cozida (1/2 un · 80g)', carbs: 27, cat: 'frutas' },
+        { name: 'Maçã com casca (1 un média · 130g)', carbs: 20, cat: 'frutas' },
+        { name: 'Pera (1 un média · 130g)', carbs: 19, cat: 'frutas' },
+        { name: 'Laranja pera / bahia (1 un média · 140g)', carbs: 15, cat: 'frutas' },
+        { name: 'Mexerica / Tangerina / Ponkan (1 un média · 135g)', carbs: 13, cat: 'frutas' },
+        { name: 'Mamão papaia (1/2 un · 150g)', carbs: 15, cat: 'frutas' },
+        { name: 'Mamão formosa (1 fatia grande · 170g)', carbs: 18, cat: 'frutas' },
+        { name: 'Melancia (1 fatia média · 200g)', carbs: 16, cat: 'frutas' },
+        { name: 'Melão (1 fatia média · 150g)', carbs: 11, cat: 'frutas' },
+        { name: 'Abacaxi (1 fatia média · 100g)', carbs: 12, cat: 'frutas' },
+        { name: 'Manga palmer / tommy (1/2 un média · 100g)', carbs: 15, cat: 'frutas' },
+        { name: 'Uva rubi / itália / sem semente (100g)', carbs: 16, cat: 'frutas' },
+        { name: 'Morango (10 un médias · 150g)', carbs: 10, cat: 'frutas' },
+        { name: 'Goiaba vermelha/branca (1 un média · 120g)', carbs: 14, cat: 'frutas' },
+        { name: 'Kiwi (1 un média · 75g)', carbs: 11, cat: 'frutas' },
+        { name: 'Ameixa fresca (2 un médias · 100g)', carbs: 13, cat: 'frutas' },
+        { name: 'Pêssego fresco (1 un grande · 110g)', carbs: 11, cat: 'frutas' },
+        { name: 'Caqui médio (1 un · 110g)', carbs: 21, cat: 'frutas' },
+        { name: 'Jabuticaba (1 xícara · 100g)', carbs: 15, cat: 'frutas' },
+        { name: 'Caju inteiro (1 un grande · 120g)', carbs: 12, cat: 'frutas' },
+        { name: 'Acerola fresca (1 xícara · 100g)', carbs: 8, cat: 'frutas' },
+        { name: 'Maracujá polpa pura s/ açúcar (1 un · 50g)', carbs: 6, cat: 'frutas' },
+        { name: 'Abacate puro s/ açúcar (3 col. sopa · 100g)', carbs: 6, cat: 'frutas', fat: true },
+        { name: 'Coco seco ralado / pedaço (40g)', carbs: 6, cat: 'frutas', fat: true },
+
+        // Lanches & Salgados (25 itens)
+        { name: 'Pizza muçarela/calabresa (1 fatia média)', carbs: 35, cat: 'lanches', fat: true },
+        { name: 'Pizza brotinho individual (1 un · 180g)', carbs: 54, cat: 'lanches', fat: true },
+        { name: 'Hambúrguer artesanal / X-Salada (1 un)', carbs: 36, cat: 'lanches', fat: true },
+        { name: 'Cachorro-quente simples (1 pão + salsicha/molho)', carbs: 32, cat: 'lanches', fat: true },
+        { name: 'Misto quente (2 fatias forma + queijo/presunto)', carbs: 24, cat: 'lanches', fat: true },
+        { name: 'Sanduíche natural no pão integral (1 un)', carbs: 25, cat: 'lanches' },
+        { name: 'Wrap / Tortilha de trigo recheada (1 un)', carbs: 28, cat: 'lanches', fat: true },
+        { name: 'Batata frita porção média (100g)', carbs: 36, cat: 'lanches', fat: true },
+        { name: 'Coxinha de frango média (1 un · 80g)', carbs: 26, cat: 'lanches', fat: true },
+        { name: 'Empada de frango/palmito média (1 un · 60g)', carbs: 20, cat: 'lanches', fat: true },
+        { name: 'Quibe frito médio (1 un · 80g)', carbs: 19, cat: 'lanches', fat: true },
+        { name: 'Bolinha de queijo / Risole (3 un festa · 60g)', carbs: 18, cat: 'lanches', fat: true },
+        { name: 'Enroladinho de presunto e queijo assado (1 un)', carbs: 24, cat: 'lanches', fat: true },
+        { name: 'Pastel de feira carne/queijo (1 un)', carbs: 30, cat: 'lanches', fat: true },
+        { name: 'Pastel assado de forno (1 un média · 70g)', carbs: 23, cat: 'lanches', fat: true },
+        { name: 'Esfiha aberta carne/queijo (1 un)', carbs: 16, cat: 'lanches', fat: true },
+        { name: 'Esfiha fechada padaria (1 un média · 90g)', carbs: 29, cat: 'lanches', fat: true },
+        { name: 'Torta salgada de liquidificador (1 fatia · 100g)', carbs: 22, cat: 'lanches', fat: true },
+        { name: 'Quiche de queijo/alho-poró (1 fatia · 110g)', carbs: 21, cat: 'lanches', fat: true },
+        { name: 'Pipoca estourada (1 xícara cheia · 25g)', carbs: 18, cat: 'lanches' },
+        { name: 'Pipoca de cinema média amanteigada (70g)', carbs: 44, cat: 'lanches', fat: true },
+        { name: 'Barra de cereal tradicional (1 un · 25g)', carbs: 18, cat: 'lanches' },
+        { name: 'Barra de proteína low-carb (1 un · 45g)', carbs: 11, cat: 'lanches', fat: true },
+        { name: 'Castanhas / Amendoim s/ casca (1 punhado · 30g)', carbs: 5, cat: 'lanches', fat: true },
+        { name: 'Açaí com xarope (1 tigela 200ml)', carbs: 42, cat: 'lanches' },
+
+        // Bebidas, Doces & SOS Hipoglicemia (25 itens)
+        { name: 'Açúcar / Sachê de glicose (1 col. sopa · 15g — SOS Hipo)', carbs: 15, cat: 'bebidas' },
+        { name: 'Mel de abelha (1 col. sopa · 18g — SOS Hipo)', carbs: 15, cat: 'bebidas' },
+        { name: 'Refrigerante comum (1 copo · 200ml — SOS Hipo)', carbs: 21, cat: 'bebidas' },
+        { name: 'Refrigerante comum lata (350ml)', carbs: 37, cat: 'bebidas' },
+        { name: 'Refrigerante Zero / Chá s/ açúcar / Café puro', carbs: 0, cat: 'bebidas' },
+        { name: 'Suco de laranja natural (1 copo · 200ml)', carbs: 20, cat: 'bebidas' },
+        { name: 'Suco de uva integral (1 copo · 200ml)', carbs: 30, cat: 'bebidas' },
+        { name: 'Suco de maracujá/limão adoçado (1 copo · 200ml)', carbs: 22, cat: 'bebidas' },
+        { name: 'Água de coco natural (1 copo · 200ml)', carbs: 10, cat: 'bebidas' },
+        { name: 'Caldo de cana / Garapa (1 copo · 200ml)', carbs: 36, cat: 'bebidas' },
+        { name: 'Isotônico esportivo (1 garrafa · 500ml)', carbs: 30, cat: 'bebidas' },
+        { name: 'Achocolatado em pó (2 col. sopa · 20g)', carbs: 17, cat: 'bebidas' },
+        { name: 'Vitamina de banana c/ leite e aveia (250ml)', carbs: 34, cat: 'bebidas' },
+        { name: 'Cerveja pilsen lata (350ml)', carbs: 12, cat: 'bebidas' },
+        { name: 'Chocolate ao leite (4 quadradinhos · 25g)', carbs: 15, cat: 'bebidas', fat: true },
+        { name: 'Chocolate 70% cacau (25g)', carbs: 9, cat: 'bebidas', fat: true },
+        { name: 'Brigadeiro tradicional (1 un média · 25g)', carbs: 14, cat: 'bebidas', fat: true },
+        { name: 'Beijinho de coco (1 un média · 25g)', carbs: 14, cat: 'bebidas', fat: true },
+        { name: 'Pudim de leite condensado (1 fatia · 90g)', carbs: 31, cat: 'bebidas', fat: true },
+        { name: 'Doce de leite cremoso (1 col. sopa · 25g)', carbs: 14, cat: 'bebidas' },
+        { name: 'Goiabada / Marmelada (1 fatia fina · 30g)', carbs: 22, cat: 'bebidas' },
+        { name: 'Paçoca rolha (1 un · 20g)', carbs: 10, cat: 'bebidas', fat: true },
+        { name: 'Pé-de-moleque (1 un · 25g)', carbs: 16, cat: 'bebidas', fat: true },
+        { name: 'Picolé de fruta à base de água (1 un · 60g)', carbs: 14, cat: 'bebidas' },
+        { name: 'Sorvete de massa cremoso (1 bola · 60g)', carbs: 18, cat: 'bebidas', fat: true }
+      ];
+
+      let manageCustomFoodsMode = false;
+      let editingCustomFoodIdx = -1;
+
+      function normalizeFoodQuery(txt) {
+        return String(txt || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+      }
+
+      function addFoodCarbsToPlate(item) {
+        if (rescueMode) setRescueMode(false);
+        const el = document.getElementById('in-carbs');
+        el.value = (Number(el.value) || 0) + Number(item.carbs);
+        if (item.fat) document.getElementById('chk-fat-split').checked = true;
+        renderUI();
+        showToast(`+${item.carbs}g adicionados (${item.name.split('(')[0].trim()})`, 2000);
+      }
+
+      function renderFoodCatalog() {
+        const list = document.getElementById('food-catalog-list');
+        const countEl = document.getElementById('food-catalog-count');
+        if (!list) return;
+        const q = normalizeFoodQuery(document.getElementById('food-catalog-search')?.value || '');
+        const cat = document.getElementById('food-catalog-cat')?.value || '';
+        const filtered = BR_CARB_CATALOG.filter(item => {
+          if (cat && item.cat !== cat) return false;
+          if (!q) return true;
+          return normalizeFoodQuery(item.name).includes(q);
+        });
+        if (countEl) countEl.textContent = `${filtered.length} de ${BR_CARB_CATALOG.length} alimentos`;
+        list.innerHTML = '';
+        if (!filtered.length) {
+          list.innerHTML = '<p class="col-span-full text-[11px] text-[var(--muted-foreground)] py-2 text-center">Nenhum alimento encontrado. Você pode salvar abaixo em "+ Salvar Prato".</p>';
+          return;
+        }
+        filtered.forEach(item => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'tap-btn text-left px-2.5 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)] hover:border-[var(--primary)] flex items-center justify-between gap-2 text-[11px]';
+          btn.innerHTML = `<span class="truncate text-[var(--foreground)]">${item.fat ? '🍕 ' : ''}${esc(item.name)}</span><strong class="font-mono text-[var(--link)] shrink-0">+${item.carbs}g</strong>`;
+          btn.addEventListener('click', () => addFoodCarbsToPlate(item));
+          list.appendChild(btn);
+        });
+      }
+
+      document.getElementById('food-catalog-search')?.addEventListener('input', renderFoodCatalog);
+      document.getElementById('food-catalog-cat')?.addEventListener('change', renderFoodCatalog);
+
+      function resetCustomFoodEditor() {
+        editingCustomFoodIdx = -1;
+        const nameEl = document.getElementById('custom-food-name');
+        const carbsEl = document.getElementById('custom-food-carbs');
+        const fatEl = document.getElementById('chk-custom-food-fat');
+        const addBtn = document.getElementById('btn-add-custom-food');
+        const cancelBtn = document.getElementById('btn-cancel-edit-food');
+        if (nameEl) nameEl.value = '';
+        if (carbsEl) carbsEl.value = '';
+        if (fatEl) fatEl.checked = false;
+        if (addBtn) addBtn.textContent = '+ Salvar Prato';
+        if (cancelBtn) cancelBtn.classList.add('hidden');
+      }
+
+      function renderCustomFoodsManager() {
+        const mgr = document.getElementById('custom-foods-manager');
+        const btnMgr = document.getElementById('btn-manage-custom-foods');
+        if (!mgr || !btnMgr) return;
+        btnMgr.setAttribute('aria-pressed', String(manageCustomFoodsMode));
+        btnMgr.textContent = manageCustomFoodsMode ? '✓ Concluir' : '✏️ Gerenciar';
+        mgr.classList.toggle('hidden', !manageCustomFoodsMode);
+        if (!manageCustomFoodsMode) return;
+        if (!customFoods.length) {
+          mgr.innerHTML = '<p class="text-[11px] text-[var(--muted-foreground)] text-center py-1">Nenhum prato personalizado salvo ainda.</p>';
+          return;
+        }
+        mgr.innerHTML = customFoods.map((item, idx) => `
+          <div class="flex items-center justify-between gap-2 py-1 border-b border-[var(--border)] last:border-b-0">
+            <span class="truncate font-mono text-[11px] text-[var(--foreground)]">${item.fat ? '🍕 ' : ''}${esc(item.name)} · <strong>${Number(item.carbs)}g</strong></span>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button type="button" data-edit-food="${idx}" class="tap-btn px-2 py-0.5 rounded bg-[var(--background)] border border-[var(--border)] text-[11px] text-[var(--link)] font-semibold">Editar</button>
+              <button type="button" data-del-food="${idx}" class="tap-btn px-2 py-0.5 rounded bg-[var(--background)] border border-[var(--border)] text-[11px] text-[var(--error)] font-semibold">Excluir</button>
+            </div>
+          </div>
+        `).join('');
+      }
+
       function renderFoodChips() {
         const container = document.getElementById('food-chips-list');
         container.innerHTML = '';
@@ -2919,27 +3316,89 @@
           btn.className = item.fat
             ? 'tap-btn text-xs font-mono px-3 py-1.5 bg-[var(--card)] border border-[var(--warning)] text-[var(--warning)]'
             : 'tap-btn text-xs font-mono px-3 py-1.5 bg-[var(--card)] border border-[var(--border)] hover:border-[var(--primary)]';
-          btn.textContent = `${item.name} +${item.carbs}g`;
-          btn.addEventListener('click', () => {
-            if (rescueMode) setRescueMode(false);
-            const el = document.getElementById('in-carbs');
-            el.value = (Number(el.value) || 0) + Number(item.carbs);
-            if (item.fat) document.getElementById('chk-fat-split').checked = true;
-            renderUI();
-          });
+          btn.textContent = `${item.fat ? '🍕 ' : ''}${item.name} +${item.carbs}g`;
+          btn.addEventListener('click', () => addFoodCarbsToPlate(item));
           container.appendChild(btn);
         });
+        renderCustomFoodsManager();
+        renderFoodCatalog();
       }
+
+      document.getElementById('btn-manage-custom-foods')?.addEventListener('click', () => {
+        manageCustomFoodsMode = !manageCustomFoodsMode;
+        if (!manageCustomFoodsMode) resetCustomFoodEditor();
+        renderCustomFoodsManager();
+      });
+
+      document.getElementById('custom-foods-manager')?.addEventListener('click', (event) => {
+        const editBtn = event.target.closest('[data-edit-food]');
+        if (editBtn) {
+          const idx = Number(editBtn.dataset.editFood);
+          const item = customFoods[idx];
+          if (!item) return;
+          editingCustomFoodIdx = idx;
+          document.getElementById('custom-food-name').value = item.name;
+          document.getElementById('custom-food-carbs').value = item.carbs;
+          const fatEl = document.getElementById('chk-custom-food-fat');
+          if (fatEl) fatEl.checked = Boolean(item.fat);
+          document.getElementById('btn-add-custom-food').textContent = '✓ Atualizar Prato';
+          document.getElementById('btn-cancel-edit-food')?.classList.remove('hidden');
+          document.getElementById('custom-food-name').focus();
+          return;
+        }
+        const delBtn = event.target.closest('[data-del-food]');
+        if (delBtn) {
+          void writeState(() => {
+            const idx = Number(delBtn.dataset.delFood);
+            if (idx < 0 || idx >= customFoods.length) return;
+            const removed = customFoods.splice(idx, 1)[0];
+            if (editingCustomFoodIdx === idx) resetCustomFoodEditor();
+            else if (editingCustomFoodIdx > idx) editingCustomFoodIdx--;
+            if (!saveAll()) return;
+            renderFoodChips();
+            showToast(`Prato "${removed.name}" removido.`);
+          });
+        }
+      });
+
+      document.getElementById('btn-cancel-edit-food')?.addEventListener('click', resetCustomFoodEditor);
+
+      document.getElementById('btn-save-plate-combo')?.addEventListener('click', withStateLock(() => {
+        const currentCarbs = Math.round(Number(document.getElementById('in-carbs')?.value) || 0);
+        if (currentCarbs <= 0) {
+          showToast('Monte um prato acima de 0 g primeiro para salvar como combo.');
+          return;
+        }
+        const nameEl = document.getElementById('custom-food-name');
+        const fatOn = Boolean(document.getElementById('chk-fat-split')?.checked || document.getElementById('chk-custom-food-fat')?.checked);
+        const mealLabel = (DEFAULT_PARAMS[currentMeal]?.label || 'Refeição').replace('🌙 ', '');
+        const typedName = (nameEl?.value || '').trim();
+        const comboName = typedName || `Combo ${mealLabel} (${currentCarbs}g)`;
+        const entry = fatOn ? { name: comboName, carbs: currentCarbs, fat: true } : { name: comboName, carbs: currentCarbs };
+        customFoods.push(entry);
+        resetCustomFoodEditor();
+        if (!saveAll()) return;
+        renderFoodChips();
+        showToast(`⭐ "${comboName}" salvo em Meus Pratos!`);
+      }));
 
       document.getElementById('btn-add-custom-food').addEventListener('click', withStateLock(() => {
         const nameEl = document.getElementById('custom-food-name');
         const carbsEl = document.getElementById('custom-food-carbs');
+        const fatEl = document.getElementById('chk-custom-food-fat');
         const name = (nameEl.value || '').trim();
         const carbs = Math.round(Number(carbsEl.value) || 0);
+        const fat = Boolean(fatEl && fatEl.checked);
         if (!name || carbs <= 0) return;
-        customFoods.push({ name, carbs });
-        nameEl.value = '';
-        carbsEl.value = '';
+        const entry = fat ? { name, carbs, fat: true } : { name, carbs };
+        if (editingCustomFoodIdx >= 0 && editingCustomFoodIdx < customFoods.length) {
+          customFoods[editingCustomFoodIdx] = entry;
+          showToast(`✓ Prato "${name}" atualizado (${carbs}g).`);
+        } else {
+          customFoods.push(entry);
+          showToast(`+ Prato "${name}" salvo (${carbs}g).`);
+        }
+        resetCustomFoodEditor();
         if (!saveAll()) return;
         renderFoodChips();
       }));
@@ -3049,6 +3508,34 @@
         else if (bg > 220) preBolus = '⏱ Aplique 25 min antes';
         else if (bg > 160) preBolus = '⏱ Aplique 20 min antes';
 
+        // Deterministic SBD / ISPAD Clinical Context Guards (Exercise & Sick-Day Rules)
+        let contextGuard = null;
+        if (ctxFactor < 1 && bg > 250) {
+          contextGuard = {
+            code: 'exercise_ketone_block',
+            severity: 'severe',
+            tag: `Treino ${Math.round((ctxFactor - 1) * 100)}% · BG > 250`,
+            title: '🛑 Alerta Clínico (SBD/ISPAD): Glicemia > 250 mg/dL antes do Exercício',
+            desc: 'Verifique cetonas (sangue ou urina) antes de iniciar exercício vigoroso. Com cetonas positivas (≥ 0,6 mmol/L) ou falta de insulina, atividade intensa libera hormônios contrarreguladores e PODE AGRAVAR a hiperglicemia e o risco de cetoacidose.'
+          };
+        } else if (ctxFactor < 1 && bg > 0 && (bg < 100 || (bg < 126 && (iob > 0.5 || rawTrend < 0)))) {
+          contextGuard = {
+            code: 'exercise_hypo_risk',
+            severity: 'hypo',
+            tag: `Treino ${Math.round((ctxFactor - 1) * 100)}% · Proteção`,
+            title: '⚠️ Proteção no Treino (SBD/ISPAD): Risco de Hipoglicemia durante Atividade',
+            desc: `Glicemia em ${bg} mg/dL${iob > 0.3 ? ' com ' + fmt(iob, 1) + ' U de insulina ativa (IOB)' : ''}${rawTrend < 0 ? ' e seta em queda' : ''}. Em exercício aeróbico, diretrizes recomendam iniciar ≥ 126 mg/dL ou consumir 10–20 g de carboidrato sem insulina antes de treinar.`
+          };
+        } else if (ctxFactor >= 1.15) {
+          contextGuard = {
+            code: 'sick_day_protocol',
+            severity: bg > 250 ? 'severe' : 'warn',
+            tag: `Dia de Doença +${Math.round((ctxFactor - 1) * 100)}%`,
+            title: '🤒 Protocolo de Dia de Doença ("Sick-Day Rules" · SBD/ISPAD)',
+            desc: `1. Nunca suspenda totalmente a insulina Basal · 2. Reforce a hidratação sem açúcar e monitore a glicemia a cada 2–3 horas · 3. ${bg > 250 ? 'ATENÇÃO (> 250 mg/dL): Meça cetonas imediatamente; se persistirem altas ou houver náusea/vômito, procure atendimento médico.' : 'Se a glicemia ultrapassar 250 mg/dL ou houver náusea/vômito, verifique cetonas.'}`
+          };
+        }
+
         return {
           p, rci, fs, alvo, safetyThreshold,
           bg, cho, rawTrend, trendDelta, effectiveBg, ctxFactor, uDose, hrs,
@@ -3056,7 +3543,7 @@
           bolus, isHypo, isSevere, corrBruta, iobFactor, iob, corrLiquida, excessIob,
           totalExato, ceilingDose, floorDose, isBelowTarget, primaryDose,
           canReachPrimary, canReachFloor, exactChoPrimary, exactChoFloor,
-          estBgPrimary, estBgFloor, estBgCeiling, preBolus
+          estBgPrimary, estBgFloor, estBgCeiling, preBolus, contextGuard
         };
       }
 
@@ -3558,6 +4045,25 @@
 
         document.getElementById('banner-hypo').classList.toggle('hidden', !c.isHypo);
         document.getElementById('banner-severe').classList.toggle('hidden', !c.isSevere);
+        const ctxBanner = document.getElementById('banner-context-guard');
+        if (ctxBanner) {
+          ctxBanner.classList.toggle('hidden', !c.contextGuard);
+          if (c.contextGuard) {
+            const sev = c.contextGuard.severity;
+            const colorVar = sev === 'severe' ? 'var(--dm1-severe)' : sev === 'hypo' ? 'var(--dm1-hypo)' : 'var(--dm1-high)';
+            const tintVar = sev === 'severe' ? 'var(--tint-severe)' : sev === 'hypo' ? 'var(--tint-hypo)' : 'var(--tint-high)';
+            ctxBanner.style.borderColor = colorVar;
+            ctxBanner.style.background = tintVar;
+            const tEl = document.getElementById('context-guard-title');
+            const tagEl = document.getElementById('context-guard-tag');
+            const dEl = document.getElementById('context-guard-desc');
+            tEl.textContent = c.contextGuard.title;
+            tEl.style.color = colorVar;
+            tagEl.textContent = c.contextGuard.tag;
+            tagEl.style.color = colorVar;
+            dEl.textContent = c.contextGuard.desc;
+          }
+        }
         const showLowNotice = !c.isHypo && (c.isBelowTarget || c.antiHypoGuardTriggered);
         document.getElementById('notice-low-target').classList.toggle('hidden', !showLowNotice);
         const lowTxt = document.getElementById('txt-low-target');
@@ -3729,23 +4235,299 @@
           patBadge.classList.toggle('hidden', !firstName);
         }
 
+        renderCalcTodayOverview(c, rapidBrand, basalBrand);
+      }
+
+      function drawCalcMini24hCanvas(c) {
+        const canvas = document.getElementById('calc-mini-24h-canvas');
+        if (!canvas || !canvas.getContext) return;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const cssW = canvas.clientWidth || 480;
+        const cssH = canvas.clientHeight || 92;
+        if (canvas.width !== Math.round(cssW * dpr) || canvas.height !== Math.round(cssH * dpr)) {
+          canvas.width = Math.round(cssW * dpr);
+          canvas.height = Math.round(cssH * dpr);
+        }
+        const ctx = canvas.getContext('2d');
+        ctx.save();
+        ctx.scale(dpr, dpr);
+        ctx.clearRect(0, 0, cssW, cssH);
+
+        const isLight = document.documentElement.getAttribute('data-theme') === 'light';
+        const colMuted = isLight ? '#64748b' : '#94a3b8';
+        const colBorder = isLight ? '#cbd5e1' : '#334155';
+        const colAccent = isLight ? '#0969da' : '#38bdf8';
+        const colTarget = isLight ? '#047857' : '#34d399';
+        const colHypo = isLight ? '#b91c1c' : '#f87171';
+        const colHigh = isLight ? '#b45309' : '#fbbf24';
+        const colSevere = isLight ? '#c2410c' : '#fb923c';
+
+        const padTop = 10, padBot = 16, padL = 8, padR = 8;
+        const splitX = Math.round(cssW * 0.66);
+        const plotH = cssH - padTop - padBot;
+
+        // Left Zone (Glycemia 40..280 mg/dL)
+        const minBg = 40, maxBg = 280;
+        const yOfBg = (v) => {
+          const clamped = Math.max(minBg, Math.min(maxBg, v));
+          return padTop + plotH - ((clamped - minBg) / (maxBg - minBg)) * plotH;
+        };
+
+        const y180 = yOfBg(180);
+        const y70 = yOfBg(70);
+        ctx.fillStyle = isLight ? 'rgba(4, 120, 87, 0.08)' : 'rgba(52, 211, 153, 0.09)';
+        ctx.fillRect(padL, y180, splitX - padL - 4, y70 - y180);
+
+        ctx.strokeStyle = isLight ? 'rgba(4, 120, 87, 0.28)' : 'rgba(52, 211, 153, 0.28)';
+        ctx.lineWidth = 1;
+        ctx.setLineDash([3, 3]);
+        ctx.beginPath();
+        ctx.moveTo(padL, y180); ctx.lineTo(splitX - 4, y180);
+        ctx.moveTo(padL, y70); ctx.lineTo(splitX - 4, y70);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        const now = Date.now();
+        const bgRecs24 = records
+          .filter(r => r.type !== 'basal' && Number(r.glicemia) > 0 && (now - r.timestamp) <= 86400000)
+          .sort((a, b) => a.timestamp - b.timestamp);
+        const bgSeries = bgRecs24.length >= 2
+          ? bgRecs24
+          : records.filter(r => r.type !== 'basal' && Number(r.glicemia) > 0).sort((a, b) => a.timestamp - b.timestamp).slice(-6);
+
+        const capEl = document.getElementById('ov-chart-caption');
+        if (capEl) {
+          capEl.textContent = bgRecs24.length >= 2
+            ? `Curva 24h (${bgRecs24.length} leit.) · Alvo 70–180`
+            : `Últimas leituras (${bgSeries.length}) · Alvo 70–180`;
+        }
+
+        const leftW = splitX - padL - 12;
+        if (bgSeries.length > 0) {
+          const pts = bgSeries.map((r, i) => {
+            const x = bgSeries.length === 1
+              ? padL + leftW * 0.6
+              : padL + 6 + (i / (bgSeries.length - 1)) * (leftW - 6);
+            return { x, y: yOfBg(Number(r.glicemia)), bg: Number(r.glicemia) };
+          });
+
+          if (pts.length >= 2) {
+            ctx.strokeStyle = colAccent;
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            pts.forEach((pt, idx) => { if (idx === 0) ctx.moveTo(pt.x, pt.y); else ctx.lineTo(pt.x, pt.y); });
+            ctx.stroke();
+          }
+
+          pts.forEach((pt, idx) => {
+            const dotCol = pt.bg < 70 ? colHypo : pt.bg <= 180 ? colTarget : pt.bg <= 250 ? colHigh : colSevere;
+            ctx.fillStyle = dotCol;
+            ctx.beginPath();
+            ctx.arc(pt.x, pt.y, idx === pts.length - 1 ? 4 : 3, 0, Math.PI * 2);
+            ctx.fill();
+            if (idx === pts.length - 1) {
+              ctx.font = 'bold 10px ui-monospace, SFMono-Regular, Menlo, monospace';
+              ctx.textAlign = 'right';
+              ctx.fillText(`${pt.bg}`, Math.max(padL + 24, pt.x - 6), Math.max(padTop + 9, pt.y - 5));
+            }
+          });
+        } else {
+          ctx.fillStyle = colMuted;
+          ctx.font = '10px ui-sans-serif, system-ui, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('Sem leituras registradas ainda', padL + leftW / 2, padTop + plotH / 2 + 3);
+        }
+
+        // Divider "AGORA"
+        ctx.strokeStyle = colBorder;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(splitX, padTop - 2);
+        ctx.lineTo(splitX, cssH - padBot + 2);
+        ctx.stroke();
+
+        ctx.fillStyle = colMuted;
+        ctx.font = '9px ui-monospace, SFMono-Regular, Menlo, monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText('Agora', splitX, cssH - 4);
+        ctx.textAlign = 'right';
+        ctx.fillText(`+${c.dia}h`, cssW - padR, cssH - 4);
+
+        // Right Zone: 4h IOB Decay Projection (active IOB solid + simulated dose dashed)
+        const rightX0 = splitX + 6;
+        const rightW = Math.max(30, cssW - padR - rightX0);
+        const simStartU = Math.max(0, Number(c.iob || 0) + Number(c.primaryDose || 0));
+        const maxU = Math.max(1, simStartU);
+        const yOfU = (u) => padTop + plotH - (Math.max(0, Math.min(maxU, u)) / maxU) * (plotH - 4);
+
+        // Simulated (IOB + Suggested Dose) dashed curve
+        if (simStartU > 0.05) {
+          ctx.strokeStyle = colAccent;
+          ctx.globalAlpha = 0.45;
+          ctx.lineWidth = 1.5;
+          ctx.setLineDash([3, 3]);
+          ctx.beginPath();
+          for (let step = 0; step <= 16; step++) {
+            const tauH = (step / 16) * c.dia;
+            const frac = computeIobFraction(tauH, c.dia, c.curveModel);
+            const x = rightX0 + (step / 16) * rightW;
+            const y = yOfU(simStartU * frac);
+            if (step === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+          }
+          ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.globalAlpha = 1;
+        }
+
+        // Current Active IOB solid curve + soft area
+        if (c.iob > 0.05) {
+          ctx.strokeStyle = colAccent;
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          for (let step = 0; step <= 16; step++) {
+            const tauH = (step / 16) * c.dia;
+            const frac = computeIobFraction(tauH, c.dia, c.curveModel);
+            const x = rightX0 + (step / 16) * rightW;
+            const y = yOfU(c.iob * frac);
+            if (step === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+          }
+          ctx.stroke();
+        }
+
+        const iobCap = document.getElementById('ov-iob-curve-caption');
+        if (iobCap) {
+          iobCap.textContent = c.iob > 0.05
+            ? `IOB ${fmt(c.iob, 1)}U (pontilhado: c/ +${c.primaryDose}U)`
+            : `Simulação +${c.primaryDose}U em ${c.dia}h`;
+        }
+
+        ctx.restore();
+      }
+
+      function renderCalcTodayOverview(c, rapidBrand, basalBrand) {
+        const totalEl = document.getElementById('lbl-total-records-count');
+        if (totalEl) totalEl.textContent = records.length;
+
+        const now = new Date();
+        const nowMs = now.getTime();
+        const dayKey = todayDateKey(now);
+
+        // 1. 24h Glycemia KPI
+        const bg24 = records
+          .filter(r => r.type !== 'basal' && Number(r.glicemia) > 0 && (nowMs - r.timestamp) <= 86400000)
+          .map(r => Number(r.glicemia));
+        const ovBg = document.getElementById('ov-24h-bg');
+        const ovTir = document.getElementById('ov-24h-tir');
+        if (ovBg && ovTir) {
+          if (bg24.length) {
+            const avg24 = Math.round(bg24.reduce((a, b) => a + b, 0) / bg24.length);
+            const inRange24 = Math.round((bg24.filter(v => v >= 70 && v <= 180).length / bg24.length) * 100);
+            ovBg.textContent = `${avg24} mg/dL`;
+            ovBg.style.color = avg24 < 70 ? 'var(--dm1-hypo)' : avg24 <= 180 ? 'var(--dm1-target)' : avg24 <= 250 ? 'var(--dm1-high)' : 'var(--dm1-severe)';
+            ovTir.textContent = `${inRange24}% no alvo (${bg24.length}x)`;
+          } else {
+            ovBg.textContent = 'Sem 24h';
+            ovBg.style.color = 'var(--muted-foreground)';
+            ovTir.textContent = 'Registre p/ ver média';
+          }
+        }
+
+        // 2. Active IOB KPI
+        const ovIob = document.getElementById('ov-24h-iob');
+        const ovIobEnd = document.getElementById('ov-24h-iob-end');
+        if (ovIob && ovIobEnd) {
+          ovIob.textContent = `${fmt(c.iob, 1)} U`;
+          if (c.iob > 0.05) {
+            const activeRecs = records.filter(r => r.type !== 'basal' && Number(r.appliedDose) > 0 && ((nowMs - r.timestamp) / 3600000) < c.dia);
+            const latestTs = activeRecs.length
+              ? Math.max(...activeRecs.map(r => r.timestamp))
+              : (nowMs - Math.min(c.dia, c.hrs) * 3600000);
+            const clearDate = new Date(latestTs + c.dia * 3600000);
+            ovIobEnd.textContent = `Zera ~${clearDate.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}`;
+          } else {
+            ovIobEnd.textContent = 'Livre (0 U agindo)';
+          }
+        }
+
+        // 3. Today Applied Insulin KPI
+        const todayRecs = records.filter(r => localDateTime(new Date(r.timestamp)).slice(0, 10) === dayKey);
+        const todayRapid = todayRecs.filter(r => r.type !== 'basal').reduce((a, r) => a + Number(r.appliedDose || 0), 0);
+        const todayBasal = todayRecs.filter(r => r.type === 'basal').reduce((a, r) => a + Number(r.appliedDose || 0), 0);
+        const ovDoses = document.getElementById('ov-24h-doses');
+        const ovDosesSub = document.getElementById('ov-24h-doses-sub');
+        if (ovDoses && ovDosesSub) {
+          ovDoses.textContent = `${todayRapid + todayBasal} U`;
+          ovDosesSub.textContent = `${todayRapid}U ráp · ${todayBasal}U bas`;
+        }
+
+        // 4. Pen Fuel Bars
+        const rRem = Math.max(0, Number(penStock.rapid.remainingU) || 0);
+        const bRem = Math.max(0, Number(penStock.basal.remainingU) || 0);
+        const ovRName = document.getElementById('ov-pen-rapid-name');
+        const ovRU = document.getElementById('ov-pen-rapid-u');
+        const ovRBar = document.getElementById('ov-pen-rapid-bar');
+        if (ovRName && ovRU && ovRBar) {
+          ovRName.textContent = `💉 ${rapidBrand}`;
+          ovRU.textContent = `${rRem} U`;
+          ovRBar.style.width = `${Math.min(100, Math.round((rRem / 300) * 100))}%`;
+          ovRBar.style.background = rRem <= 30 ? 'var(--dm1-hypo)' : 'var(--primary)';
+        }
+        const ovBName = document.getElementById('ov-pen-basal-name');
+        const ovBU = document.getElementById('ov-pen-basal-u');
+        const ovBBar = document.getElementById('ov-pen-basal-bar');
+        if (ovBName && ovBU && ovBBar) {
+          ovBName.textContent = `🕒 ${basalBrand}`;
+          ovBU.textContent = `${bRem} U`;
+          ovBBar.style.width = `${Math.min(100, Math.round((bRem / 300) * 100))}%`;
+          ovBBar.style.background = bRem <= 30 ? 'var(--dm1-hypo)' : 'var(--dm1-target)';
+        }
+        const nextHint = document.getElementById('ov-next-basal-hint');
+        const nextChip = document.getElementById('basal-next-chip');
+        if (nextHint && nextChip) nextHint.textContent = nextChip.textContent || '';
+
+        // 5. Mini-Canvas
+        drawCalcMini24hCanvas(c);
+
+        // 6. Clean Vertical Last 3 Records (Zero Horizontal Scrollbar)
         const recentContainer = document.getElementById('calc-recent-history-pills');
         if (recentContainer) {
           recentContainer.innerHTML = '';
-          document.getElementById('lbl-total-records-count').textContent = records.length;
           const recent3 = [...records].sort((a, b) => b.timestamp - a.timestamp).slice(0, 3);
-          const mNames = { cafe: 'Café', almoco: 'Almoço', jantar: 'Jantar', madrugada: '🌙 Madrugada', basal_1: 'Basal 10h', basal_2: 'Basal 22h' };
-          recent3.forEach(r => {
-            const pill = document.createElement('span');
-            pill.className = 'px-2.5 py-1 rounded-lg bg-[var(--background)] border border-[var(--border)] whitespace-nowrap text-[11px]';
-            const bgInfo = r.type === 'basal' ? 'Basal' : `${r.glicemia} mg/dL`;
-            const siteInfo = r.site ? ` (${r.site})` : '';
-            const snackInfo = r.type !== 'basal' && r.isSnack ? ' · Lanche' : '';
-            pill.textContent = `${mNames[r.meal] || r.meal}${snackInfo}: ${bgInfo} → ${r.appliedDose}U${siteInfo}`;
-            recentContainer.appendChild(pill);
-          });
+          const mNames = { cafe: 'Café', almoco: 'Almoço', jantar: 'Jantar', madrugada: '🌙 Madrugada', basal_1: 'Basal 1ª', basal_2: 'Basal 2ª' };
+          if (!recent3.length) {
+            recentContainer.innerHTML = '<p class="text-[11px] text-[var(--muted-foreground)] py-1">Nenhum registro salvo ainda.</p>';
+          } else {
+            recent3.forEach(r => {
+              const d = new Date(r.timestamp);
+              const isToday = localDateTime(d).slice(0, 10) === dayKey;
+              const timeTxt = (isToday ? 'Hoje ' : d.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' }) + ' ')
+                + d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+              const snackInfo = r.type !== 'basal' && r.isSnack ? ' · Lanche' : '';
+              const labelTxt = `${mNames[r.meal] || r.meal}${snackInfo}`;
+              const bgVal = Number(r.glicemia) || 0;
+              const bgBadgeCol = r.type === 'basal'
+                ? 'text-[var(--muted-foreground)]'
+                : bgVal < 70 ? 'text-[var(--dm1-hypo)]' : bgVal <= 180 ? 'text-[var(--dm1-target)]' : bgVal <= 250 ? 'text-[var(--dm1-high)]' : 'text-[var(--dm1-severe)]';
+              const bgInfo = r.type === 'basal' ? 'Basal' : `${bgVal} mg/dL`;
+              const row = document.createElement('div');
+              row.className = 'flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl bg-[var(--background)] border border-[var(--border)] text-[11px]';
+              row.innerHTML =
+                `<div class="min-w-0 truncate"><strong class="text-[var(--foreground)]">${esc(labelTxt)}</strong>` +
+                `<span class="text-[var(--muted-foreground)] font-mono"> · ${esc(timeTxt)}${r.site ? ' · ' + esc(r.site) : ''}</span></div>` +
+                `<div class="shrink-0 font-mono flex items-center gap-1.5"><span class="font-semibold ${bgBadgeCol}">${esc(bgInfo)}</span>` +
+                `<span class="text-[var(--muted-foreground)]">→</span><strong class="text-[var(--foreground)]">${esc(r.appliedDose)} U</strong></div>`;
+              recentContainer.appendChild(row);
+            });
+          }
         }
       }
+
+      document.getElementById('calc-today-overview')?.addEventListener('click', (event) => {
+        if (event.target.closest('[data-ov-goto-basal]')) {
+          switchMainScreen('basal');
+        }
+      });
+      window.addEventListener('resize', () => { if (lastCalc) drawCalcMini24hCanvas(lastCalc); });
 
       const historySearch = document.getElementById('history-search');
       const historyDays = document.getElementById('history-days');
@@ -5493,6 +6275,7 @@
         }
 
         banner.classList.toggle('hidden', !alertConfig);
+        updateNotificationButtonUI();
         if (!alertConfig) return;
         document.getElementById('basal-alert-icon').textContent = alertConfig.icon;
         document.getElementById('basal-alert-title').textContent = alertConfig.title;
@@ -5500,7 +6283,71 @@
         document.getElementById('basal-alert-actions').innerHTML = alertConfig.actions;
         banner.style.borderColor = alertConfig.severity === 'error' ? 'var(--dm1-hypo)' : 'var(--warning)';
         banner.style.background = alertConfig.severity === 'error' ? 'var(--tint-hypo)' : 'var(--tint-high)';
+        sendLocalBrowserNotification(`${dayKey}:${alertConfig.severity}:${alertConfig.title}`, alertConfig.title, alertConfig.desc);
       }
+
+      function updateNotificationButtonUI() {
+        const btn = document.getElementById('btn-enable-notifications');
+        if (!btn) return;
+        if (typeof Notification === 'undefined') {
+          btn.classList.add('hidden');
+          return;
+        }
+        btn.classList.remove('hidden');
+        if (Notification.permission === 'granted') {
+          btn.textContent = '🔔 Alertas ativos';
+          btn.title = 'Notificações do navegador ativadas para horários de Basal';
+          btn.classList.add('text-[var(--success)]', 'border-[var(--success)]/40');
+        } else if (Notification.permission === 'denied') {
+          btn.textContent = '🔕 Bloqueado no navegador';
+          btn.title = 'Libere as notificações nas configurações do navegador';
+          btn.classList.remove('text-[var(--success)]', 'border-[var(--success)]/40');
+        } else {
+          btn.textContent = '🔔 Ativar alertas';
+          btn.title = 'Receber lembrete no navegador no horário da Basal';
+          btn.classList.remove('text-[var(--success)]', 'border-[var(--success)]/40');
+        }
+      }
+
+      function sendLocalBrowserNotification(key, title, body) {
+        if (typeof Notification === 'undefined' || Notification.permission !== 'granted') return;
+        try {
+          const storageKey = 'dm1_notif_sent:' + key;
+          if (sessionStorage.getItem(storageKey)) return;
+          sessionStorage.setItem(storageKey, '1');
+          new Notification(title, {
+            body: body,
+            icon: 'icon-192.png',
+            tag: key
+          });
+        } catch (_) {}
+      }
+
+      document.getElementById('btn-enable-notifications')?.addEventListener('click', async () => {
+        if (typeof Notification === 'undefined') {
+          showToast('Este navegador não suporta notificações locais.');
+          return;
+        }
+        if (Notification.permission === 'granted') {
+          showToast('🔔 Alertas de Basal já estão ativos neste navegador.');
+          return;
+        }
+        if (Notification.permission === 'denied') {
+          showToast('Notificações bloqueadas. Ative na barra de endereço do navegador.');
+          return;
+        }
+        try {
+          const res = await Notification.requestPermission();
+          updateNotificationButtonUI();
+          if (res === 'granted') {
+            showToast('🔔 Alertas de Basal ativados! Você será avisado nos horários programados.');
+          } else {
+            showToast('Permissão de notificação não concedida.');
+          }
+        } catch (_) {
+          showToast('Não foi possível solicitar permissão de notificação.');
+        }
+      });
 
       document.getElementById('basal-alert-actions')?.addEventListener('click', withStateLock((event) => {
         const btn = event.target.closest('button');
@@ -6571,31 +7418,81 @@
           ? `<div style="margin:6px 0 8px;padding:6px 8px;border:1px solid #bbb;border-radius:6px">${pfParts.join(' &nbsp;·&nbsp; ')}${userProfile.notes ? `<div style="margin-top:3px"><strong>Obs.:</strong> ${esc(userProfile.notes)}</div>` : ''}</div>`
           : '';
 
+        const tirVeryLow = pct(v => v < 54);
+        const tirLow = pct(v => v >= 54 && v < 70);
+        const tirInRange = pct(v => v >= 70 && v <= 180);
+        const tirHigh = pct(v => v > 180 && v <= 250);
+        const tirVeryHigh = pct(v => v > 250);
+        const gmiVal = n ? fmt(3.31 + 0.02392 * avg, 1) + '%' : '—';
+        const totalInsulin = totalRapid + totalBasal;
+        const basalRapidRatio = totalInsulin > 0
+          ? `${Math.round((totalBasal / totalInsulin) * 100)}% Basal / ${Math.round((totalRapid / totalInsulin) * 100)}% Rápida`
+          : '—';
+
+        const tirBarHtml = n ? `
+          <div style="margin:8px 0 10px;padding:8px 10px;border:1px solid #cbd5e1;border-radius:6px">
+            <div style="font-size:11px;font-weight:700;margin-bottom:5px">Distribuição de Tempo no Alvo (TIR · Consenso ATTD/SBD)</div>
+            <div style="display:flex;height:14px;border-radius:4px;overflow:hidden;border:1px solid #cbd5e1">
+              ${tirVeryLow ? `<div style="width:${tirVeryLow}%;background:#991b1b" title="<54: ${tirVeryLow}%"></div>` : ''}
+              ${tirLow ? `<div style="width:${tirLow}%;background:#dc2626" title="54-69: ${tirLow}%"></div>` : ''}
+              ${tirInRange ? `<div style="width:${tirInRange}%;background:#059669" title="70-180: ${tirInRange}%"></div>` : ''}
+              ${tirHigh ? `<div style="width:${tirHigh}%;background:#d97706" title="181-250: ${tirHigh}%"></div>` : ''}
+              ${tirVeryHigh ? `<div style="width:${tirVeryHigh}%;background:#ea580c" title=">250: ${tirVeryHigh}%"></div>` : ''}
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:10px;font-size:10px;margin-top:5px;color:#334155">
+              <span><b style="color:#991b1b">■</b> &lt;54: <b>${tirVeryLow}%</b></span>
+              <span><b style="color:#dc2626">■</b> 54–69: <b>${tirLow}%</b></span>
+              <span><b style="color:#059669">■</b> 70–180 (Alvo): <b>${tirInRange}%</b></span>
+              <span><b style="color:#d97706">■</b> 181–250: <b>${tirHigh}%</b></span>
+              <span><b style="color:#ea580c">■</b> &gt;250: <b>${tirVeryHigh}%</b></span>
+            </div>
+          </div>` : '';
+
+        const mealDoseGroups = [
+          ['cafe', 'Café da manhã'],
+          ['almoco', 'Almoço'],
+          ['jantar', 'Jantar'],
+          ['madrugada', 'Madrugada']
+        ].map(([k, label]) => {
+          const items = rapid.filter(r => r.meal === k && !r.isSnack && Number(r.appliedDose) > 0);
+          const sum = items.reduce((a, r) => a + Number(r.appliedDose || 0), 0);
+          return { label, count: items.length, avg: items.length ? fmt(sum / items.length, 1) + ' U' : '—', sum: fmt(sum, 0) + ' U' };
+        });
+        const snackItems = rapid.filter(r => r.isSnack && Number(r.appliedDose) > 0);
+        if (snackItems.length) {
+          const sSum = snackItems.reduce((a, r) => a + Number(r.appliedDose || 0), 0);
+          mealDoseGroups.push({ label: 'Lanches', count: snackItems.length, avg: fmt(sSum / snackItems.length, 1) + ' U', sum: fmt(sSum, 0) + ' U' });
+        }
+        const mealDoseRows = mealDoseGroups.map(g => `<tr><td>${esc(g.label)}</td><td>${g.count}x</td><td><b>${g.avg}</b></td><td>${g.sum}</td></tr>`).join('');
+
         document.getElementById('print-report').innerHTML = `
-          <h1>Piloto Automático DM1: Relatório para consulta</h1>
+          <h1>Piloto Automático DM1 v4.8-alfa: Relatório Clínico para Consulta</h1>
           <div>Período: ${new Date(since).toLocaleDateString('pt-BR')} a ${new Date(until).toLocaleDateString('pt-BR')}. Gerado em ${new Date(now).toLocaleString('pt-BR')}.</div>
           ${pfHtml}
-          <h2>Resumo glicêmico</h2>
+          <h2>Resumo glicêmico e insulínico</h2>
           <div class="kpis">
             ${kpi('Leituras', n)}
-            ${kpi('Rápida registrada', fmt(totalRapid, 0) + ' U')}
-            ${kpi('Basal registrada', fmt(totalBasal, 0) + ' U')}
-            ${kpi('Trocas de caneta', replacements.length)}
-            ${kpi('Média', n ? Math.round(avg) + ' mg/dL' : '—')}
+            ${kpi('Média glicêmica', n ? Math.round(avg) + ' mg/dL' : '—')}
+            ${kpi('GMI (ATTD)', gmiVal)}
             ${kpi('HbA1c estimada', n ? fmt((avg + 46.7) / 28.7, 1) + '%' : '—')}
             ${kpi('Variabilidade (%CV)', n && avg ? Math.round(sd / avg * 100) + '%' : '—')}
-            ${kpi('No alvo 70–180', n ? pct(v => v >= 70 && v <= 180) + '%' : '—')}
-            ${kpi('Abaixo de 70', n ? pct(v => v < 70) + '%' : '—')}
-            ${kpi('181–250', n ? pct(v => v > 180 && v <= 250) + '%' : '—')}
-            ${kpi('Acima de 250', n ? pct(v => v > 250) + '%' : '—')}
+            ${kpi('No alvo 70–180', n ? tirInRange + '%' : '—')}
+            ${kpi('Hipo < 70 (< 54)', n ? pct(v => v < 70) + '% (' + tirVeryLow + '%)' : '—')}
+            ${kpi('Hiper > 180 (> 250)', n ? pct(v => v > 180) + '% (' + tirVeryHigh + '%)' : '—')}
+            ${kpi('Rápida registrada', fmt(totalRapid, 0) + ' U')}
+            ${kpi('Basal registrada', fmt(totalBasal, 0) + ' U')}
+            ${kpi('Proporção Basal/Rápida', basalRapidRatio)}
             ${kpi('Rápida média/dia', rapid.length ? fmt(totalRapid / days, 1) + ' U' : '—')}
           </div>
+          ${tirBarHtml}
           ${chartImg ? `<h2>Curva glicêmica</h2>${chartImg}` : ''}
+          <h2>Média de doses aplicadas por período</h2>
+          <table><tr><th>Período</th><th>Aplicações</th><th>Dose média</th><th>Total no período</th></tr>${mealDoseRows}</table>
           <h2>Parâmetros em uso</h2>
           <table><tr><th>Refeição</th><th>Carbo por 1 U (RCI)</th><th>Fator de sensibilidade</th><th>Alvo</th></tr>
             ${MEAL_KEYS.map(m => `<tr><td>${esc(DEFAULT_PARAMS[m].label)}</td><td>1 U : ${esc(mealParams[m].rci)} g</td><td>${esc(mealParams[m].fs)} mg/dL</td><td>${esc(mealParams[m].alvo)} mg/dL</td></tr>`).join('')}
           </table>
-          <div style="margin-top:6px">Basal: ${esc(basalConfig.dose1.units)} U às ${esc(basalConfig.dose1.time)} + ${esc(basalConfig.dose2.units)} U às ${esc(basalConfig.dose2.time)} = ${Number(basalConfig.dose1.units) + Number(basalConfig.dose2.units)} U/dia</div>
+          <div style="margin-top:6px">Basal: ${esc(basalConfig.dose1.units)} U às ${esc(basalConfig.dose1.time)} + ${esc(basalConfig.dose2.units)} U às ${esc(basalConfig.dose2.time)} = ${Number(basalConfig.dose1.units) + Number(basalConfig.dose2.units)} U/dia · Trocas de caneta no período: ${replacements.length}</div>
           <h2>Trocas de caneta</h2>
           ${replacements.length ? '<ul>' + replacements.map(event => '<li>' + (event.kind === 'basal' ? 'Basal' : 'Rápida') + ' · ' + new Date(event.time).toLocaleString('pt-BR') + ' · ' + event.before + ' → ' + event.after + ' U</li>').join('') + '</ul>' : '<p>Nenhuma troca registrada no período.</p>'}
           <h2>Diário (${recent.length} registros)</h2>
@@ -7881,6 +8778,7 @@
         }
         syncThemeUI();
         drawAllDashboardCharts();
+        if (typeof drawCalcMini24hCanvas === 'function' && lastCalc) drawCalcMini24hCanvas(lastCalc);
         if (typeof renderLabHistory === 'function') renderLabHistory();
       }
       document.querySelectorAll('[data-theme-toggle]').forEach(btn => {
@@ -7967,6 +8865,7 @@
     #dm1-chat-box.is-open { display: flex; }
 
     #dm1-chat-header {
+      flex-shrink: 0;
       background: var(--card-elev);
       border-bottom: 1px solid var(--border);
       padding: 12px 14px;
@@ -7995,8 +8894,11 @@
     }
 
     #dm1-chat-msgs {
-      flex: 1 1 auto;
+      flex: 1 1 0%;
+      min-height: 0;
       overflow-y: auto;
+      overflow-x: hidden;
+      overscroll-behavior: contain;
       padding: 12px;
       font-size: 13px;
       display: flex;
@@ -8005,26 +8907,34 @@
       background: var(--background);
     }
     .dm1-chat-bubble-bot {
+      flex-shrink: 0;
       align-self: flex-start;
       background: var(--card);
       color: var(--foreground);
       border: 1px solid var(--border);
-      padding: 9px 12px;
+      padding: 10px 12px;
       border-radius: 12px 12px 12px 4px;
       max-width: 94%;
-      overflow-x: auto;
+      min-width: 0;
+      overflow: visible;
+      overflow-wrap: anywhere;
+      word-break: break-word;
     }
     .dm1-chat-bubble-user {
+      flex-shrink: 0;
       align-self: flex-end;
       background: var(--primary);
       color: var(--primary-foreground);
       padding: 9px 12px;
       border-radius: 12px 12px 4px 12px;
       max-width: 86%;
+      min-width: 0;
+      overflow-wrap: anywhere;
       word-break: break-word;
     }
 
     #dm1-chat-form {
+      flex-shrink: 0;
       display: flex;
       align-items: center;
       gap: 8px;
@@ -8065,11 +8975,21 @@
       font-weight: 700;
       color: var(--foreground);
     }
-    .dm1-md p { margin: 4px 0; line-height: 1.48; }
+    .dm1-md p { margin: 4px 0; line-height: 1.5; }
+    .dm1-md p:first-child { margin-top: 0; }
+    .dm1-md p:last-child { margin-bottom: 0; }
     .dm1-md ul, .dm1-md ol { margin: 4px 0 4px 18px; padding: 0; }
     .dm1-md ul { list-style: disc; }
     .dm1-md ol { list-style: decimal; }
-    .dm1-md li { margin-bottom: 3px; }
+    .dm1-md li { margin-bottom: 3px; line-height: 1.45; }
+    .dm1-md pre {
+      max-width: 100%;
+      overflow-x: auto;
+      padding: 8px;
+      border-radius: 8px;
+      background: var(--card-elev);
+      margin: 6px 0;
+    }
     .dm1-md code {
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
       font-size: 12px;
@@ -8077,16 +8997,28 @@
       border-radius: 4px;
       background: var(--card-elev);
     }
+    .dm1-md-table-wrap {
+      width: 100%;
+      max-width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      margin: 6px 0;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
     .dm1-md table {
       width: 100%;
       border-collapse: collapse;
-      margin: 6px 0;
-      font-size: 12px;
+      margin: 0;
+      font-size: 11.5px;
     }
     .dm1-md th, .dm1-md td {
       border: 1px solid var(--border);
       padding: 5px 7px;
       text-align: left;
+      vertical-align: top;
+      overflow-wrap: normal;
+      word-break: normal;
     }
     .dm1-md th { background: var(--card-elev); font-weight: 600; }
     .dm1-md strong { font-weight: 700; color: var(--foreground); }
@@ -8096,9 +9028,14 @@
       #dm1-chat-btn {
         right: 12px;
         bottom: calc(12px + env(safe-area-inset-bottom, 0px));
-        padding: 10px 14px;
-        font-size: 12.5px;
+        width: 44px;
+        height: 44px;
+        min-height: 44px;
+        padding: 0;
+        justify-content: center;
+        font-size: 18px;
       }
+      #dm1-chat-btn > span:last-child { display: none; }
       #dm1-chat-box {
         left: 10px;
         right: 10px;
@@ -8129,7 +9066,10 @@
         <div style="font-size:13.5px;font-weight:700;line-height:1.2;">Assistente Educacional DM1</div>
         <div style="font-size:11px;color:var(--muted-foreground);">Apoio educativo · Zero cálculo de dose por IA</div>
       </div>
-      <button id="dm1-chat-close" type="button" aria-label="Fechar assistente" onclick="toggleDm1Chat()">&times;</button>
+      <div style="display:flex;align-items:center;gap:4px;">
+        <button id="dm1-chat-clear" type="button" title="Limpar conversa" onclick="limparChatDm1()" style="min-height:32px;padding:0 8px;border-radius:8px;border:1px solid var(--border);background:var(--card);color:var(--muted-foreground);font-size:11px;font-weight:600;cursor:pointer;">Limpar</button>
+        <button id="dm1-chat-close" type="button" aria-label="Fechar assistente" onclick="toggleDm1Chat()">&times;</button>
+      </div>
     </div>
     <div id="dm1-chat-msgs" aria-live="polite">
       <div class="dm1-chat-bubble-bot">
@@ -8144,14 +9084,31 @@
 
   <script>
     const AI_PROXY_URL = "https://muddy-mud-a76a.vjoaovictor004.workers.dev";
+    const DM1_CHAT_WELCOME_HTML = 'Olá! Posso tirar dúvidas educativas sobre DM1, alimentação e exames. <strong>Não faço cálculos de dose de insulina</strong> (todo cálculo do app é 100% determinístico).';
     let dm1ChatBusy = false;
+    let dm1ChatHistory = [];
+
+    function montarPromptComContexto(perguntaAtual) {
+      if (!dm1ChatHistory.length) return perguntaAtual;
+      const recentes = dm1ChatHistory.slice(-6).map((m) => `${m.role === "user" ? "Usuário" : "Assistente"}: ${m.text}`).join("\n");
+      return `Contexto recente da conversa:\n${recentes}\n\nNova pergunta do usuário: ${perguntaAtual}`;
+    }
+
+    function limparChatDm1() {
+      if (dm1ChatBusy) return;
+      dm1ChatHistory = [];
+      const msgs = document.getElementById("dm1-chat-msgs");
+      if (!msgs) return;
+      msgs.innerHTML = `<div class="dm1-chat-bubble-bot">${DM1_CHAT_WELCOME_HTML}</div>`;
+    }
 
     async function perguntarAoAssistente(perguntaUsuario) {
       try {
+        const promptFinal = montarPromptComContexto(perguntaUsuario);
         const response = await fetch(AI_PROXY_URL, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ prompt: perguntaUsuario })
+          body: JSON.stringify({ prompt: promptFinal })
         });
 
         const data = await response.json().catch(() => ({}));
@@ -8219,6 +9176,13 @@
           el.setAttribute("rel", "noopener noreferrer");
         }
       });
+      tpl.content.querySelectorAll("table").forEach((tbl) => {
+        if (tbl.parentElement && tbl.parentElement.classList.contains("dm1-md-table-wrap")) return;
+        const wrap = document.createElement("div");
+        wrap.className = "dm1-md-table-wrap";
+        tbl.replaceWith(wrap);
+        wrap.appendChild(tbl);
+      });
       return tpl.innerHTML;
     }
 
@@ -8251,6 +9215,10 @@
 
       try {
         const resposta = await perguntarAoAssistente(texto);
+        dm1ChatHistory.push({ role: "user", text: texto.slice(0, 300) });
+        dm1ChatHistory.push({ role: "assistant", text: String(resposta || "").slice(0, 500) });
+        if (dm1ChatHistory.length > 8) dm1ChatHistory = dm1ChatHistory.slice(-8);
+
         const textoSeguro = escaparHtml(resposta);
         const htmlBruto = (typeof marked !== "undefined" && typeof marked.parse === "function")
           ? marked.parse(textoSeguro)
@@ -8263,7 +9231,11 @@
       } finally {
         dm1ChatBusy = false;
         if (sendBtn) sendBtn.disabled = false;
-        msgs.scrollTop = msgs.scrollHeight;
+        if (loadDiv.offsetHeight > msgs.clientHeight * 0.72) {
+          msgs.scrollTop = Math.max(0, userDiv.offsetTop - 10);
+        } else {
+          msgs.scrollTop = msgs.scrollHeight;
+        }
       }
     }
   </script>
