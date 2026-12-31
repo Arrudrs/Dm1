@@ -1,5 +1,5 @@
 const PREFIX = 'piloto-dm1:';
-const CACHE = PREFIX + 'v4.8-alfa';
+const CACHE = PREFIX + 'v4.8-beta';
 const CORE = [
   'index.html',
   'dm1-sync.js',
@@ -37,7 +37,7 @@ self.addEventListener('activate', event => {
     await self.clients.claim();
     if (oldKeys.length) {
       const windows = await self.clients.matchAll({ type: 'window' });
-      for (const win of windows) win.postMessage({ type: 'UPDATE_AVAILABLE', version: 'v4.8-alfa' });
+      for (const win of windows) win.postMessage({ type: 'UPDATE_AVAILABLE', version: 'v4.8-beta' });
     }
   })());
 });
